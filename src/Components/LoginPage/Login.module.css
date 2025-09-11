@@ -1,5 +1,5 @@
 .btn-login {
-  background: #a7080a;
+  background: var(--JPGred);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -16,7 +16,7 @@
 }
 
 .btn-login:hover {
-  background: #390000; /* Your desired hover color */
+  background: var(--JPGhover); /* Your desired hover color */
   color: #fff;
 }
 
