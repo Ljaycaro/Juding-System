@@ -1,0 +1,49 @@
+.btn-login {
+  background: #a7080a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+  margin: 12px auto 0 auto;
+  gap: 10px;
+  padding: 4px 0;
+  font-family: "Inter", Helvetica;
+  width: 100%
+  
+}
+
+.btn-login:hover {
+  background: #390000; /* Your desired hover color */
+  color: #fff;
+}
+
+.title {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.title .JPG-LOGO {
+  aspect-ratio: 1;
+  height: 100px;
+  position: relative;
+  width: 100px;
+  margin-bottom: 3px
+}
+
+.title .text-wrapper {
+  color: #212427;
+  font-family: "Inter", Helvetica;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.14px;
+  line-height: normal;
+  position: relative;
+  justify-content: center;
+  white-space: nowrap;
+}
