@@ -1,0 +1,141 @@
+.adminPage {
+    padding: 2rem;
+    text-align: center;
+    font-family: Arial, sans-serif;
+  }
+  
+  .adminPage h1 {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+  }
+
+  .sub_title {
+    color: #555;
+    font-size: 23px;
+    margin-top: 10px;
+    margin-bottom: 2rem;
+  }
+
+  /* Cards container */
+  .adminCards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+  
+  /* Individual card */
+  .adminCard {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    padding: 3rem 3.5rem; 
+    text-align: center;
+    width: 260px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+  }
+  
+  .adminCard:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+  }
+  
+  /* Icon inside card */
+  .icon {
+    width: 100px;
+    height: 100px;
+    margin-bottom: 1rem;
+  }
+  
+  /* Title */
+  .adminCard h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem; /* increased spacing below title */
+  }
+  
+  /* Count (big number above description) */
+  .count {
+    font-size: 1.75rem;       
+    font-weight: bold;
+    margin: 0.5rem 0;         
+    color: #111;
+    display: block;
+  }
+  
+
+  .description {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 1.5rem;    /* more space before button */
+    display: block;
+  }
+  
+  /* Button */
+  .button {
+    background-color: var(--JPGred);
+    color: white;
+    padding: 0.8rem 3rem;
+    border: none;
+    border-radius: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: background 0.2s ease;
+    
+  }
+  
+  .button:hover {
+    background-color: var(--JPGhover);
+  }
+  
+  /* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 50px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+  }
+  
+  .headerLeft {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .logo {
+    height: 80px;
+    width: auto;
+  }
+  
+  /* Logout button */
+  .logoutBtn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    border: 1px solid #000000;
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+  }
+  
+  .logoutBtn:hover {
+    background: #f5f5f5;
+    border-color: #999;
+  }
+  
+  .logoutIcon {
+    width: 18px;
+    height: 18px;
+  }
+  

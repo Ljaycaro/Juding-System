@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import JPGLogo from "../../assets/logoJPG.svg";
 import styles from "./Login.module.css";
 import { Form, Container, Row, Col, Alert, Spinner, Card } from "react-bootstrap";
@@ -19,23 +20,43 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async () => {
     setLoading(true);
     setError(null);
     setSuccess(false);
+    const cleanUsername = username.trim();
+    // ===========================
+    // Temporary login bypass
+    // ===========================
+    setTimeout(() => {
+      if (cleanUsername === "admin" && password === "admin") {
+        setSuccess(true);
+        navigate("/admin");
+      } else {
+        setError("Invalid credentials. Try admin/admin.");
+      }
+      setLoading(false);
+    }, 1000);
+
+    /* ===========================
+    // Uncomment when backend is ready
     try {
-      const response = await fetch("http://your-laravel-api-url/api/login", { // temporary URL
+      const response = await fetch("http://your-laravel-api-url/api/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ username, password }),
       });
+
       const data = await response.json();
+
       if (response.ok && data.token) {
         setSuccess(true);
-        // localStorage.setItem("token", data.token);
+        localStorage.setItem("token", data.token); // save token
+        navigate("/admin");
       } else {
         setError(data.message || "Invalid credentials");
       }
@@ -43,22 +64,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       setError("Login failed. Please try again.");
     }
     setLoading(false);
+    =========================== */
   };
 
   return (
     <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center">
       <Row className="w-100 justify-content-center">
         <Col xs={12} sm={8} md={6} lg={4}>
-          <Card className="p-4 border-0 align-items-center" 
-              style ={{
-               maxWidth: "360px",   
-                height: "auto",      
-                padding: "24px",    
-                boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.1)",
-                borderRadius: "8px",
-              }}>
+          <Card
+            className="p-4 border-0 align-items-center"
+            style={{
+              maxWidth: "360px",
+              height: "auto",
+              padding: "24px",
+              boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.1)",
+              borderRadius: "8px",
+            }}
+          >
             <Card.Body>
-               <div className="text-center mb-4">
+              <div className="text-center mb-4">
                 <div className={styles.title}>
                   <img src={logo} alt="Logo" className={styles["JPG-LOGO"]} />
                   <div className={styles["text-wrapper"]}>{title}</div>
