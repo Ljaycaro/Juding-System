@@ -11,10 +11,10 @@ type LoginScreenProps = {
   title?: string;
 };
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({
+export const LoginScreen = () => ({
   logo = JPGLogo,
   title = "Digital Judging System",
-}) => {
+} : LoginScreenProps) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
