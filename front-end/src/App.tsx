@@ -1,5 +1,5 @@
-import { LoginScreen } from "./Components/LoginPage/LoginScreen";
-import { AdminPage } from "./Components/AdminPage/AdminPage";
+import { LoginScreen } from "./views/LoginPage/LoginScreen";
+import { AdminPage } from "./views/AdminPage/AdminPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 export const App = () => {

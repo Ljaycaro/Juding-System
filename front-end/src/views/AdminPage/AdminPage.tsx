@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./AdminPage.module.css";
 import { AdminCard } from "./AdminCard";
-import Header from "./Header";
+import Header from "./AdminHeader";
 
 import TimeManagement_logo from "../../assets/iconsax-people.png";
 import JudgeManagement_logo from "../../assets/iconsax-enhance-user-ai.png";
