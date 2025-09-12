@@ -28,7 +28,7 @@ export const JudgeManagement = () => {
                 </div>
                <Container>
                     <Row>
-                        <Col>
+                        <Col xs={8} className='h-100'>
                             <Card>
                                 <CardBody className='px-4 py-0'>
                                     <div className="d-flex flex-row w-100">
@@ -51,7 +51,7 @@ export const JudgeManagement = () => {
                                 </CardBody>
                             </Card>
                         </Col>
-                        <Col xs={4}>
+                        <Col xs={4} className='h-100'>
                             <NewJudgeForm setCurrentJudges={setJudgeInfos} currentJudges={judgeInfos}/>
                         </Col>
                     </Row>

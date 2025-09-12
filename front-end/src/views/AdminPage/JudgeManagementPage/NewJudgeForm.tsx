@@ -19,11 +19,11 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges} : NewJudgeFo
     return (
         <>
             <Card style={{userSelect: 'none'}} onClick={()=>{if(!isModalOpen) setModalOpen(true)}}>
-                <CardBody className="px-4">
+                <CardBody className="px-4 py-0">
                     <div className="d-flex w-100 h-100 align-items-center justify-content-between ">
                         <div className="d-flex flex-row align-items-center" >
                             <Add size="24" color="#000" className="me-2"/>
-                            <h4 className='m-0'>Add New Judge</h4>
+                            <h4 className='m-0 my-4'>Add New Judge</h4>
                         </div>
                         {isModalOpen ? <button onClick={ ()=>{setModalOpen(false)} } style={{backgroundColor: 'transparent', border: 'none'}}><CloseCircle size="16" color="#000" /></button> : ''}
                     </div>
@@ -44,7 +44,7 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges} : NewJudgeFo
                             ]}
                         />
 
-                        <RedButton style={{height : '38px'}} onClick={()=>{const judgeName = judgeNameRef.current?.value; const judgeEvent = judgeSelectedEventRef.current?.value; setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventId : judgeEvent} ]); judgeNameRef.current!.value = ''} }>Add Judge</RedButton>
+                        <RedButton className="mb-4" style={{height : '38px'}} onClick={()=>{const judgeName = judgeNameRef.current?.value; const judgeEvent = judgeSelectedEventRef.current?.value; setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventId : judgeEvent} ]); judgeNameRef.current!.value = ''} }>Add Judge</RedButton>
                     </div>
                 </CardBody>
             </Card>
