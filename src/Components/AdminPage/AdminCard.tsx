@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./AdminPage.module.css";
-
+import "bootstrap/dist/css/bootstrap.min.css";
 type AdminProp = {
   cardTitle: string;
   count: number;
@@ -10,7 +10,7 @@ type AdminProp = {
   icon: string;
 };
 
-const AdminCard: React.FC<AdminProp> = ({
+export const AdminCard: React.FC<AdminProp> = ({
   cardTitle,
   count,
   description,
@@ -19,7 +19,7 @@ const AdminCard: React.FC<AdminProp> = ({
   icon,
 }) => {
   return (
-    <div className={styles.adminCard}>
+    <div className={`${styles.adminCard}`}>
       {/* Icon */}
       <img src={icon} alt={`${cardTitle} icon`} className={styles.icon} />
 
@@ -33,11 +33,10 @@ const AdminCard: React.FC<AdminProp> = ({
       <p className={styles.description}>{description}</p>
 
       {/* Button */}
-      <button onClick={onClick} className={styles.button}>
+      <button onClick={onClick} className={`${styles.button} text-nowrap `}>
         {buttonLabel}
       </button>
     </div>
   );
 };
 
-export default AdminCard;

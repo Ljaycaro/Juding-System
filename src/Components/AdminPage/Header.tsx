@@ -1,10 +1,16 @@
 import React from "react";
 import styles from "./AdminPage.module.css";
-
+import { useNavigate } from "react-router-dom";
 import JPGGroupLogo from "../../assets/Group.png";
 import logoutIcon from "../../assets/iconsax-logout-02.png";
 
 const Header: React.FC = () => {
+  const navigate = useNavigate();
+  const handleLogout = () => {
+    // Clear any authentication tokens or user data here
+   
+    navigate("/");
+  }
   return (
     <header className={styles.header}>
       {/* Left side: Logo + Text */}
@@ -13,7 +19,7 @@ const Header: React.FC = () => {
       </div>
 
       {/* Right side: Logout */}
-      <button className={styles.logoutBtn}>
+      <button className={styles.logoutBtn} onClick= {handleLogout}>
         <img src={logoutIcon} alt="Logout" className={styles.logoutIcon} />
         Logout
       </button>

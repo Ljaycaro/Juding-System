@@ -1,19 +1,45 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./AdminPage.module.css";
-import AdminCard from "./AdminCard";
+import { AdminCard } from "./AdminCard";
 import Header from "./Header";
 
 import TimeManagement_logo from "../../assets/iconsax-people.png";
 import JudgeManagement_logo from "../../assets/iconsax-enhance-user-ai.png";
 import EventManagement_logo from "../../assets/Clip path group.png";
 
-const AdminPage: React.FC = () => {
+export const AdminPage: React.FC = () => {
+  const [teamCount, setTeamCount] = useState(0);
+  const [judgeCount, setJudgeCount] = useState(0);
+  const [eventCount, setEventCount] = useState(0);
+
+  useEffect(() => {
+    async function fetchCounts() {
+      try {
+        const [teamRes, judgeRes, eventRes] = await Promise.all([
+          fetch("http://localhost:8000/api/teams/count"),   // replace with Derick's api
+          fetch("http://localhost:8000/api/judges/count"),
+          fetch("http://localhost:8000/api/events/count"),
+        ]);
+
+        const teamData = await teamRes.json();
+        const judgeData = await judgeRes.json();
+        const eventData = await eventRes.json();
+
+        setTeamCount(teamData.count);
+        setJudgeCount(judgeData.count);
+        setEventCount(eventData.count);
+      } catch (err) {
+        console.error("Failed to fetch counts", err);
+      }
+    }
+
+    fetchCounts();
+  }, []);
+
   return (
     <div>
-      {/* Header at the top */}
       <Header />
 
-      {/* Main content */}
       <div className={styles.adminPage}>
         <h1>Intramurals 2025</h1>
         <p className={styles.sub_title}>Welcome, Admin</p>
@@ -21,7 +47,7 @@ const AdminPage: React.FC = () => {
         <div className={styles.adminCards}>
           <AdminCard
             cardTitle="Team Management"
-            count={4}
+            count={teamCount}
             description="Active Teams"
             buttonLabel="Manage Teams"
             icon={TimeManagement_logo}
@@ -30,7 +56,7 @@ const AdminPage: React.FC = () => {
 
           <AdminCard
             cardTitle="Judge Management"
-            count={4}
+            count={judgeCount}
             description="Registered Judges"
             buttonLabel="Manage Judges"
             icon={JudgeManagement_logo}
@@ -39,7 +65,7 @@ const AdminPage: React.FC = () => {
 
           <AdminCard
             cardTitle="Event Management"
-            count={13}
+            count={eventCount}
             description="Scheduled Events"
             buttonLabel="Manage Events"
             icon={EventManagement_logo}
