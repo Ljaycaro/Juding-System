@@ -122,18 +122,19 @@ export const LoginScreen = () => ({
                   )}
                 </div>
               </Form>
-              {error && (
-                <Alert variant="danger" className="mt-3 text-center">
-                  {error}
-                </Alert>
-              )}
-              {success && (
-                <Alert variant="success" className="mt-3 text-center">
-                  Login successful!
-                </Alert>
-              )}
+              
             </Card.Body>
           </Card>
+          {error && (
+              <Alert variant="danger" className="mt-3 text-center">
+                {error}
+              </Alert>
+            )}
+            {success && (
+              <Alert variant="success" className="mt-3 text-center">
+                Login successful!
+              </Alert>
+            )}
         </Col>
       </Row>
     </Container>
