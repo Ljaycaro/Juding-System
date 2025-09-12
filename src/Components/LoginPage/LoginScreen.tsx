@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import JPGLogo from "../../assets/logoJPG.svg";
 import styles from "./Login.module.css";
@@ -11,7 +11,7 @@ type LoginScreenProps = {
   title?: string;
 };
 
-export const LoginScreen = () => ({
+export const LoginScreen = ({
   logo = JPGLogo,
   title = "Digital Judging System",
 } : LoginScreenProps) => {
