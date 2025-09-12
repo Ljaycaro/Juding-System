@@ -1,0 +1,35 @@
+.judge-list{
+    width: 100%;
+    padding: 0px 0px;
+    
+}
+
+.new-judge-form{
+    transition: max-height 0.25s ease-in-out;
+    max-height: 0px;
+    overflow: hidden;
+    margin: 0px !important;
+}
+
+.new-judge-form-open{
+    max-height: 600px;
+}
+
+.judge-name-input{
+    
+    border-radius: 12px;
+    height: 64px;
+    width: 100%;
+    border: 1px solid #212427;
+    font-size: 1.15rem;
+}
+
+.judge-event-input{
+    border-radius: 12px;
+    height: 64px;
+    width: 100%;
+    border: 1px solid #212427;
+    font-size: 1.15rem;
+    text-indent: 12px;
+}
+

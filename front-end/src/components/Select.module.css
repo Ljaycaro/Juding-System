@@ -1,0 +1,28 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.select {
+  border-radius: 12px;
+  height: 64px;
+  width: 100%;
+  border: 1px solid #212427;
+  font-size: 1.15rem;
+  text-indent: 12px;
+
+  /* hide native arrow */
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  padding-right: 40px; /* leave space for custom icon */
+}
+
+.icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none; /* so clicks go to select */
+}

@@ -1,5 +1,30 @@
 :root {
   --JPGred: #a7080a;
   --JPGhover: #390000;
-  
+}
+
+h1, h2, h3, h4, h5, h6, p{
+  font-family: 'Inter';
+}
+
+label{
+  font-family: 'Inter';
+}
+
+input[type='text']{
+  font-family: 'Inter';
+  text-indent: 12px;
+}
+
+input[type='text']::placeholder{
+  font-family: 'Inter';
+  text-indent: 12px;
+}
+
+button{
+  font-family: 'Inter';
+}
+
+.bold{
+  font-weight: 700;
 }
