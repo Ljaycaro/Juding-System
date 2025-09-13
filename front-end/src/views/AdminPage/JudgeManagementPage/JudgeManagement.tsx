@@ -9,7 +9,7 @@ import { useState } from 'react';
 
 export interface JudgeInfo{
     name : string,
-    eventId : string
+    eventIds : string[]
 }
 
 export const JudgeManagement = () => {
@@ -41,7 +41,7 @@ export const JudgeManagement = () => {
                                                 
                                                 return (
                                                     <>
-                                                        <JudgeItem name={judgeInfo.name} onEdit={()=>{console.log(`Editing ${index}`)}} onDelete={()=>{setJudgeInfos((prev : JudgeInfo[])=>[...prev.filter((value, idx)=>idx !== index)])}}></JudgeItem>
+                                                        <JudgeItem name={judgeInfo.name} events={judgeInfo.eventIds} onEdit={()=>{console.log(`Editing ${index}`)}} onDelete={()=>{setJudgeInfos((prev : JudgeInfo[])=>[...prev.filter((value, idx)=>idx !== index)])}}></JudgeItem>
                                                     </>
                                                 )
                                       
@@ -63,6 +63,7 @@ export const JudgeManagement = () => {
 
 interface JudgeItemProp{
     name : string,
+    events : string[],
     onEdit : Function,
     onDelete : Function
 }
@@ -73,7 +74,9 @@ const JudgeItem = (judgeDetail : JudgeItemProp) => {
             <Card className='my-3' style={{borderRadius : '12px'}}>
                 <CardHeader className='d-flex justify-content-between align-items-center' style={{backgroundColor: '#F9F9F9', borderBottom: 'initial', borderRadius : '12px'}}>
                     <h4 className='m-2'>{judgeDetail.name}</h4>
-
+                    <p>
+                        {judgeDetail.events.join(', ')}
+                    </p>
                     <div className="d-flex flex-row">
                         <Card className='p-1 mx-1' onClick={()=>{judgeDetail.onEdit()}}>
                             <Edit size="16" color="#000"/>
