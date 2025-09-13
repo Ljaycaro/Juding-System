@@ -18,6 +18,26 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
     const judgeNameRef = useRef<HTMLInputElement>(null);
     const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef>(undefined);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    const _addNewJudge = () => {
+        const judgeName = judgeNameRef.current?.value; 
+        const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); 
+        const judgeId = judgeGenerateCountRef.current; 
+
+        if (judgeName?.trim() === ""){
+            setErrorMessage("Please enter a judge name.");
+            return;
+        }
+        if (judgedEvents?.length === 0){
+            setErrorMessage("Please select at least one event.");
+            return;
+        }``
+        setErrorMessage(null);
+
+        setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents, id : judgeId}]); 
+        judgeNameRef.current!.value = ''; 
+        judgeSelectedEventRef.current?.clear(); judgeGenerateCountRef.current++
+    }
   
     return (
         <>
@@ -53,30 +73,9 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
                                 {errorMessage}
                             </div>
                             )}
-                        <RedButton className="mb-4" style={{height : '38px'}} 
-                        onClick={()=>{const judgeName = judgeNameRef.current?.value; 
-                        const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); 
-                        // validation
 
+                        <RedButton className="mb-4" style={{height : '38px'}} onClick={_addNewJudge}>Add Judge</RedButton>
 
-                        <RedButton className="mb-4" style={{height : '38px'}} onClick={()=>{const judgeName = judgeNameRef.current?.value; const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); const judgeId = judgeGenerateCountRef.current; setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents, id : judgeId}]); judgeNameRef.current!.value = ''; judgeSelectedEventRef.current?.clear(); judgeGenerateCountRef.current++}  }>Add Judge</RedButton>
-
-                        if (judgeName?.trim() === ""){
-                            setErrorMessage("Please enter a judge name.");
-                            return;
-                        }
-                        if (judgedEvents.length === 0){
-                            setErrorMessage("Please select at least one event.");
-                            return;
-                        }
-                        setErrorMessage(null);
-
-                        setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents}]); 
-                        judgeNameRef.current!.value = '';
-                        judgeSelectedEventRef.current?.clear();}  }>
-                            
-                        
-                        Add Judge</RedButton>
 
                     </div>
                 </CardBody>
