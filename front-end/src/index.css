@@ -1,3 +1,8 @@
+@font-face{
+  font-family: Inter;
+  src: url(./assets/font/Inter-VariableFont_opsz,wght.ttf);
+}
+
 :root {
   --JPGred: #a7080a;
   --JPGhover: #390000;
@@ -18,4 +23,8 @@ button{
 
 .bold{
   font-weight: 700;
+}
+
+input[type='checkbox']{
+  accent-color: var(--JPGred);
 }
