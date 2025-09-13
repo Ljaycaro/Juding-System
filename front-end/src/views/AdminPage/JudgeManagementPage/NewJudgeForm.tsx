@@ -17,7 +17,8 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
     const [isModalOpen, setModalOpen] = useState(false);
     const judgeNameRef = useRef<HTMLInputElement>(null);
     const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef>(undefined);
-
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  
     return (
         <>
             <Card style={{userSelect: 'none'}} onClick={()=>{if(!isModalOpen) setModalOpen(true)}}>
@@ -35,7 +36,7 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
                             <input ref={judgeNameRef} type="text" placeholder="Enter Judge Name" className={style['judge-name-input']}/>
                         </div>
                         <p className="my-2" style={{fontSize : '1.15rem'}}>Assign Event</p>
-
+                        
                         <MultiCheckboxSelect options={[
                             { value: "Marista Superstar", label: "Marista Superstar" },
                             { value: "Hiyas ng NDDU", label: "Hiyas ng NDDU" },
@@ -44,9 +45,39 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
                         
                         onChange={(values : MultiCheckBoxOption[]) => {console.log(values)}}
                         className="mb-3"
-                        ref={judgeSelectedEventRef}/>
+                        ref={judgeSelectedEventRef}
+                        forceClose = {!isModalOpen}/>
+
+                        {errorMessage && (
+                            <div className="alert alert-danger mb-3" role="alert">
+                                {errorMessage}
+                            </div>
+                            )}
+                        <RedButton className="mb-4" style={{height : '38px'}} 
+                        onClick={()=>{const judgeName = judgeNameRef.current?.value; 
+                        const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); 
+                        // validation
+
 
                         <RedButton className="mb-4" style={{height : '38px'}} onClick={()=>{const judgeName = judgeNameRef.current?.value; const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); const judgeId = judgeGenerateCountRef.current; setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents, id : judgeId}]); judgeNameRef.current!.value = ''; judgeSelectedEventRef.current?.clear(); judgeGenerateCountRef.current++}  }>Add Judge</RedButton>
+
+                        if (judgeName?.trim() === ""){
+                            setErrorMessage("Please enter a judge name.");
+                            return;
+                        }
+                        if (judgedEvents.length === 0){
+                            setErrorMessage("Please select at least one event.");
+                            return;
+                        }
+                        setErrorMessage(null);
+
+                        setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents}]); 
+                        judgeNameRef.current!.value = '';
+                        judgeSelectedEventRef.current?.clear();}  }>
+                            
+                        
+                        Add Judge</RedButton>
+
                     </div>
                 </CardBody>
             </Card>
