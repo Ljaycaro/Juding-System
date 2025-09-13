@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import JPGLogo from "../../assets/logoJPG.svg";
 import styles from "./Login.module.css";
@@ -11,10 +11,10 @@ type LoginScreenProps = {
   title?: string;
 };
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({
+export const LoginScreen = ({
   logo = JPGLogo,
   title = "Digital Judging System",
-}) => {
+} : LoginScreenProps) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   return (
     <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center">
       <Row className="w-100 justify-content-center">
-        <Col xs={12} sm={8} md={6} lg={4}>
+        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center">
           <Card
             className="p-4 border-0 align-items-center"
             style={{
@@ -122,18 +122,19 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   )}
                 </div>
               </Form>
-              {error && (
-                <Alert variant="danger" className="mt-3 text-center">
-                  {error}
-                </Alert>
-              )}
-              {success && (
-                <Alert variant="success" className="mt-3 text-center">
-                  Login successful!
-                </Alert>
-              )}
+              
             </Card.Body>
           </Card>
+          {error && (
+              <Alert variant="danger" className="mt-3 text-center">
+                {error}
+              </Alert>
+            )}
+            {success && (
+              <Alert variant="success" className="mt-3 text-center">
+                Login successful!
+              </Alert>
+            )}
         </Col>
       </Row>
     </Container>
