@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
 import styles from "./AdminPage.module.css";
 import { AdminCard } from "./AdminCard";
-import AdminHeader from "./AdminHeader";
+import Header from "./Header";
 
 import TimeManagement_logo from "../../assets/iconsax-people.png";
 import JudgeManagement_logo from "../../assets/iconsax-enhance-user-ai.png";
 import EventManagement_logo from "../../assets/Clip path group.png";
-import { useNavigate } from "react-router-dom";
 
-export const AdminPage = () => {
-  const navigator = useNavigate();
+export const AdminPage: React.FC = () => {
   const [teamCount, setTeamCount] = useState(0);
   const [judgeCount, setJudgeCount] = useState(0);
   const [eventCount, setEventCount] = useState(0);
@@ -40,7 +38,7 @@ export const AdminPage = () => {
 
   return (
     <div>
-      <AdminHeader />
+      <Header />
 
       <div className={styles.adminPage}>
         <h1>Intramurals 2025</h1>
@@ -62,7 +60,7 @@ export const AdminPage = () => {
             description="Registered Judges"
             buttonLabel="Manage Judges"
             icon={JudgeManagement_logo}
-            onClick={() => navigator('/admin/judge-management')}
+            onClick={() => console.log("Go to Judges")}
           />
 
           <AdminCard

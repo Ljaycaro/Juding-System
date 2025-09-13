@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import JPGGroupLogo from "../../assets/Group.png";
 import logoutIcon from "../../assets/iconsax-logout-02.png";
 
-const AdminHeader: React.FC = () => {
+const Header: React.FC = () => {
   const navigate = useNavigate();
   const handleLogout = () => {
     // Clear any authentication tokens or user data here
@@ -27,4 +27,4 @@ const AdminHeader: React.FC = () => {
   );
 };
 
-export default AdminHeader;
+export default Header;
