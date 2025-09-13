@@ -1,6 +1,6 @@
 import { Card, CardBody } from "react-bootstrap";
 import style from './JudgeManagement.module.css'
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Add, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import type { JudgeInfo } from "./JudgeManagement";
@@ -9,13 +9,15 @@ import { MultiCheckboxSelect, type MultiCheckBoxOption, type MultiCheckBoxSelect
 
 interface NewJudgeFormProp{
     currentJudges : JudgeInfo[],
-    setCurrentJudges : Function
+    setCurrentJudges : Function,
+    judgeGenerateCountRef : RefObject<number>
 }
 
-export const NewJudgeForm = ({currentJudges = [], setCurrentJudges} : NewJudgeFormProp) => {
+export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerateCountRef} : NewJudgeFormProp) => {
     const [isModalOpen, setModalOpen] = useState(false);
     const judgeNameRef = useRef<HTMLInputElement>(null);
     const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef>(undefined);
+
     return (
         <>
             <Card style={{userSelect: 'none'}} onClick={()=>{if(!isModalOpen) setModalOpen(true)}}>
@@ -44,7 +46,7 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges} : NewJudgeFo
                         className="mb-3"
                         ref={judgeSelectedEventRef}/>
 
-                        <RedButton className="mb-4" style={{height : '38px'}} onClick={()=>{const judgeName = judgeNameRef.current?.value; const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents}]); judgeNameRef.current!.value = ''; judgeSelectedEventRef.current?.clear();}  }>Add Judge</RedButton>
+                        <RedButton className="mb-4" style={{height : '38px'}} onClick={()=>{const judgeName = judgeNameRef.current?.value; const judgedEvents = judgeSelectedEventRef.current?.values.flatMap((e)=>e.value); const judgeId = judgeGenerateCountRef.current; setCurrentJudges((prev: JudgeInfo[]) => [...prev, {name : judgeName, eventIds : judgedEvents, id : judgeId}]); judgeNameRef.current!.value = ''; judgeSelectedEventRef.current?.clear(); judgeGenerateCountRef.current++}  }>Add Judge</RedButton>
                     </div>
                 </CardBody>
             </Card>
