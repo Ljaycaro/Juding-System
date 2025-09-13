@@ -5,16 +5,23 @@ import { Header } from '../../../components/Header';
 import style from './JudgeManagement.module.css'
 import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap';
 import { NewJudgeForm } from './NewJudgeForm';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { EditJudgeForm } from './EditJudgeForm';
 
 export interface JudgeInfo{
+    id : number
     name : string,
     eventIds : string[]
 }
 
 export const JudgeManagement = () => {
-
+    const generatedJudgeCountRef = useRef<number>(0);
     const [judgeInfos, setJudgeInfos] = useState<JudgeInfo[]>([]);
+    const [editJudge, setEditJudge] = useState<JudgeInfo | undefined>(undefined);
+
+    useEffect( () => {
+        console.log(editJudge)
+    }, [editJudge]);
 
     return (
         <>
@@ -26,7 +33,7 @@ export const JudgeManagement = () => {
                 <div className="w-100 d-flex justify-content-center">
                     <h1 className='my-5 bold'>Judge Management</h1>
                 </div>
-               <Container>
+                <Container>
                     <Row>
                         <Col xs={8} className='h-100'>
                             <Card>
@@ -41,7 +48,7 @@ export const JudgeManagement = () => {
                                                 
                                                 return (
                                                     <>
-                                                        <JudgeItem name={judgeInfo.name} events={judgeInfo.eventIds} onEdit={()=>{console.log(`Editing ${index}`)}} onDelete={()=>{setJudgeInfos((prev : JudgeInfo[])=>[...prev.filter((value, idx)=>idx !== index)])}}></JudgeItem>
+                                                        <JudgeItem name={judgeInfo.name} events={judgeInfo.eventIds} onEdit={()=>{console.log(`Editing ${judgeInfo.id}`); setEditJudge(judgeInfo)}} onDelete={()=>{setJudgeInfos((prev : JudgeInfo[])=>[...prev.filter((value, idx)=>idx !== index)])}}></JudgeItem>
                                                     </>
                                                 )
                                       
@@ -52,10 +59,10 @@ export const JudgeManagement = () => {
                             </Card>
                         </Col>
                         <Col xs={4} className='h-100'>
-                            <NewJudgeForm setCurrentJudges={setJudgeInfos} currentJudges={judgeInfos}/>
+                            { !!editJudge ? <EditJudgeForm editJudge={editJudge} setEditJudge={setEditJudge} currentJudges={judgeInfos} setCurrentJudges={setJudgeInfos}/> : <NewJudgeForm setCurrentJudges={setJudgeInfos} currentJudges={judgeInfos} judgeGenerateCountRef={generatedJudgeCountRef}/>}
                         </Col>
                     </Row>
-               </Container>
+                </Container>
             </div>
         </>
     );
@@ -65,7 +72,7 @@ interface JudgeItemProp{
     name : string,
     events : string[],
     onEdit : Function,
-    onDelete : Function
+    onDelete : Function,
 }
 
 const JudgeItem = (judgeDetail : JudgeItemProp) => {
@@ -74,9 +81,9 @@ const JudgeItem = (judgeDetail : JudgeItemProp) => {
             <Card className='my-3' style={{borderRadius : '12px'}}>
                 <CardHeader className='d-flex justify-content-between align-items-center' style={{backgroundColor: '#F9F9F9', borderBottom: 'initial', borderRadius : '12px'}}>
                     <h4 className='m-2'>{judgeDetail.name}</h4>
-                    <p>
+                    {/* <p className='m-0'>
                         {judgeDetail.events.join(', ')}
-                    </p>
+                    </p> */}
                     <div className="d-flex flex-row">
                         <Card className='p-1 mx-1' onClick={()=>{judgeDetail.onEdit()}}>
                             <Edit size="16" color="#000"/>
