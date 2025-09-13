@@ -20,13 +20,22 @@ type MultiCheckboxSelectProp = {
   iconColor?: string;
   className? : string
   ref? : RefObject<MultiCheckBoxSelectRef | undefined>
+  forceClose? : boolean;
 };
 
-export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColor = "#212427", className, ref} : MultiCheckboxSelectProp) => {
+export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColor = "#212427", className, ref, forceClose} : MultiCheckboxSelectProp) => {
     const [isOpen, setOpen] = useState(false);
     const selected = useRef<MultiCheckBoxOption[]>([]);
     const selectBox = useRef<HTMLDivElement>(null);
     const [valueChanges, setValueChanges] = useState(0);
+    
+
+    useEffect(() => {
+        if (forceClose) {
+            setOpen(false);
+        }
+        }, [forceClose]);
+
 
     useImperativeHandle(ref, () => ({
         clear: ()=> {
