@@ -9,7 +9,7 @@ export const Login: React.FC<LoginProps> = ({ className }) => {
  return (
     <button
       type="button"
-      className={`${styles["btn-login"]}   ${className || ""}`}
+      className={`${styles["btn-login"]} ${className || ""}`}
       style={{
         
         

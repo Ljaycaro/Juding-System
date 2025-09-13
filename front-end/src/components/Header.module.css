@@ -1,0 +1,28 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 50px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+    height: 100px;
+}
+
+.headerLeft {
+    width: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.headerLeft {
+    width: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo {
+    height: 80px;
+    width: auto;
+}
