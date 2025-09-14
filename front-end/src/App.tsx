@@ -10,8 +10,8 @@ export const App = () => {
       <Routes>
         <Route path="/" element={<LoginScreen />} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="/admin/judge-management" element={<JudgeManagement />} />
-        <Route path = "/admin/team-management" element = {<TeamManagement />} />
+        <Route path="/admin/judge-management" element={<JudgeManagement/>} />
+        <Route path = "/admin/team-management" element = {<TeamManagement/>} />
       </Routes>
     </Router>
   );
