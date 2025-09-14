@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap
 import { NewJudgeForm } from './NewJudgeForm';
 import { useEffect, useRef, useState } from 'react';
 import { EditJudgeForm } from './EditJudgeForm';
+import { RedButton } from '../../../components/RedButton';
 
 export interface JudgeInfo{
     id : number
@@ -18,7 +19,7 @@ export const JudgeManagement = () => {
     const generatedJudgeCountRef = useRef<number>(0);
     const [judgeInfos, setJudgeInfos] = useState<JudgeInfo[]>([]);
     const [editJudge, setEditJudge] = useState<JudgeInfo | undefined>(undefined);
-
+    
     useEffect( () => {
         console.log(editJudge)
     }, [editJudge]);
@@ -41,7 +42,8 @@ export const JudgeManagement = () => {
                                     <div className="d-flex flex-row w-100">
                                         <People size="32" color="#000" className='me-3 my-4'/>
                                         <h4 className='my-4'>Registered Judges ({judgeInfos.length})</h4>
-                                    </div>
+                                            
+                                       </div>
                                     <div className={style['judge-list']}>
                                         {
                                             judgeInfos?.map( (judgeInfo, index)=>{

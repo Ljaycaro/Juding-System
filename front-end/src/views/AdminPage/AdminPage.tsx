@@ -53,7 +53,7 @@ export const AdminPage = () => {
             description="Active Teams"
             buttonLabel="Manage Teams"
             icon={TimeManagement_logo}
-            onClick={() => console.log("Go to Teams")}
+            onClick={() => navigator('/admin/team-management')}
           />
 
           <AdminCard

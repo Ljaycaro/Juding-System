@@ -1,6 +1,7 @@
 import { LoginScreen } from "./views/LoginPage/LoginScreen";
 import { AdminPage } from "./views/AdminPage/AdminPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement"
 import { JudgeManagement } from "./views/AdminPage/JudgeManagementPage/JudgeManagement";
 
 export const App = () => {
@@ -9,7 +10,8 @@ export const App = () => {
       <Routes>
         <Route path="/" element={<LoginScreen />} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="/admin/judge-management" element={<JudgeManagement />} />
+        <Route path="/admin/judge-management" element={<JudgeManagement/>} />
+        <Route path = "/admin/team-management" element = {<TeamManagement/>} />
       </Routes>
     </Router>
   );
