@@ -1,0 +1,20 @@
+.new-team-form{
+    transition: max-height 0.25s ease-in-out;
+    max-height: 0px;
+    overflow: hidden;
+    margin: 0px !important;
+}
+
+.new-team-form-open{
+    max-height: 400px;
+}
+.team-name-input{
+    
+    border-radius: 12px;
+    height: 64px;
+    width: 100%;
+    border: 1px solid #212427;
+    font-size: 1.15rem;
+    font-family: 'Inter';
+     text-indent: 12px;
+}
