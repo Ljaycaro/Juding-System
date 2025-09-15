@@ -9,11 +9,13 @@ export const App = () => {
   return  (
     <Router>
       <Routes>
-        <Route path="/" element={<LoginScreen />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/admin/judge-management" element={<JudgeManagement/>} />
-        <Route path = "/admin/team-management" element = {<TeamManagement/>} />
-        <Route path = "/admin/event-management" element = {<EventManagement/>} />
+        <Route path="/" element={<LoginScreen />}/>
+        <Route path="/admin">
+          <Route path="" element={<AdminPage />} />
+          <Route path="judge-management" element={<JudgeManagement/>} />
+          <Route path ="team-management" element = {<TeamManagement/>} />
+          <Route path ="event-management" element = {<EventManagement/>} />
+        </Route>
       </Routes>
     </Router>
   );
