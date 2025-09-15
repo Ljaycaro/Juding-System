@@ -61,6 +61,14 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
                             { value: "Marista Superstar", label: "Marista Superstar" },
                             { value: "Hiyas ng NDDU", label: "Hiyas ng NDDU" },
                             { value: "Literature Night", label: "Literature Night" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
+                            { value: "Quiz Bowl", label: "Quiz Bowl" },
                         ]} 
                         
                         onChange={(values : MultiCheckBoxOption[]) => {console.log(values)}}

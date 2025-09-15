@@ -65,6 +65,8 @@
 }
 
 .multi-checkbox-drop-down-open{
-  max-height: 1500px;
+  overflow-y: scroll;
+  max-height: 350px;
   border: 1px solid #212427;
+
 }
