@@ -57,8 +57,8 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
         values: selected
     }))
 
-    const _processSelected = (event : HTMLInputElement, option : MultiCheckBoxOption) => {
-        if(event.checked){
+    const _processSelected = (value : boolean, option : MultiCheckBoxOption) => {
+        if(value){
             //add if it doesnt exist in the selected options
             if(!selected.find((select)=>select == option)) setSelected(prev=>[...prev, option]);
 
@@ -102,9 +102,9 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
                 options?.map( (option) => {
                     return (
                         <>
-                            <div className={styles['multi-checkbox-drop-down-item'] + ' d-flex flex-row my-2 align-items-center'}>
-                                <input type="checkbox" name="" id="" className={`me-3 ${styles.checkbox}`} onChange={(event)=>{_processSelected(event.target, option)}} checked={!!selected.find((select)=>select==option)}/>
-                                <p className="m-0">{option.label}</p>
+                            <div className={styles['multi-checkbox-drop-down-item'] + ' d-flex flex-row my-2 align-items-center' } onClick={(event)=>{_processSelected(!(selected.find((select)=>select==option)), option)}}>
+                                <input type="checkbox" name="" id="" className={`me-3 ${styles.checkbox}`} onChange={(event)=>{_processSelected(event.target.value == 'true' ? true : false, option)}} checked={!!selected.find((select)=>select==option)}/>
+                                <p className="m-0 text-truncate">{option.label}</p>
                             </div>
                         </>
                     )

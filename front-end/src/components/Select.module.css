@@ -28,8 +28,8 @@
 }
 
 .checkbox{
-  width: 16px;
-  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
 }
 
 .arrow{
@@ -46,6 +46,10 @@
 
 .multi-checkbox-values{
 
+}
+
+.multi-checkbox-drop-down-item:hover{
+  background-color: #EEE;
 }
 
 .multi-checkbox-drop-down{
