@@ -3,6 +3,7 @@ import styles from "./AdminPage.module.css";
 import { useNavigate } from "react-router-dom";
 import JPGGroupLogo from "../../assets/Group.png";
 import logoutIcon from "../../assets/iconsax-logout-02.png";
+import { Header } from "../../components/Header";
 
 const AdminHeader: React.FC = () => {
   const navigate = useNavigate();
@@ -12,8 +13,7 @@ const AdminHeader: React.FC = () => {
     navigate("/");
   }
   return (
-    <header className={styles.header}>
-      {/* Left side: Logo + Text */}
+    <Header>
       <div className={styles.headerLeft}>
         <img src={JPGGroupLogo} alt="JPG Logo" className={styles.logo} />
       </div>
@@ -23,7 +23,19 @@ const AdminHeader: React.FC = () => {
         <img src={logoutIcon} alt="Logout" className={styles.logoutIcon} />
         Logout
       </button>
-    </header>
+    </Header>
+    // <header>
+    //   {/* Left side: Logo + Text */}
+    //   <div className={styles.headerLeft}>
+    //     <img src={JPGGroupLogo} alt="JPG Logo" className={styles.logo} />
+    //   </div>
+
+    //   {/* Right side: Logout */}
+    //   <button className={styles.logoutBtn} onClick= {handleLogout}>
+    //     <img src={logoutIcon} alt="Logout" className={styles.logoutIcon} />
+    //     Logout
+    //   </button>
+    // </header>
   );
 };
 
