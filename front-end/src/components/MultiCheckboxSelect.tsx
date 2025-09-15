@@ -104,7 +104,7 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
     return (
       <div className={styles.multiCheckboxSelect + " w-100 " + className}>
         <div className={styles['multi-checkbox-select'] + " " + "d-flex justify-content-between align-items-center ps-3"} onClick={(e)=>{setOpen(!isOpen);}} ref={selectBox}>
-            <div className={styles['multi-checkbox-values'] + " d-flex w-75"}>
+            <div className={styles['multi-checkbox-values'] + " d-flex w-50"}>
                 <p className="m-0 text-truncate">
                     {
                         (selected?.length <= 0) ? 'Check items...' : selected!.flatMap( (item) => item.label).join(", ")
@@ -112,7 +112,10 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
                 </p>
             </div>
 
-            <div className={styles['arrow'] + " d-flex h-100 justify-content-center align-items-center mx-3"}>
+            <div className={styles['arrow'] + " d-flex h-100 justify-content-end align-items-center pe-3"}>
+                <div className={`${styles['count']} d-flex justify-content-center align-items-center me-2`}>
+                    <h6 className="m-1">{selected.length}</h6>
+                </div>
                 {isOpen ? <ArrowUp2/> : <ArrowDown2 />}
             </div>
         </div>

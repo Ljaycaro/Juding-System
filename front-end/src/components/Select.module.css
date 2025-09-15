@@ -33,7 +33,13 @@
 }
 
 .arrow{
+  width: 30%;
+}
 
+.count{
+  border-radius: 12px;
+  border: 1px solid #212427;
+  min-width: 3rem;
 }
 
 .multi-checkbox-select{
@@ -45,7 +51,7 @@
 }
 
 .multi-checkbox-values{
-
+  width: 70%;
 }
 
 .multi-checkbox-drop-down-item:hover{
