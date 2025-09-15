@@ -71,7 +71,7 @@ export const AdminPage = () => {
             description="Scheduled Events"
             buttonLabel="Manage Events"
             icon={EventManagement_logo}
-            onClick={() => console.log("Go to Events")}
+            onClick={() => navigator('/admin/event-management')}
           />
         </div>
       </div>
