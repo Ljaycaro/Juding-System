@@ -4,14 +4,18 @@ import { useNavigate } from "react-router-dom";
 import JPGGroupLogo from "../../assets/Group.png";
 import logoutIcon from "../../assets/iconsax-logout-02.png";
 import { Header } from "../../components/Header";
+import { useLogout } from "../../hooks/useLogout";
 
 const AdminHeader: React.FC = () => {
   const navigate = useNavigate();
-  const handleLogout = () => {
-    // Clear any authentication tokens or user data here
+  const { _logout } = useLogout();
+  //Logout logic must be inside useLogout hook
+
+  // const handleLogout = () => {
+  //   // Clear any authentication tokens or user data here
    
-    navigate("/");
-  }
+  //   navigate("/");
+  // }
   return (
     <Header>
       <div className={styles.headerLeft}>
@@ -19,7 +23,7 @@ const AdminHeader: React.FC = () => {
       </div>
 
       {/* Right side: Logout */}
-      <button className={styles.logoutBtn} onClick= {handleLogout}>
+      <button className={styles.logoutBtn} onClick= {_logout}>
         <img src={logoutIcon} alt="Logout" className={styles.logoutIcon} />
         Logout
       </button>
