@@ -24,18 +24,41 @@ type MultiCheckboxSelectProp = {
   forceClose? : boolean;
 };
 
-export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColor = "#212427", className, ref, forceClose} : MultiCheckboxSelectProp) => {
+export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColor = "#212427", className, ref} : MultiCheckboxSelectProp) => {
     const [isOpen, setOpen] = useState(false);
     const [selected, setSelected] = useState<MultiCheckBoxOption[]>([]);
     const selectBox = useRef<HTMLDivElement>(null);
+    const dropdownBox = useRef<HTMLDivElement>(null);
     const [valueChanges, setValueChanges] = useState(0);
-    
+
+    const _evaluateFocusState = (event : MouseEvent) => {
+
+        const contains = (boundingRect : DOMRect | undefined, x : number, y : number) => {
+            if(!boundingRect) return false;
+
+            const horizontal = x >= boundingRect.left && x <= boundingRect.right;
+            const vertical   = y >= boundingRect.top && y <= boundingRect.bottom;
+
+            return horizontal && vertical;
+        } 
+        
+        const insideSelectBox = contains(selectBox.current?.getBoundingClientRect(), event.clientX, event.clientY);
+        const insideDropdownBox = contains(dropdownBox.current?.getBoundingClientRect(), event.clientX, event.clientY);
+
+        if(!(insideSelectBox || insideDropdownBox)) setOpen(false);
+        
+        
+    }
 
     useEffect(() => {
-        if (forceClose) {
-            setOpen(false);
-        }
-        }, [forceClose]);
+
+        window.addEventListener('mousedown', _evaluateFocusState);
+
+        return ( () => {
+            window.removeEventListener("mousedown", _evaluateFocusState);
+        });
+
+    }, [valueChanges]);
 
 
     useImperativeHandle(ref, () => ({
@@ -95,7 +118,7 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
         </div>
 
 
-        <div style={{width: `${selectBox.current?.getBoundingClientRect().width}px`}} className={styles["multi-checkbox-drop-down"] + ' ' + (isOpen ? styles["multi-checkbox-drop-down-open"] + ' p-3' : '') + ' my-2'}>
+        <div style={{width: `${selectBox.current?.getBoundingClientRect().width}px`}} className={styles["multi-checkbox-drop-down"] + ' ' + (isOpen ? styles["multi-checkbox-drop-down-open"] + ' p-3' : '') + ' my-2'} ref={dropdownBox}>
             
             {
                 

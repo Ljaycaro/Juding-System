@@ -66,7 +66,7 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
                         onChange={(values : MultiCheckBoxOption[]) => {console.log(values)}}
                         className="mb-3"
                         ref={judgeSelectedEventRef}
-                        forceClose = {!isModalOpen}/>
+                        />
 
                         {errorMessage && (
                             <div className="alert alert-danger mb-3" role="alert">
