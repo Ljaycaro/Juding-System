@@ -32,7 +32,7 @@ export const EditJudgeForm = ({currentJudges = [], setCurrentJudges, editJudge, 
     }
 
     useEffect( () => {
-
+        //for testing only...
         const checkedEvents = [
                             { value: "Marista Superstar", label: "Marista Superstar" },
                             { value: "Hiyas ng NDDU", label: "Hiyas ng NDDU" },

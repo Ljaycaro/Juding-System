@@ -1,0 +1,17 @@
+.event-type{
+    background-color: #EEE;
+    border-radius: 24px;
+}
+.event-category{
+    margin: 4px;
+    user-select: none;
+}
+
+.event-category-selected{
+    background-color: #FFF;
+    border-radius: 20px;
+}
+
+.event-criteria{
+    color: #555;
+}

@@ -43,7 +43,7 @@ export const JudgeManagement = () => {
                                         <People size="32" color="#000" className='me-3 my-4'/>
                                         <h4 className='my-4'>Registered Judges ({judgeInfos.length})</h4>
                                             
-                                       </div>
+                                    </div>
                                     <div className={style['judge-list']}>
                                         {
                                             judgeInfos?.map( (judgeInfo, index)=>{
