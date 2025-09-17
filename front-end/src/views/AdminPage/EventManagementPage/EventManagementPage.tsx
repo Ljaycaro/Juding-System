@@ -24,9 +24,9 @@ type EventItem = {
 export const EventManagement = () => {
   // Match EXACTLY the eventType values from AddNewEventOverlay
   const _eventCategories = [
-    "Academic Event",
+    "Academic Events",
     "Socio-Cultural Event",
-    
+    "Sport Events",
     "Hiyas ng NDDU",
   ];
 
