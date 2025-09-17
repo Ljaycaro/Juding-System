@@ -21,7 +21,7 @@ export const App = () => {
           <Route path ="event-management" element = {<EventManagement/>} />
         </Route>
         <Route path="/judge">
-          <Route path="" element={<JudgeLoginScreen />} />
+          <Route path="login" element={<JudgeLoginScreen />} />
           <Route path="dashboard" element={<JudgePage/>} />
         </Route>
         <Route path="*" element={<>Error: 404</>}/>

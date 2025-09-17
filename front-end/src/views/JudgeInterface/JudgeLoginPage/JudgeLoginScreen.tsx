@@ -15,27 +15,26 @@ export const JudgeLoginScreen = ({
   logo = JPGLogo,
   title = "Digital Judging System",
 } : JudgeLoginScreenProps) => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [judgeCode, setJudgeCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async () => {
+  const handleJudgeCodeInput = async () => {
     setLoading(true);
     setError(null);
     setSuccess(false);
-    const cleanUsername = username.trim();
+    const cleanJudgeCode = judgeCode.trim();
     // ===========================
     // Temporary login bypass
     // ===========================
     setTimeout(() => {
-      if (cleanUsername === "judge" && password === "judge") {
+      if (cleanJudgeCode === "judge") {
         setSuccess(true);
-        navigate("/judge");
+        navigate("/judge/dashboard");
       } else {
-        setError("Invalid credentials. Try judge/judge.");
+        setError("Invalid credentials. Try judge.");
       }
       setLoading(false);
     }, 1000);
@@ -58,7 +57,7 @@ export const JudgeLoginScreen = ({
             }}
           >
             <Card.Body>
-              <div className="text-center mb-4">
+              <div className="text-center mb-4 d-flex flex-column">
                 <div className={styles.title}>
                   <img src={logo} alt="Logo" className={styles["JPG-LOGO"]} />
                   <div className={styles["text-wrapper"]}>{title}</div>
@@ -70,8 +69,8 @@ export const JudgeLoginScreen = ({
                   <Form.Control
                     type="text"
                     placeholder="Enter your access code"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    value={judgeCode}
+                    onChange={(e) => setJudgeCode(e.target.value)}
                     disabled={loading}
                     className="rounded-3"
                   />
@@ -79,7 +78,7 @@ export const JudgeLoginScreen = ({
                 
     
                 <div className="d-grid gap-2">
-                  <div onClick={loading ? undefined : handleLogin}>
+                  <div onClick={loading ? undefined : handleJudgeCodeInput}>
                     <Login className="btnlogin" />
                   </div>
                   {loading && (
