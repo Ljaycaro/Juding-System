@@ -4,18 +4,27 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement"
 import { JudgeManagement } from "./views/AdminPage/JudgeManagementPage/JudgeManagement";
 import { EventManagement } from "./views/AdminPage/EventManagementPage/EventManagementPage";
+import { JudgePage } from "./views/JudgeInterface/JudgePage";
+import { JudgeLoginScreen } from "./views/JudgeInterface/JudgeLoginPage/JudgeLoginScreen";
 
 export const App = () => {
   return  (
     <Router>
       <Routes>
-        <Route path="/" element={<LoginScreen />}/>
+        
+        <Route path="/" element={"Hello"} />
         <Route path="/admin">
-          <Route path="" element={<AdminPage />} />
+          <Route path="dashboard" element={<AdminPage />} />
+          <Route path="login" element={<LoginScreen />}/>
           <Route path="judge-management" element={<JudgeManagement/>} />
           <Route path ="team-management" element = {<TeamManagement/>} />
           <Route path ="event-management" element = {<EventManagement/>} />
         </Route>
+        <Route path="/judge">
+          <Route path="" element={<JudgeLoginScreen />} />
+          <Route path="dashboard" element={<JudgePage/>} />
+        </Route>
+        <Route path="*" element={<>Error: 404</>}/>
       </Routes>
     </Router>
   );

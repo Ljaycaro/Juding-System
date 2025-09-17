@@ -33,7 +33,7 @@ export const LoginScreen = ({
     setTimeout(() => {
       if (cleanUsername === "admin" && password === "admin") {
         setSuccess(true);
-        navigate("/admin");
+        navigate("/admin/dashboard");
       } else {
         setError("Invalid credentials. Try admin/admin.");
       }
