@@ -68,3 +68,29 @@
   cursor: not-allowed;
   opacity: 1;               /* override bootstrap’s default opacity */
 }
+
+.edit-save-btn{
+  background:  #09cc12;
+  color: #ffffff;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-family: "Inter", Helvetica;
+  flex-wrap: nowrap;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+  border-radius: 16px;
+  
+}
+
+.edit-save-btn:hover:not(:disabled) {
+  background-color:  #06940d; /* darker red on hover */
+}
+
+.edit-save-btn:disabled {
+  background-color: #ccc;   /* light gray when disabled */
+  color: #666;              /* dim text */
+  cursor: not-allowed;
+  opacity: 1;               /* override bootstrap’s default opacity */
+}
