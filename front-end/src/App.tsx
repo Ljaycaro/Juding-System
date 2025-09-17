@@ -1,4 +1,4 @@
-import { LoginScreen } from "./views/LoginPage/LoginScreen";
+import { LoginScreen } from "./views/AdminPage/AdminLoginPage/LoginScreen";
 import { AdminPage } from "./views/AdminPage/AdminPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement"

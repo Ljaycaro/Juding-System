@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import JPGLogo from "../../assets/logoJPG.svg";
+import JPGLogo from "../../../assets/logoJPG.svg";
 import styles from "./Login.module.css";
 import { Form, Container, Row, Col, Alert, Spinner, Card } from "react-bootstrap";
 import { Login } from "./Login";
