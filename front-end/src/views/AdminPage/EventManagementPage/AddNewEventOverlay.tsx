@@ -114,7 +114,7 @@ function AddNewEventOverlay({ show, handleClose, onSave }: AddEventOverlayProps)
               <option value="" disabled hidden>
                 Enter Type
               </option>
-              <option value="Academic Evenst">Academic Event</option>
+              <option value="Academic Events">Academic Event</option>
               <option value="Socio-Cultural Events">Socio-Cultural Event</option>
               <option value="Sport Events">Socio-Cultural Event</option>
               <option value="Hiyas ng NDDU">Hiyas ng NDDU</option>
