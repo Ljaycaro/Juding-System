@@ -15,3 +15,56 @@
 .event-criteria{
     color: #555;
 }
+
+.event-overlay{
+    align-items: flex-start;
+    border-radius: 16px;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 32px;
+    overflow: hidden;
+    padding: 40xp;
+    position: relative;
+}
+
+.event-select{
+    color: #555;
+}
+
+.white-btn{
+    background-color: white;
+    color: #000000;
+    font-size: 0.9rem;
+    font-weight: 500;
+    position: relative;
+    flex-wrap: nowrap;
+    text-align: center;
+    border-radius: 24px ;
+}
+
+.save-btn{
+  background:  #a7080a;
+  color: #ffffff;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-family: "Inter", Helvetica;
+  flex-wrap: nowrap;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+  border-radius: 16px;
+  
+}
+
+
+.save-btn:hover:not(:disabled) {
+  background-color: #8b0608; /* darker red on hover */
+}
+
+.save-btn:disabled {
+  background-color: #ccc;   /* light gray when disabled */
+  color: #666;              /* dim text */
+  cursor: not-allowed;
+  opacity: 1;               /* override bootstrap’s default opacity */
+}
