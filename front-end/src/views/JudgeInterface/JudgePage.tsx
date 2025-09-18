@@ -1,13 +1,45 @@
 
-import { CalendarAdd, People, Ranking } from "iconsax-reactjs";
+import { CalendarAdd, People, Ranking, TickCircle } from "iconsax-reactjs";
 import { Card } from "../../components/Card";
 import { JudgeHeader } from "./JudgeHeader";
 import styles from "./JudgePage.module.css";
 import { RedButton } from "../../components/RedButton";
 import { BorderedCard } from "../../components/BorderedCard";
-import { EventStatus, EventStatusButton } from "../../components/EventStatusButton";
+import { EventStatusButton } from "../../components/EventStatusButton";
+import { useEffect, useState } from "react";
+import { JudgeEventStatus, type JudgeEventModel } from "../../models/JudgeModels";
+
 
 export const JudgePage = () => {
+
+    const [judgeEvents, setJudgeEvents] = useState<JudgeEventModel[]>([]);
+
+    useEffect( () => {
+        const _fetchJudgeEvents = async () => {
+            const events = [
+                {
+                    event_title : 'Vocal Solo',
+                    event_date : 'September 21, 2025',
+                    event_status : JudgeEventStatus.ONGOING,
+                },
+                {
+                    event_title : 'Vocal Solo',
+                    event_date : 'September 21, 2025',
+                    event_status : JudgeEventStatus.DONE,
+                },
+                {
+                    event_title : 'Vocal Solo',
+                    event_date : 'September 21, 2025',
+                    event_status : JudgeEventStatus.UPCOMING,
+                }
+            ] as JudgeEventModel[];
+
+            setJudgeEvents(events);
+        }
+
+        _fetchJudgeEvents();
+    }, [])
+
     return (
         <>
             <JudgeHeader/>
@@ -37,49 +69,37 @@ export const JudgePage = () => {
                     </div>
 
                     {/** Events to judge container **/}
-                    <div className="d-flex w-100 flex-column">
-                        <BorderedCard className="w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4">
-                            <div className="d-flex flex-column">
-                                <div className="d-flex">
-                                    <h6 className="m-0">Vocal Solo</h6>
-                                </div>
-                                <div className="d-flex align-items-center">
-                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>September 16,2025</p>
-                                </div>
-                            </div>
-                            <div >
-                                <EventStatusButton className="px-4 py-1" eventStatus={EventStatus.UPCOMING}>Judge</EventStatusButton>
-                            </div>
-                        </BorderedCard>
 
-                        <BorderedCard className="w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4">
-                            <div className="d-flex flex-column">
-                                <div className="d-flex">
-                                    <h6 className="m-0">Vocal Solo</h6>
-                                </div>
-                                <div className="d-flex align-items-center">
-                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>September 16,2025</p>
-                                </div>
-                            </div>
-                            <div >
-                                <EventStatusButton className="px-4 py-1" eventStatus={EventStatus.DONE}>Judge</EventStatusButton>
-                            </div>
-                        </BorderedCard>
+                    {judgeEvents?.map( (event) => 
+                        {
+                            let buttonText = '';
+                            if(event.event_status == JudgeEventStatus.UPCOMING) buttonText = 'Upcoming';
+                            if(event.event_status == JudgeEventStatus.ONGOING) buttonText = 'Judge';
+                            if(event.event_status == JudgeEventStatus.DONE) buttonText = 'View';
 
-                        <BorderedCard className="w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4">
-                            <div className="d-flex flex-column">
-                                <div className="d-flex">
-                                    <h6 className="m-0">Vocal Solo</h6>
-                                </div>
-                                <div className="d-flex align-items-center">
-                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>September 16,2025</p>
-                                </div>
-                            </div>
-                            <div >
-                                <EventStatusButton className="px-4 py-1" eventStatus={EventStatus.ONGOING}>Judge</EventStatusButton>
-                            </div>
-                        </BorderedCard>
-                    </div>
+
+                            return (
+                                <>
+                                    <BorderedCard darken={event.event_status == JudgeEventStatus.DONE} className={`w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4`}>
+                                        <div className="d-flex flex-row align-items-center">
+                                            {event.event_status == JudgeEventStatus.DONE ? <TickCircle size="20" color="#27C840" className="me-2"></TickCircle>  : ''}
+                                            <div className="d-flex flex-column">
+                                                <div className="d-flex">
+                                                    <h6 className="m-0">{event.event_title}</h6>
+                                                </div>
+                                                <div className="d-flex align-items-center">
+                                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>{event.event_date}</p>
+                                                </div>
+                                            </div> 
+                                        </div>
+                                        <div >
+                                            <EventStatusButton className="px-4 py-1" eventStatus={event.event_status}>{buttonText}</EventStatusButton>
+                                        </div>
+                                    </BorderedCard>
+                                </>
+                            );
+                        }
+                    )}
                 </div>
             </div>
         </>

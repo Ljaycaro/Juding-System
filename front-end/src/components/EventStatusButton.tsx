@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 import style from './EventStatusButton.module.css'
-
-export const EventStatus = {
-    UPCOMING : 'upcoming',
-    ONGOING : 'ongoing',
-    DONE : 'done'
-}
+import { JudgeEventStatus } from "../models/JudgeModels";
 
 type EventStatusButtonProp = {
     children : ReactNode,
@@ -16,7 +11,7 @@ type EventStatusButtonProp = {
 export const EventStatusButton = ({children, className, eventStatus} : EventStatusButtonProp) => {
     return (
         <>
-            <button  disabled={eventStatus == EventStatus.UPCOMING} className={`${style[`event-card-status-${eventStatus == 'ongoing' ? 'ongoing' : 'view'}`]} ${className}`}>{children}</button> 
+            <button  disabled={eventStatus == JudgeEventStatus.UPCOMING} className={`${style[`event-card-status-${eventStatus == 'ongoing' ? 'ongoing' : 'view'}`]} ${className}`}>{children}</button> 
         </>
     );
 }

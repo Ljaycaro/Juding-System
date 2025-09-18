@@ -10,3 +10,7 @@
     box-shadow: 0px 0px 12px 1px rgba(0,0,0,0.05);
     border: 2px solid #EEE;
 }
+
+.bordered_card_darken{
+    background-color: #F4F4F4 !important;
+}
