@@ -16,11 +16,19 @@ export const JudgePage = () => {
 
     useEffect( () => {
         const _fetchJudgeEvents = async () => {
+
+            //sample data
             const events = [
+                
                 {
-                    event_title : 'Vocal Solo',
+                    event_title : 'Marista Superstart',
                     event_date : 'September 21, 2025',
                     event_status : JudgeEventStatus.ONGOING,
+                },
+                {
+                    event_title : 'Battle of the Bands', 
+                    event_date : 'September 21, 2025',
+                    event_status : JudgeEventStatus.UPCOMING,
                 },
                 {
                     event_title : 'Vocal Solo',
@@ -28,9 +36,9 @@ export const JudgePage = () => {
                     event_status : JudgeEventStatus.DONE,
                 },
                 {
-                    event_title : 'Vocal Solo',
+                    event_title : 'Narrative Duet', 
                     event_date : 'September 21, 2025',
-                    event_status : JudgeEventStatus.UPCOMING,
+                    event_status : JudgeEventStatus.DONE,
                 }
             ] as JudgeEventModel[];
 
