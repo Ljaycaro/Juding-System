@@ -5,6 +5,7 @@ import { JudgeHeader } from "./JudgeHeader";
 import styles from "./JudgePage.module.css";
 import { RedButton } from "../../components/RedButton";
 import { BorderedCard } from "../../components/BorderedCard";
+import { EventStatus, EventStatusButton } from "../../components/EventStatusButton";
 
 export const JudgePage = () => {
     return (
@@ -47,7 +48,7 @@ export const JudgePage = () => {
                                 </div>
                             </div>
                             <div >
-                                <RedButton className="px-4 py-1">Judge</RedButton>
+                                <EventStatusButton className="px-4 py-1" eventStatus={EventStatus.UPCOMING}>Judge</EventStatusButton>
                             </div>
                         </BorderedCard>
 
@@ -61,11 +62,11 @@ export const JudgePage = () => {
                                 </div>
                             </div>
                             <div >
-                                <RedButton className="px-4 py-1">Judge</RedButton>
+                                <EventStatusButton className="px-4 py-1" eventStatus={EventStatus.DONE}>Judge</EventStatusButton>
                             </div>
                         </BorderedCard>
 
-                        <BorderedCard className="w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4 event-done">
+                        <BorderedCard className="w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4">
                             <div className="d-flex flex-column">
                                 <div className="d-flex">
                                     <h6 className="m-0">Vocal Solo</h6>
@@ -75,7 +76,7 @@ export const JudgePage = () => {
                                 </div>
                             </div>
                             <div >
-                                <RedButton className="px-4 py-1">Judge</RedButton>
+                                <EventStatusButton className="px-4 py-1" eventStatus={EventStatus.ONGOING}>Judge</EventStatusButton>
                             </div>
                         </BorderedCard>
                     </div>

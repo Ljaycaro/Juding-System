@@ -1,0 +1,41 @@
+.event-card-status-ongoing{
+    background: var(--JPGred);
+    color: #ffffff;
+    border: none;
+    border-radius: 16px;
+    box-sizing: border-box;
+    font-family: "Inter", Helvetica;
+    width: 100%;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+}
+
+.event-card-status-ongoing:hover{
+    background: var(--JPGhover); /* Your desired hover color */
+    color: #fff;
+}
+
+.event-card-status-view{
+    background-color: #F4F4F4;
+    color: #000;
+    border: 1px solid #000;
+    border-radius: 16px;
+    box-sizing: border-box;
+    font-family: "Inter", Helvetica;
+    width: 100%;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+}
+
+.event-card-status-view:hover{
+    background: #000;; /* Your desired hover color */;
+    color: #F4F4F4;
+}
+
+.event-card-status-view:disabled{
+    background: #F4F4F4;
+    color: gray;
+    border: 1px solid gray;
+}
+
+

@@ -45,7 +45,7 @@ export const JudgeLoginScreen = ({
   return (
     <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center">
       <Row className="w-100 justify-content-center">
-        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center">
+        <Col xs={12} sm={8} md={6} lg={4} className="d-flex flex-column align-items-center">
           <Card
             className="p-4 border-0 align-items-center"
             style={{
@@ -63,7 +63,7 @@ export const JudgeLoginScreen = ({
                   <div className={styles["text-wrapper"]}>{title}</div>
                 </div>
               </div>
-              <Form>
+              <Form action={()=>{handleJudgeCodeInput}}>
                 <Form.Group className="mb-3 d-flex justify-content-center flex-column" controlId="formUsername">
                   <Form.Label className="text-center">Judge Access Code</Form.Label>
                   <Form.Control
@@ -73,6 +73,7 @@ export const JudgeLoginScreen = ({
                     onChange={(e) => setJudgeCode(e.target.value)}
                     disabled={loading}
                     className="rounded-3"
+                    onKeyDown={(event : React.KeyboardEvent)=>{if(event.key == 'Enter')handleJudgeCodeInput()}}
                   />
                 </Form.Group>
                 
