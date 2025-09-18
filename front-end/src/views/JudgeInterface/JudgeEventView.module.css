@@ -1,0 +1,32 @@
+.event_title{
+    color: var(--JPGred);
+    font-weight: 700;
+}
+
+.scoring_header{
+    font-weight: 700;
+    text-align: center;
+}
+
+
+.team_name{
+    font-weight: 700;
+    margin: 32px 0px;
+}
+
+.team_row{
+    border-top: 1px solid #000;
+    padding: 0px 16px;
+}
+
+.team_row_dark{
+    background-color: #F4F4F4;
+}
+
+.score_input{
+    border: 1px solid black;
+    border-radius: 4px;
+    padding: 8px; 
+    max-width: 150px;
+    margin: 0px 16px
+}

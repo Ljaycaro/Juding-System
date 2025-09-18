@@ -6,6 +6,7 @@ import { JudgeManagement } from "./views/AdminPage/JudgeManagementPage/JudgeMana
 import { EventManagement } from "./views/AdminPage/EventManagementPage/EventManagementPage";
 import { JudgePage } from "./views/JudgeInterface/JudgePage";
 import { JudgeLoginScreen } from "./views/JudgeInterface/JudgeLoginPage/JudgeLoginScreen";
+import { JudgeEventView } from "./views/JudgeInterface/JudgeEventView";
 
 export const App = () => {
   return  (
@@ -23,6 +24,7 @@ export const App = () => {
         <Route path="/judge">
           <Route path="login" element={<JudgeLoginScreen />} />
           <Route path="dashboard" element={<JudgePage/>} />
+          <Route path="event/:event_id" element={<JudgeEventView/>} />
         </Route>
         <Route path="*" element={<>Error: 404</>}/>
       </Routes>
