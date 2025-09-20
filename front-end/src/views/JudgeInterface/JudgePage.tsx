@@ -8,11 +8,13 @@ import { BorderedCard } from "../../components/BorderedCard";
 import { EventStatusButton } from "../../components/EventStatusButton";
 import { useEffect, useState } from "react";
 import { JudgeEventStatus, type JudgeEventModel } from "../../models/JudgeModels";
+import { useNavigate } from "react-router-dom";
 
 
 export const JudgePage = () => {
 
     const [judgeEvents, setJudgeEvents] = useState<JudgeEventModel[]>([]);
+    const navigator = useNavigate();
 
     useEffect( () => {
         const _fetchJudgeEvents = async () => {
@@ -101,7 +103,7 @@ export const JudgePage = () => {
                                             </div> 
                                         </div>
                                         <div >
-                                            <EventStatusButton className="px-4 py-1" eventStatus={event.event_status}>{buttonText}</EventStatusButton>
+                                            <EventStatusButton onClick={()=>{if(event.event_status != JudgeEventStatus.UPCOMING)navigator('/judge/event/' + event.event_id)}} className="px-4 py-1" eventStatus={event.event_status}>{buttonText}</EventStatusButton>
                                         </div>
                                     </BorderedCard>
                                 </>
