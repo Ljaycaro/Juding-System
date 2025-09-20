@@ -28,3 +28,7 @@ button{
 input[type='checkbox']{
   accent-color: var(--JPGred);
 }
+
+.red-text {
+  color: var(--JPGred)
+}

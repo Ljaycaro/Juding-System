@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { BackHeader } from "../../components/BackHeader";
 import { useEffect } from "react";
 import { useGetJudgedEvent } from '../../hooks/useGetJudgedEvent';
+import { RedButton } from '../../components/RedButton';
 
 export const JudgeEventView = () => {
     const {event_id} = useParams();
@@ -17,7 +18,7 @@ export const JudgeEventView = () => {
         <>
             <BackHeader/>
 
-            <div className="d-flex flex-column">
+            <div className="d-flex flex-column px-5">
                 {/** Title **/}
                 <div className="d-flex w-100 justify-content-center py-4">
                     <h1 className={`${style.event_title} m-0`}>Vocal Solo</h1>
@@ -25,10 +26,10 @@ export const JudgeEventView = () => {
 
                 {/** Team Score table **/}
                 <div className="d-flex w-100 justify-content-center">
-                    <table className={style.score_sheet}>
+                    <table className={`${style.score_sheet} w-100`}>
                         <thead>
                             <tr>
-                                <th className='pe-5 d-flex align-items-start'><h6 className={`${style.scoring_header} me-5`}>Team</h6></th> 
+                                <th className='pe-5 d-flex align-items-start'><h6 className={`${style.scoring_header} ${style.team_name} me-5`}>Team</h6></th> 
                                 
                                 {
                                     criterias?.map( (criteria) => {
@@ -87,6 +88,13 @@ export const JudgeEventView = () => {
                            
                         </tbody>
                     </table>
+                </div>
+                {/** View Criteria and Submit btn **/}
+                <div className="d-flex justify-content-between align-items-center">
+                    <h6 className='m-0 red-text'>View Criteria Details</h6>
+                    <div>
+                        <RedButton className='p-1 px-3' style={{borderRadius: '12px'}}>Submit Scores</RedButton>
+                    </div> 
                 </div>
             </div>
             
