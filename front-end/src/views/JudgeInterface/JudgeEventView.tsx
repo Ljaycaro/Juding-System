@@ -103,49 +103,26 @@ export const JudgeEventView = () => {
                 
                 <Card className={`m-3  ${collapsible.collapsible_card} ${showCriteriaDetails ? '' : collapsible.hide_collapsible_card}`} >
                     <div className='w-100 grid-col2'>
-                        <div className='m-4 px-4'>
-                            <div>
-                                <h6 className=''>Musicality</h6>
-                            </div>
-                            <div>
-                                <CardSubText>
-                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
-                                </CardSubText>
-                            </div>
-                        </div>
-
-                        <div className='m-4 px-4'>
-                            <div>
-                                <h6 className=''>Musicality</h6>
-                            </div>
-                            <div>
-                                <CardSubText>
-                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
-                                </CardSubText>
-                            </div>
-                        </div>
-
-                        <div className='m-4 px-4'>
-                            <div>
-                                <h6 className=''>Musicality</h6>
-                            </div>
-                            <div>
-                                <CardSubText>
-                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
-                                </CardSubText>
-                            </div>
-                        </div>
-
-                        <div className='m-4 px-4'>
-                            <div>
-                                <h6 className=''>Musicality</h6>
-                            </div>
-                            <div>
-                                <CardSubText>
-                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
-                                </CardSubText>
-                            </div>
-                        </div>
+                        
+                        {
+                            criterias.map( (criteria) => {
+                                return (
+                                    <>
+                                        <div className='m-4 px-4'>
+                                            <div>
+                                                <h6 className=''>{criteria.criteria_name}</h6>
+                                            </div>
+                                            <div>
+                                                <CardSubText>
+                                                    {criteria.criteria_description}
+                                                </CardSubText>
+                                            </div>
+                                        </div>
+                                    </>
+                                );
+                            })
+                        }
+                        
                     </div>
                 </Card>
                      
