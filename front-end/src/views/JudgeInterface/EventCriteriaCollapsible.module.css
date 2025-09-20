@@ -1,0 +1,10 @@
+.collapsible_card{
+    max-height: 10000px;
+    overflow: hidden;
+    transition: max-height 1s ease-in-out;
+}
+
+.hide_collapsible_card{
+    max-height: 0px;
+
+}

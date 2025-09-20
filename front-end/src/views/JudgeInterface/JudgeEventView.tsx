@@ -1,13 +1,17 @@
 import style from './JudgeEventView.module.css'
+import collapsible from './EventCriteriaCollapsible.module.css'
 import { useParams } from "react-router-dom";
 import { BackHeader } from "../../components/BackHeader";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useGetJudgedEvent } from '../../hooks/useGetJudgedEvent';
 import { RedButton } from '../../components/RedButton';
+import { div } from 'framer-motion/client';
+import { Card, CardSubText } from '../../components/Card';
 
 export const JudgeEventView = () => {
     const {event_id} = useParams();
-    const {event, teams, criterias, teamScores, _fetchJudgedEvent, _setScore} = useGetJudgedEvent(event_id!);
+    const {event, teams, criterias, teamScores, _setScore} = useGetJudgedEvent(event_id!);
+    const [showCriteriaDetails, setShowCriteriaDetails] = useState(false);
 
 
     useEffect( () => {
@@ -91,11 +95,60 @@ export const JudgeEventView = () => {
                 </div>
                 {/** View Criteria and Submit btn **/}
                 <div className="d-flex justify-content-between align-items-center">
-                    <h6 className='m-0 red-text'>View Criteria Details</h6>
+                    <h6 className='m-0 red-text user-select-none' onClick={()=>{setShowCriteriaDetails(!showCriteriaDetails)}}>View Criteria Details</h6>
                     <div>
                         <RedButton className='p-1 px-3' style={{borderRadius: '12px'}}>Submit Scores</RedButton>
                     </div> 
                 </div>
+                
+                <Card className={`m-3  ${collapsible.collapsible_card} ${showCriteriaDetails ? '' : collapsible.hide_collapsible_card}`} >
+                    <div className='w-100 grid-col2'>
+                        <div className='m-4 px-4'>
+                            <div>
+                                <h6 className=''>Musicality</h6>
+                            </div>
+                            <div>
+                                <CardSubText>
+                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
+                                </CardSubText>
+                            </div>
+                        </div>
+
+                        <div className='m-4 px-4'>
+                            <div>
+                                <h6 className=''>Musicality</h6>
+                            </div>
+                            <div>
+                                <CardSubText>
+                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
+                                </CardSubText>
+                            </div>
+                        </div>
+
+                        <div className='m-4 px-4'>
+                            <div>
+                                <h6 className=''>Musicality</h6>
+                            </div>
+                            <div>
+                                <CardSubText>
+                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
+                                </CardSubText>
+                            </div>
+                        </div>
+
+                        <div className='m-4 px-4'>
+                            <div>
+                                <h6 className=''>Musicality</h6>
+                            </div>
+                            <div>
+                                <CardSubText>
+                                    Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection, proper diction, correct rhythm, consistency, warmth, and breath control
+                                </CardSubText>
+                            </div>
+                        </div>
+                    </div>
+                </Card>
+                     
             </div>
             
         </> 

@@ -39,19 +39,21 @@ export const useGetJudgedEvent = (event_id : string) => {
                 criteria_id: "c1",
                 criteria_name: "Musicality",
                 criteria_percent: 40,
-                criteria_description: "Musicality"
+                criteria_description: `Consider: tone quality, intonation, attacks and releases, resonance, control of ranges, clarity, projection,
+                                        proper diction, correct rhythm, consistency, warmth, and breath control`
             },
             {
                 criteria_id: "c2",
                 criteria_name: "Interpretation",
                 criteria_percent: 40,
-                criteria_description: "Interpretation"
+                criteria_description: `Consider: mood, intensity, style, tempo, phrasing, climax, dynamics, word emphasis, emotional involvement,
+                                        and mastery`
             },
             {
                 criteria_id: "c3",
                 criteria_name: "Audience Impact",
                 criteria_percent: 20,
-                criteria_description: "Audience Impact"
+                criteria_description: `Audience Impact Consider: crowd applause – Did the audience like and enjoy the performance?`
             }
         ];
 
