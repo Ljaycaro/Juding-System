@@ -23,7 +23,7 @@ export type JudgeEventCriteriaModel = {
     criteria_id : string
     criteria_name : string,
     criteria_percent : number;
-    criteria_description : string
+    criteria_description : string;
 }
 
 export const JudgeEventStatus = {

@@ -6,10 +6,11 @@ import { useGetJudgedEvent } from '../../hooks/useGetJudgedEvent';
 
 export const JudgeEventView = () => {
     const {event_id} = useParams();
-    const {event, teams, criterias, teamScores, _fetchJudgedEvent} = useGetJudgedEvent();
+    const {event, teams, criterias, teamScores, _fetchJudgedEvent, _setScore} = useGetJudgedEvent(event_id!);
+
 
     useEffect( () => {
-        if(!!event_id) _fetchJudgedEvent(event_id);
+        console.log(teamScores)
     }, [])
 
     return (
@@ -46,6 +47,16 @@ export const JudgeEventView = () => {
                             
                             {
                                 teams?.map((team) => {
+
+                                    let totalPercent = 0;
+
+                                    teamScores?.forEach( (teamScore) => {
+                                        if(teamScore.team_id == team.team_id){
+                                            totalPercent += teamScore.percent_score;
+                                            console.log(teamScore.percent_score)
+                                        } ;
+                                    })
+
                                     return (
                                         <>
                                             <tr className={style.team_row}>
@@ -54,17 +65,19 @@ export const JudgeEventView = () => {
                                                 {
                                                     //fill this up with JudgeEventTeamScore
                                                     criterias?.map( (criteria) => {
-                                                        let defValue = '0%';
+                                                        const teamScore = (teamScores?.find((score) => score.criteria_id == criteria.criteria_id && score.team_id == team.team_id));
+                                                        let defValue = (!!teamScore) ?  teamScore.percent_score.toString() : '0';
+
                                                         return (
                                                             <>
-                                                                <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} defaultValue={defValue}/></td>
+                                                                <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.team_id, criteria.criteria_id)}}/></td>
                                                             </>
                                                         );
                                                     })
                                                 }
 
                                                 {/** Total Score per Team**/}
-                                                <td className='text-center' style={{color: '#007537'}}><b>0%</b></td>
+                                                <td className='text-center' style={{color: '#007537'}}><b>{totalPercent}%</b></td>
 
                                             </tr>
                                         </>
