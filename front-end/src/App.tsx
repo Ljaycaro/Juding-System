@@ -4,9 +4,11 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement"
 import { JudgeManagement } from "./views/AdminPage/JudgeManagementPage/JudgeManagement";
 import { EventManagement } from "./views/AdminPage/EventManagementPage/EventManagementPage";
+import { ViolationManagement } from "./views/AdminPage/ViolationManagementPage/ViolationManagement";
 import { JudgePage } from "./views/JudgeInterface/JudgePage";
 import { JudgeLoginScreen } from "./views/JudgeInterface/JudgeLoginPage/JudgeLoginScreen";
 import { JudgeEventView } from "./views/JudgeInterface/JudgeEventView";
+
 
 export const App = () => {
   return  (
@@ -20,6 +22,7 @@ export const App = () => {
           <Route path="judge-management" element={<JudgeManagement/>} />
           <Route path ="team-management" element = {<TeamManagement/>} />
           <Route path ="event-management" element = {<EventManagement/>} />
+          <Route path ="violation-management" element = {<ViolationManagement/>} />
         </Route>
         <Route path="/judge">
           <Route path="login" element={<JudgeLoginScreen />} />
