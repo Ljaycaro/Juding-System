@@ -1,0 +1,71 @@
+.dark_cover{
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.25);
+    left: 0px;
+    top: 0px;
+}
+
+.modal_card{
+    min-width: 400px;
+    min-height: 200px;
+    max-width: 600px;
+    max-height: 300px;
+    width: 50%;
+    height: 200px;
+    background-color: #FFF;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25);
+}
+
+.modal_card_title_container{
+    margin: 8px 0px 16px 0px;
+}
+
+.modal_card_description_container{
+    margin: 8px 0px 0px 0px;
+}
+
+.modal_card_description_container p{
+    font-weight: 300;
+}
+
+.modal_card_buttons_container{
+    margin: 8px;
+}
+
+.modal_card_button{
+    border-radius: 8px;
+    padding: 4px 16px;
+    background-color: white;
+    margin-left: 24px;
+    font-weight: 600;
+    transition-duration: 0.25s;
+}
+
+.modal_card_button_cancel{
+    border: 1px solid #000;
+    color: #000;
+    background-color: #FFF !important;
+}
+
+.modal_card_button_confirm{
+    border: 1px solid #3DC25D;
+    color: #FFF;
+    background-color: #3DC25D !important;
+}
+
+.modal_card_button_cancel:hover{
+    border: 1px solid #000;
+    color: #FFF;
+    background-color: #000 !important;
+}
+
+.modal_card_button_confirm:hover{
+    border: 1px solid #3DC25D;
+    color: #3DC25D;
+    background-color: #FFF !important;
+}
