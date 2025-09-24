@@ -15,6 +15,8 @@ export const JudgeEventView = () => {
     const [showCriteriaDetails, setShowCriteriaDetails] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
+    const [isEventScoreSubmitted, setEventScoreSubmitted] = useState(false); //this is for testing only, to emulate finalization of scores
+
     const toggleConfirmModal = () => {
         setShowConfirmModal(!showConfirmModal);
     }
@@ -23,6 +25,7 @@ export const JudgeEventView = () => {
     //api post request to the server
     const _submitFinalScore = () => {
         setShowConfirmModal(false);
+        setEventScoreSubmitted(true);
     }
 
 
@@ -109,7 +112,13 @@ export const JudgeEventView = () => {
                 <div className="d-flex justify-content-between align-items-center">
                     <h6 className='m-0 red-text user-select-none' onClick={()=>{setShowCriteriaDetails(!showCriteriaDetails)}}>View Criteria Details</h6>
                     <div>
-                        <RedButton className='p-1 px-3' style={{borderRadius: '12px'}} onClick={()=>{toggleConfirmModal()}}>Submit Scores</RedButton>
+                        {
+                            isEventScoreSubmitted ? 
+                            
+                            <button className={style['submitted-button']} style={{padding: '4px 16px', fontWeight: '600'}}>Submitted</button> : 
+                            <RedButton className='p-1 px-3' style={{borderRadius: '12px'}} onClick={()=>{toggleConfirmModal()}}>Submit Scores</RedButton>
+                        }
+                        
                     </div> 
                 </div>
                 
