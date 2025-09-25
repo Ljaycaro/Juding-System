@@ -4,12 +4,10 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement"
 import { JudgeManagement } from "./views/AdminPage/JudgeManagementPage/JudgeManagement";
 import { EventManagement } from "./views/AdminPage/EventManagementPage/EventManagementPage";
-import { ViolationManagement } from "./views/AdminPage/ViolationManagementPage/ViolationManagement";
 import { JudgePage } from "./views/JudgeInterface/JudgePage";
 import { JudgeLoginScreen } from "./views/JudgeInterface/JudgeLoginPage/JudgeLoginScreen";
 import { JudgeEventView } from "./views/JudgeInterface/JudgeEventView";
-
-
+import { TabulatorLoginScreen } from "./views/TabulatorInterface/TabulatorLoginPage/TabulatorLoginScreen";
 export const App = () => {
   return  (
     <Router>
@@ -22,13 +20,17 @@ export const App = () => {
           <Route path="judge-management" element={<JudgeManagement/>} />
           <Route path ="team-management" element = {<TeamManagement/>} />
           <Route path ="event-management" element = {<EventManagement/>} />
-          <Route path ="violation-management" element = {<ViolationManagement/>} />
         </Route>
+
         <Route path="/judge">
           <Route path="login" element={<JudgeLoginScreen />} />
           <Route path="dashboard" element={<JudgePage/>} />
           <Route path="event/:event_id" element={<JudgeEventView/>} />
         </Route>
+        
+        <Route path ="/tabulator" element ={<TabulatorLoginScreen/>}>
+        </Route>
+        
         <Route path="*" element={<>Error: 404</>}/>
       </Routes>
     </Router>
