@@ -33,7 +33,7 @@ export const TabulatorLoginScreen = ({
     setTimeout(() => {
       if (cleanUsername === "admin" && password === "admin") {
         setSuccess(true);
-        navigate("/admin/dashboard");
+        navigate("/tabulator/dashboard");
       } else {
         setError("Invalid credentials. Try admin/admin.");
       }

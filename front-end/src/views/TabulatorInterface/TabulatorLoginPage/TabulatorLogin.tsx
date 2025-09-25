@@ -1,5 +1,5 @@
 
-import styles from "./Login.module.css";
+import styles from "./TabulatorLogin.module.css";
 
 type LoginProps = {
   className?: string;

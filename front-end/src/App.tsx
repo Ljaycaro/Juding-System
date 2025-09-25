@@ -8,6 +8,7 @@ import { JudgePage } from "./views/JudgeInterface/JudgePage";
 import { JudgeLoginScreen } from "./views/JudgeInterface/JudgeLoginPage/JudgeLoginScreen";
 import { JudgeEventView } from "./views/JudgeInterface/JudgeEventView";
 import { TabulatorLoginScreen } from "./views/TabulatorInterface/TabulatorLoginPage/TabulatorLoginScreen";
+import { TabulatorDashboard } from "./views/TabulatorInterface/TabulatorDashboard";
 export const App = () => {
   return  (
     <Router>
@@ -27,8 +28,10 @@ export const App = () => {
           <Route path="dashboard" element={<JudgePage/>} />
           <Route path="event/:event_id" element={<JudgeEventView/>} />
         </Route>
-        
-        <Route path ="/tabulator" element ={<TabulatorLoginScreen/>}>
+
+        <Route path ="/tabulator">
+          <Route path = "login" element ={<TabulatorLoginScreen/>} />
+          <Route path = "dashboard" element ={<TabulatorDashboard/>} />
         </Route>
         
         <Route path="*" element={<>Error: 404</>}/>
