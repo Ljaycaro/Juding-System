@@ -52,6 +52,11 @@ export const TabulatorDashboard = () => {
     <>
       <TabulatorHeader />
 
+      <div className="d-flex w-100 flex-column align-items-center mt-4">
+        <h1 style={{fontWeight: 'bold', marginBottom: '0.25rem'}}>Intramurals 2025</h1>
+        <p className={styles.sub_title}>Welcome, Jade</p>
+      </div>
+
       <div className="d-flex flex-column align-items-center w-100">
         <Container>
           <Row>
