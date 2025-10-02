@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\TeamController;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -17,4 +18,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/teams/{id}', [TeamController::class, 'destroy']);
     Route::get('/teams/count', [TeamController::class, 'count']);
 });
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/events', [EventController::class, 'index']);
+    Route::post('/events', [EventController::class, 'store']);
+    Route::put('/events/{event}', [EventController::class, 'update']);
+    Route::delete('/events/{event}', [EventController::class, 'destroy']);
+});
+
 
