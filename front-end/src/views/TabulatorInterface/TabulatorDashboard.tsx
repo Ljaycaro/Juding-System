@@ -2,14 +2,19 @@ import { useState, useEffect } from "react";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 import { TabulatorHeader } from "./TabulatorHeader";
 import { Flag } from "iconsax-reactjs";
+import { useNavigate } from "react-router-dom"; // ✅ import navigate
 import styles from "./TabulatorDashboard.module.css";
+import { TabulatorLogin } from "./TabulatorLoginPage/TabulatorLogin";
 
 type Event = {
+  id: number;         
   eventName: string;
   category: string;
 };
 
 export const TabulatorDashboard = () => {
+  const navigate = useNavigate(); // ✅ hook for navigation
+
   const _eventCategories = [
     "Academic Events",
     "Socio-Cultural Events",
@@ -22,22 +27,21 @@ export const TabulatorDashboard = () => {
   );
 
   const [events, setEvents] = useState<Event[]>([
-    // Placeholder static data
-    { eventName: "Dramatic Skit", category: "Academic Events" },
-    { eventName: "Campus Patrol", category: "Academic Events" },
-    { eventName: "Mass Dance", category: "Socio-Cultural Events" },
-    { eventName: "Vocal Solo", category: "Socio-Cultural Events" },
-    { eventName: "Marista Superstar", category: "Socio-Cultural Events" },
+    // ✅ Added id for each event
+    { id: 1, eventName: "Dramatic Skit", category: "Academic Events" },
+    { id: 2, eventName: "Campus Patrol", category: "Academic Events" },
+    { id: 3, eventName: "Mass Dance", category: "Socio-Cultural Events" },
+    { id: 4, eventName: "Vocal Solo", category: "Socio-Cultural Events" },
+    { id: 5, eventName: "Marista Superstar", category: "Socio-Cultural Events" },
   ]);
 
-  //  Placeholder API fetch (commented out until backend is ready)
+  // Placeholder API fetch (commented out until backend is ready)
   /*
   useEffect(() => {
     fetch("http://your-laravel-backend.test/api/events")
       .then((res) => res.json())
       .then((data) => {
-        // Make sure your backend returns data in the format:
-        // [{ eventName: "Dramatic Skit", category: "Academic Events" }, ...]
+        // Make sure backend returns [{ id, eventName, category }]
         setEvents(data);
       })
       .catch((err) => console.error("Error fetching events:", err));
@@ -50,8 +54,11 @@ export const TabulatorDashboard = () => {
 
   return (
     <>
-      <TabulatorHeader />
-
+      <TabulatorHeader/>
+      <div className={styles.TabulatorTitle}>
+        <h3>Intramurals 2025</h3>
+        <p className={styles.sub_title}>Welcome, Jade</p>
+        </div>
       <div className="d-flex flex-column align-items-center w-100">
         <Container>
           <Row>
@@ -86,9 +93,9 @@ export const TabulatorDashboard = () => {
 
                   {/* Event Cards */}
                   <div className="d-flex flex-column w-100">
-                    {filteredEvents.map((event, index) => (
+                    {filteredEvents.map((event) => (
                       <Card
-                        key={index}
+                        key={event.id}
                         className="d-flex w-100 mb-3 shadow-sm"
                         style={{ borderRadius: "12px" }}
                       >
@@ -96,10 +103,7 @@ export const TabulatorDashboard = () => {
                           <h5 className="mb-0">{event.eventName}</h5>
                           <Button
                             className={styles["open-button"]}
-                            onClick={() => {
-                              //  Hook in modal/overlay component here
-                              console.log("Open", event.eventName);
-                            }}
+                           onClick={() => navigate(`/tabulator/event/${event.id}`)}
                           >
                             Open
                           </Button>

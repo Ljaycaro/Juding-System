@@ -1,7 +1,7 @@
 import { LoginScreen } from "./views/AdminPage/AdminLoginPage/LoginScreen";
 import { AdminPage } from "./views/AdminPage/AdminPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement"
+import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement";
 import { JudgeManagement } from "./views/AdminPage/JudgeManagementPage/JudgeManagement";
 import { EventManagement } from "./views/AdminPage/EventManagementPage/EventManagementPage";
 import { JudgePage } from "./views/JudgeInterface/JudgePage";
@@ -9,32 +9,36 @@ import { JudgeLoginScreen } from "./views/JudgeInterface/JudgeLoginPage/JudgeLog
 import { JudgeEventView } from "./views/JudgeInterface/JudgeEventView";
 import { TabulatorLoginScreen } from "./views/TabulatorInterface/TabulatorLoginPage/TabulatorLoginScreen";
 import { TabulatorDashboard } from "./views/TabulatorInterface/TabulatorDashboard";
+import { TabulatorEventPage } from "./views/TabulatorInterface/TabulatorEventPage";
+import { ViolationManagement } from "./views/AdminPage/ViolationManagementPage/ViolationManagement";
+
 export const App = () => {
-  return  (
+  return (
     <Router>
       <Routes>
-        
-        <Route path="/" element={"Hello"} />
-        <Route path="/admin">
-          <Route path="dashboard" element={<AdminPage />} />
-          <Route path="login" element={<LoginScreen />}/>
-          <Route path="judge-management" element={<JudgeManagement/>} />
-          <Route path ="team-management" element = {<TeamManagement/>} />
-          <Route path ="event-management" element = {<EventManagement/>} />
-        </Route>
+        {/* Home */}
+        <Route path="/" element={<div>Hello</div>} />
 
-        <Route path="/judge">
-          <Route path="login" element={<JudgeLoginScreen />} />
-          <Route path="dashboard" element={<JudgePage/>} />
-          <Route path="event/:event_id" element={<JudgeEventView/>} />
-        </Route>
+        {/* Admin routes */}
+        <Route path="/admin/dashboard" element={<AdminPage />} />
+        <Route path="/admin/login" element={<LoginScreen />} />
+        <Route path="/admin/judge-management" element={<JudgeManagement />} />
+        <Route path="/admin/team-management" element={<TeamManagement />} />
+        <Route path="/admin/event-management" element={<EventManagement />} />
+        <Route path="/admin/violation-management" element={<ViolationManagement />} />
 
-        <Route path ="/tabulator">
-          <Route path = "login" element ={<TabulatorLoginScreen/>} />
-          <Route path = "dashboard" element ={<TabulatorDashboard/>} />
-        </Route>
-        
-        <Route path="*" element={<>Error: 404</>}/>
+        {/* Judge routes */}
+        <Route path="/judge/login" element={<JudgeLoginScreen />} />
+        <Route path="/judge/dashboard" element={<JudgePage />} />
+        <Route path="/judge/event/:event_id" element={<JudgeEventView />} />
+
+        {/* Tabulator routes */}
+        <Route path="/tabulator/login" element={<TabulatorLoginScreen />} />
+        <Route path="/tabulator/dashboard" element={<TabulatorDashboard />} />
+        <Route path="/tabulator/event/:id" element={<TabulatorEventPage />} />
+
+        {/* Catch-all 404 */}
+        <Route path="*" element={<>Error: 404</>} />
       </Routes>
     </Router>
   );
