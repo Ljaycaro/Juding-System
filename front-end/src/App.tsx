@@ -1,4 +1,4 @@
-import { LoginScreen } from "./views/AdminPage/AdminLoginPage/LoginScreen";
+import { AdminLoginScreen } from "./views/AdminPage/AdminLoginPage/AdminLoginScreen";
 import { AdminPage } from "./views/AdminPage/AdminPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { TeamManagement } from "./views/AdminPage/TeamManagementPage/TeamManagement";
@@ -21,7 +21,7 @@ export const App = () => {
 
         {/* Admin routes */}
         <Route path="/admin/dashboard" element={<AdminPage />} />
-        <Route path="/admin/login" element={<LoginScreen />} />
+        <Route path="/admin/login" element={<AdminLoginScreen />} />
         <Route path="/admin/judge-management" element={<JudgeManagement />} />
         <Route path="/admin/team-management" element={<TeamManagement />} />
         <Route path="/admin/event-management" element={<EventManagement />} />

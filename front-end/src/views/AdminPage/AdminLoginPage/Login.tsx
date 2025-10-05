@@ -1,11 +1,11 @@
 
 import styles from "./Login.module.css";
 
-type LoginProps = {
+type AdminLoginProps = {
   className?: string;
 };
 
-export const Login: React.FC<LoginProps> = ({ className }) => {
+export const AdminLogin: React.FC<AdminLoginProps> = ({ className }) => {
  return (
     <button
       type="button"
