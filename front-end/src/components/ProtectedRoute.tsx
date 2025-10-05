@@ -1,16 +1,25 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { AdminServiceProvider } from "../api/AdminServiceProvider";
+import { Api } from "../api/api";
+import { UserServiceProvider } from "../api/UserServiceProvider";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  role : string
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const token = localStorage.getItem("token");
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role}) => {
+  const [loading, setLoading] = useState(true);
 
-  if (!token) {
-    return <Navigate to="/admin/login" replace />;
-  }
+  useEffect( () => {
+    if( Api.hasToken() ){
+      UserServiceProvider.verifyRole(role);
+    }else{
+      UserServiceProvider.redirectToLogin();
+    }
+
+  }, []);
 
   return <>{children}</>;
 };

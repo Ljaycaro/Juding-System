@@ -8,98 +8,48 @@ import JudgeManagement_logo from "../../assets/iconsax-enhance-user-ai.png";
 import EventManagement_logo from "../../assets/Clip path group.png";
 import { useNavigate } from "react-router-dom";
 import ProtectedRoute from "../../components/ProtectedRoute"; 
+import { AdminServiceProvider } from "../../api/AdminServiceProvider";
+import { UserServiceProvider, type User } from "../../api/UserServiceProvider";
+
+interface Counts {
+  count : number
+}
 
 export const AdminPage: React.FC = () => {
   const navigate = useNavigate();
-  const [teamCount, setTeamCount] = useState(0);
-  const [judgeCount, setJudgeCount] = useState(0);
-  const [eventCount, setEventCount] = useState(0);
-  const [violationCount, setViolationCount] = useState(0);
-
-  // 🔹 Admin check (auth) separated
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/"); // no token → redirect
-      return;
-    }
-
-    async function verifyAdmin() {
-      try {
-        const res = await fetch("http://localhost:8000/api/admin", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        });
-
-        if (res.status === 401) {
-          localStorage.removeItem("token");
-          navigate("/");
-        }
-      } catch (err) {
-        console.error("Admin verification failed:", err);
-        navigate("/");
-      }
-    }
-
-    verifyAdmin();
-  }, [navigate]);
+  const [teamCount, setTeamCount] = useState(-1);
+  const [judgeCount, setJudgeCount] = useState(-1);
+  const [eventCount, setEventCount] = useState(-1);
+  const [violationCount, setViolationCount] = useState(-1);
+  const [username, setUsername] = useState('');
 
   // 🔹 Fetch counts
   useEffect(() => {
     async function fetchCounts() {
-      try {
-        const token = localStorage.getItem("token") ?? "";
-        
-        // Use headers only if needed; fallback to public if backend allows
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      setTeamCount((await AdminServiceProvider.countTeams())!.count);
+      setJudgeCount((await AdminServiceProvider.countJudges())!.count);
+      setEventCount((await AdminServiceProvider.countTeams())!.count);
+      setViolationCount((await AdminServiceProvider.countViolations())!.count);
+    }
 
-        const [teamRes, judgeRes, eventRes, violationRes] = await Promise.all([
-          fetch("http://localhost:8000/api/teams/count", { headers }),
-          fetch("http://localhost:8000/api/judges/count", { headers }),
-          fetch("http://localhost:8000/api/events/count", { headers }),
-          fetch("http://localhost:8000/api/violation/count", { headers }),
-        ]);
+      
 
-        // Parse JSON safely
-        const parseJSON = async (res: Response) => {
-          try {
-            return await res.json();
-          } catch {
-            return { count: 0 };
-          }
-        };
-
-        const teamData = await parseJSON(teamRes);
-        const judgeData = await parseJSON(judgeRes);
-        const eventData = await parseJSON(eventRes);
-        const violationData = await parseJSON(violationRes);
-
-        setTeamCount(teamData.count ?? 0);
-        setJudgeCount(judgeData.count ?? 0);
-        setEventCount(eventData.count ?? 0);
-        setViolationCount(violationData.count ?? 0);
-      } catch (err) {
-        console.error("Failed to fetch counts", err);
-        setTeamCount(0);
-        setJudgeCount(0);
-        setEventCount(0);
-        setViolationCount(0);
-      }
+    const fetchUser = () => {
+      setUsername((UserServiceProvider.getUser() as User).username);
     }
 
     fetchCounts();
+    fetchUser()
   }, []);
 
   return (
-    <ProtectedRoute>
+    <ProtectedRoute role="admin">
       <div>
         <AdminHeader />
 
         <div className={styles.adminPage}>
           <h1>Intramurals 2025</h1>
-          <p className={styles.sub_title}>Welcome, Admin</p>
+          <p className={styles.sub_title}>Welcome, {username}</p>
 
           <div className={styles.adminCards}>
             <AdminCard

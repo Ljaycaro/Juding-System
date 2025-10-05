@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./AdminPage.module.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { Spinner } from "react-bootstrap";
 type AdminProp = {
   cardTitle: string;
   count: number;
@@ -27,7 +28,9 @@ export const AdminCard: React.FC<AdminProp> = ({
       <h2 className={styles.cardTitle}>{cardTitle}</h2>
 
       {/* Count */}
-      <p className={styles.count}>{count}</p>
+      {
+        (count < 0) ? <Spinner className="p-3"></Spinner> : <p className={styles.count}>{count}</p>
+      }
 
       {/* Description */}
       <p className={styles.description}>{description}</p>

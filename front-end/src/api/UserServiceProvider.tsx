@@ -12,8 +12,17 @@ export const UserServiceProvider = {
         ))
     },
 
+    getUser : () => {
+        if(!!localStorage.getItem('user')){
+            return JSON.parse(localStorage.getItem('user')!) as User;
+        }
+
+        //logout
+        UserServiceProvider.logoutUser();
+    },
+
     loginUser : async (username : string, password : string) => {
-        const loginStatus = await axios.post("http://127.0.0.1:8000/api/login", {username : username, password : password}, {headers : Api.defaultHeader});
+        const loginStatus = await axios.post(Api.getUriFor('/api/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
 
         if(loginStatus.status == 200){
             //save token to local storage
@@ -26,6 +35,30 @@ export const UserServiceProvider = {
     },
 
     logoutUser : async () => {
-        //handle logout logic here, derick
+        try {
+            await axios.post("http://localhost:8000/api/logout", {}, {headers : Api.authedHeader()});
+        
+        } catch (error) {
+            
+        }
+
+        UserServiceProvider.redirectToLogin()
+        UserServiceProvider.clearLocalStorage();
+    },
+
+
+    verifyRole : async (role : string) => {
+        const response = await axios.post(Api.getUriFor('/api/verify-role'), {role : role}, {headers : Api.authedHeader()});
+
+        //derickk, help
+    },
+
+    clearLocalStorage : () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    
+    },
+    redirectToLogin : () => {
+        window.location.href = '/admin/login'
     }
 }
