@@ -34,7 +34,7 @@ export const TabulatorEventPage = () => {
       <BackButton />
 
       {/* Event Title */}
-      <h2 className="text-center mt-3">{eventData.name}</h2>
+      <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>{eventData.name}</h2>
       <p className="text-center text-muted">{eventData.category}</p>
 
       {/* Tabs (same style as category tabs) */}
