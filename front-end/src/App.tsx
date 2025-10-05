@@ -11,13 +11,14 @@ import { TabulatorLoginScreen } from "./views/TabulatorInterface/TabulatorLoginP
 import { TabulatorDashboard } from "./views/TabulatorInterface/TabulatorDashboard";
 import { TabulatorEventPage } from "./views/TabulatorInterface/TabulatorEventPage";
 import { ViolationManagement } from "./views/AdminPage/ViolationManagementPage/ViolationManagement";
+import { LandingPage } from "./views/LandingPage";
 
 export const App = () => {
   return (
     <Router>
       <Routes>
         {/* Home */}
-        <Route path="/" element={<div>Hello</div>} />
+        <Route path="/" element={<LandingPage/>} />
 
         {/* Admin routes */}
         <Route path="/admin/dashboard" element={<AdminPage />} />

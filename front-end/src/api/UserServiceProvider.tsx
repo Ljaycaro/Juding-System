@@ -59,6 +59,6 @@ export const UserServiceProvider = {
     
     },
     redirectToLogin : () => {
-        window.location.href = '/admin/login'
+        window.location.href = '/'
     }
 }
