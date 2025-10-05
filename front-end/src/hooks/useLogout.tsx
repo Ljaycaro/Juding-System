@@ -1,13 +1,13 @@
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { UserServiceProvider } from "../api/UserServiceProvider";
 
 export const useLogout = () => {
-    const navigator = useNavigate();
-    
-    const _logout = () => {
-        //logout logic here...
-    
-        navigator('/');
-    }
+  const navigate = useNavigate();
 
-    return { _logout };
-}
+  const _logout = async () => {
+    UserServiceProvider.logoutUser()
+  };
+
+  return { _logout };
+};

@@ -1,0 +1,64 @@
+import axios from "axios";
+import { AdminServiceProvider } from "./AdminServiceProvider";
+import { Api } from "./api";
+
+export interface User{
+    username : string
+}
+export const UserServiceProvider = {
+    setUser : ({username} : User) => {
+        localStorage.setItem('user', JSON.stringify(
+            {'username' : username}
+        ))
+    },
+
+    getUser : () => {
+        if(!!localStorage.getItem('user')){
+            return JSON.parse(localStorage.getItem('user')!) as User;
+        }
+
+        //logout
+        UserServiceProvider.logoutUser();
+    },
+
+    loginUser : async (username : string, password : string) => {
+        const loginStatus = await axios.post(Api.getUriFor('/api/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
+
+        if(loginStatus.status == 200){
+            //save token to local storage
+            Api.setToken(loginStatus.data.token);
+            UserServiceProvider.setUser(loginStatus.data.user);
+            return true;
+        }
+
+        return false;
+    },
+
+    logoutUser : async () => {
+        try {
+            await axios.post("http://localhost:8000/api/logout", {}, {headers : Api.authedHeader()});
+        
+        } catch (error) {
+            
+        }
+
+        UserServiceProvider.redirectToLogin()
+        UserServiceProvider.clearLocalStorage();
+    },
+
+
+    verifyRole : async (role : string) => {
+        const response = await axios.post(Api.getUriFor('/api/verify-role'), {role : role}, {headers : Api.authedHeader()});
+
+        //derickk, help
+    },
+
+    clearLocalStorage : () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    
+    },
+    redirectToLogin : () => {
+        window.location.href = '/'
+    }
+}

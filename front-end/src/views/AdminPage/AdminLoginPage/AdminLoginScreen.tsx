@@ -2,75 +2,62 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import JPGLogo from "../../../assets/logoJPG.svg";
 import styles from "./Login.module.css";
-import { Form, Container, Row, Col, Alert, Spinner, Card } from "react-bootstrap";
-import { Login } from "./Login";
+import {
+ Form,
+ Container,
+ Row,
+ Col,
+ Alert,
+ Spinner,
+ Card,
+} from "react-bootstrap";
+import { AdminLogin } from "./Login";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { AdminServiceProvider } from "../../../api/AdminServiceProvider";
+import { UserServiceProvider } from "../../../api/UserServiceProvider";
+import { Login } from "../../JudgeInterface/JudgeLoginPage/JudgeLogin";
 
-type LoginScreenProps = {
-  logo?: string;
-  title?: string;
+type AdminLoginScreenProps = {
+ logo?: string;
+ title?: string;
 };
 
-export const LoginScreen = ({
-  logo = JPGLogo,
-  title = "Digital Judging System",
-} : LoginScreenProps) => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const navigate = useNavigate();
+export const AdminLoginScreen = ({
+ logo = JPGLogo,
+ title = "Digital Judging System",
+}: AdminLoginScreenProps) => {
+ const [username, setUsername] = useState("");
+ const [password, setPassword] = useState("");
+ const [error, setError] = useState<string | null>(null);
+ const [loading, setLoading] = useState(false);
+ const [success, setSuccess] = useState(false);
+ const navigate = useNavigate();
 
-  const handleLogin = async () => {
-    setLoading(true);
-    setError(null);
-    setSuccess(false);
-    const cleanUsername = username.trim();
-    // ===========================
-    // Temporary login bypass
-    // ===========================
-    setTimeout(() => {
-      if (cleanUsername === "admin" && password === "admin") {
-        setSuccess(true);
-        navigate("/admin/dashboard");
-      } else {
-        setError("Invalid credentials. Try admin/admin.");
-      }
-      setLoading(false);
-    }, 1000);
+ const handleLogin = async () => {
+  setLoading(true);
+  setError(null);
+  setSuccess(false);
 
-    /* ===========================
-    // Uncomment when backend is ready
-    try {
-      const response = await fetch("http://your-laravel-api-url/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      });
+  try{
+    let success = await UserServiceProvider.loginUser(username, password);
+    if(success) setSuccess(true);
+    
 
-      const data = await response.json();
+    //redirect to admin page
+    setTimeout( ()=>{
+      navigate('/admin/dashboard');
+    }, 2000);
+  }catch(e : any){
+    if(e.code == 'ERR_NETWORK') setError('Cannot connect to the server!');
+    if(e.code == 'ERR_BAD_REQUEST') setError('Invalid Credentials!');
+    setLoading(false)
+  }
+ }
 
-      if (response.ok && data.token) {
-        setSuccess(true);
-        localStorage.setItem("token", data.token); // save token
-        navigate("/admin");
-      } else {
-        setError(data.message || "Invalid credentials");
-      }
-    } catch {
-      setError("Login failed. Please try again.");
-    }
-    setLoading(false);
-    =========================== */
-  };
-
-  return (
+   return (
     <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center">
       <Row className="w-100 justify-content-center">
-        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center">
+        <Col xs={12} sm={8} md={6} lg={4} className="d-flex align-items-center flex-column">
           <Card
             className="p-4 border-0 align-items-center"
             style={{
@@ -126,12 +113,12 @@ export const LoginScreen = ({
             </Card.Body>
           </Card>
           {error && (
-              <Alert variant="danger" className="mt-3 text-center">
+              <Alert variant="danger" style={{maxWidth: "360px"}} className="mt-3 text-center w-100">
                 {error}
               </Alert>
             )}
             {success && (
-              <Alert variant="success" className="mt-3 text-center">
+              <Alert variant="success" style={{maxWidth: "360px"}} className="mt-3 text-center w-100">
                 Login successful!
               </Alert>
             )}
