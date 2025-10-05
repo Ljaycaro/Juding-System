@@ -8,21 +8,15 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import AddNewEventOverlay from "./AddNewEventOverlay";
 import EditEventOverlay from "./EditEventOverlay";
+import type { IEventCriteriaModel, IEventModel } from "../../../models/EventModels";
 
-type Criteria = {
-  id?: number;
-  name: string;
-  percentage: number;
-  description?: string;
-};
+export interface Criteria extends IEventCriteriaModel{
 
-type EventItem = {
-  id?: number;
-  eventName: string;
-  eventType: string;
-  eventLevel: string;
-  criteria: Criteria[];
-};
+}
+
+export interface EventItem extends IEventModel{
+
+}
 
 export const EventManagement = () => {
   const _eventCategories = [
@@ -46,7 +40,7 @@ export const EventManagement = () => {
   const [eventToEdit, setEventToEdit] = useState<EventItem | null>(null);
 
   // Auth token
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   // Fetch events from backend
   const fetchEvents = async () => {
@@ -78,34 +72,6 @@ export const EventManagement = () => {
     fetchEvents();
   }, []);
 
-  // Add event
-  const handleAddEvent = async (newEvent: EventItem) => {
-    try {
-      const res = await axios.post(
-        "http://localhost:8000/api/events",
-        {
-          event_name: newEvent.eventName,
-          event_type: newEvent.eventType,
-          event_level: newEvent.eventLevel,
-          criteria: newEvent.criteria, // backend handles creation
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      const addedEvent = {
-        id: res.data.id,
-        eventName: res.data.event_name,
-        eventType: res.data.event_type,
-        eventLevel: res.data.event_level,
-        criteria: res.data.criteria,
-      };
-
-      setEvents([...events, addedEvent]);
-    } catch (error: any) {
-      console.error("Failed to add event:", error.response?.data || error.message);
-    }
-  };
-
   // Update event
   const handleUpdateEvent = async (updatedEvent: EventItem, index: number) => {
     if (!updatedEvent.id) return;
@@ -114,19 +80,19 @@ export const EventManagement = () => {
       const res = await axios.put(
         `http://localhost:8000/api/events/${updatedEvent.id}`,
         {
-          event_name: updatedEvent.eventName,
-          event_type: updatedEvent.eventType,
-          event_level: updatedEvent.eventLevel,
+          event_name: updatedEvent.event_name,
+          event_type: updatedEvent.event_type,
+          event_level: updatedEvent.event_level,
           criteria: updatedEvent.criteria, // backend deletes and re-adds
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      const updated = {
+      const updated : EventItem = {
         id: res.data.id,
-        eventName: res.data.event_name,
-        eventType: res.data.event_type,
-        eventLevel: res.data.event_level,
+        event_name: res.data.event_name,
+        event_type: res.data.event_type,
+        event_level: res.data.event_level,
         criteria: res.data.criteria,
       };
 
@@ -138,6 +104,10 @@ export const EventManagement = () => {
       );
     }
   };
+
+  const handleAddedSuccessfully = () => {
+    //logic here po
+  }
 
   // Delete event
   const handleDeleteEvent = async (index: number) => {
@@ -209,13 +179,13 @@ export const EventManagement = () => {
                   {/* Render Saved Events */}
                   <div className={`${styles["event-container"]} d-flex my-4 flex-column`}>
                     {events
-                      .filter((event) => !selectedEvent || event.eventType === selectedEvent)
+                      .filter((event) => !selectedEvent || event.event_type === selectedEvent)
                       .map((event, idx) => (
                         <div key={event.id} className={`d-flex w-100 ${styles["event"]} my-2`}>
                           <Card className="d-flex w-100" style={{ borderRadius: "16px" }}>
                             <Card.Header style={{ borderBottom: "none" }}>
                               <div className="d-flex justify-content-between p-2 pb-0">
-                                <h6>{event.eventName}</h6>
+                                <h6>{event.event_name}</h6>
                                 <div className="d-flex">
                                   <div
                                     className="p-1 mx-1"
@@ -262,23 +232,23 @@ export const EventManagement = () => {
       <AddNewEventOverlay
         show={showAddModal}
         handleClose={() => setShowAddModal(false)}
-        onSave={handleAddEvent}
+        onAddedSuccessfully={handleAddedSuccessfully}
       />
 
       {/* Edit Event Modal */}
       {eventToEdit !== null && editingEventIndex !== null && (
-        <EditEventOverlay
-          show={showEditModal}
-          handleClose={() => {
-            setShowEditModal(false);
-            setEventToEdit(null);
-            setEditingEventIndex(null);
-          }}
-          eventToEdit={eventToEdit}
-          editIndex={editingEventIndex}
-          onUpdate={handleUpdateEvent}
-        />
-      )}
+          <EditEventOverlay show={showEditModal} handleClose={() => {
+              setShowEditModal(false);
+              setEventToEdit(null);
+              setEditingEventIndex(null);
+            }}
+
+            eventToEdit={eventToEdit}
+
+            editIndex={editingEventIndex}
+
+            onUpdate={handleUpdateEvent} />)
+      }
     </>
   );
 };

@@ -1,30 +1,16 @@
-import { useState, useEffect, ChangeEvent } from "react";
+import { useState, useEffect, type ChangeEvent } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Edit, Trash } from "iconsax-reactjs";
 import styles from "./EventManagement.module.css";
 import axios from "axios";
-
-type Criteria = {
-  id?: number;
-  name: string;
-  percentage: number;
-  description?: string;
-};
-
-type EventItem = {
-  id?: number; // optional id for backend reference
-  eventName: string;
-  eventType: string;
-  eventLevel: string;
-  criteria: Criteria[];
-};
+import type { EventItem, Criteria } from "./EventManagementPage";
 
 type EditEventOverlayProps = {
   show: boolean;
   handleClose: () => void;
   eventToEdit: EventItem;
   editIndex: number;
-  onUpdate: (updatedEvent: EventItem, index: number) => void;
+  onUpdate: (updatedEvent: EventItem, index: number) => Promise<void>;
 };
 
 function EditEventOverlay({
@@ -45,14 +31,14 @@ function EditEventOverlay({
 
   useEffect(() => {
     if (eventToEdit) {
-      setEventName(eventToEdit.eventName);
-      setEventType(eventToEdit.eventType);
-      setEventLevel(eventToEdit.eventLevel);
+      setEventName(eventToEdit.event_name);
+      setEventType(eventToEdit.event_type);
+      setEventLevel(eventToEdit.event_level);
       // convert percentages to numbers if needed
       setCriteriaList(
         eventToEdit.criteria.map((c) => ({
-          id: c.id,
-          name: c.name || c.criteria,
+          event_id: c.event_id,
+          name: c.name || c.name,
           percentage: typeof c.percentage === "string" ? parseFloat(c.percentage) : c.percentage,
           description: c.description,
         }))
@@ -71,9 +57,9 @@ function EditEventOverlay({
 
   const handleChange = (index: number, field: keyof Criteria, value: string | number) => {
     const updated = [...criteriaList];
-    if (field === "percentage") {
+    if (field == "percentage") {
       updated[index][field] = Number(value) || 0;
-    } else {
+    } else if(field != 'event_id'){
       updated[index][field] = value as string;
     }
     setCriteriaList(updated);
@@ -113,9 +99,9 @@ function EditEventOverlay({
       onUpdate(
         {
           id: response.data.id,
-          eventName: response.data.event_name,
-          eventType: response.data.event_type,
-          eventLevel: response.data.event_level,
+          event_name: response.data.event_name,
+          event_type: response.data.event_type,
+          event_level: response.data.event_level,
           criteria: response.data.criteria,
         },
         editIndex

@@ -1,14 +1,14 @@
 export interface IEventCriteriaModel {
-    id: string
+    event_id?: number
     name: string
     percentage: number
     description: string
 }
 
 export interface IEventModel {
-    id : string
-    eventName : string
-    eventType : string
-    eventLevel : string
+    id? : number
+    event_name : string
+    event_type : string
+    event_level : string
     criteria : IEventCriteriaModel[]
 }
