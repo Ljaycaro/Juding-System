@@ -90,7 +90,11 @@ export const JudgeEventView = () => {
 
                                                         return (
                                                             <>
-                                                                <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.team_id, criteria.criteria_id)}}/></td>
+                                                                { defValue == '0' ?
+                                                                    <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.team_id, criteria.criteria_id)}}/></td> : 
+                                                                    <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.team_id, criteria.criteria_id)}}/></td> 
+                                                                    
+                                                                }
                                                             </>
                                                         );
                                                     })
