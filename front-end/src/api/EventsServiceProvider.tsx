@@ -14,5 +14,10 @@ export const EventsServiceProvider = {
     createNewEvent : async (event : IEventModel) => {
         const status = await axios.post(Api.getUriFor('/api/events/create'), event, {headers : Api.authedHeader()});
         return status;
+    },
+
+    editEvent : async (event : IEventModel) => {
+        const status = await axios.put(Api.getUriFor(`/api/events/edit/${event.id!}`), event, {headers : Api.authedHeader()});
+        return status;
     }
 }

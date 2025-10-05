@@ -22,9 +22,10 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/events/count', [EventController::class, 'count']);
     Route::get('/events', [EventController::class, 'index']);
     Route::post('/events/create', [EventController::class, 'store']);
-    Route::put('/events/{event}', [EventController::class, 'update']);
+    Route::put('/events/edit/{event}', [EventController::class, 'update']);
     Route::delete('/events/{event}', [EventController::class, 'destroy']);
 });
 

@@ -9,6 +9,7 @@ import axios from "axios";
 import AddNewEventOverlay from "./AddNewEventOverlay";
 import EditEventOverlay from "./EditEventOverlay";
 import type { IEventCriteriaModel, IEventModel } from "../../../models/EventModels";
+import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 
 export interface Criteria extends IEventCriteriaModel{
 
@@ -28,6 +29,7 @@ export const EventManagement = () => {
 
   const [events, setEvents] = useState<EventItem[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<string>("");
+  const [reload, setReload] = useState(0);
 
   // Add Event Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -45,24 +47,11 @@ export const EventManagement = () => {
   // Fetch events from backend
   const fetchEvents = async () => {
     try {
-      const res = await axios.get("http://localhost:8000/api/events", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
 
-      setEvents(
-        res.data.map((e: any) => ({
-          id: e.id,
-          eventName: e.event_name,
-          eventType: e.event_type,
-          eventLevel: e.event_level,
-          criteria: e.criteria.map((c: any) => ({
-            id: c.id,
-            name: c.name,
-            percentage: c.percentage,
-            description: c.description,
-          })),
-        }))
-      );
+      const events = (await EventsServiceProvider.getEvents()).data as EventItem[];
+
+      setEvents(events);
+
     } catch (error) {
       console.error("Failed to fetch events:", error);
     }
@@ -70,43 +59,17 @@ export const EventManagement = () => {
 
   useEffect(() => {
     fetchEvents();
-  }, []);
+  }, [reload]);
 
   // Update event
-  const handleUpdateEvent = async (updatedEvent: EventItem, index: number) => {
-    if (!updatedEvent.id) return;
-
-    try {
-      const res = await axios.put(
-        `http://localhost:8000/api/events/${updatedEvent.id}`,
-        {
-          event_name: updatedEvent.event_name,
-          event_type: updatedEvent.event_type,
-          event_level: updatedEvent.event_level,
-          criteria: updatedEvent.criteria, // backend deletes and re-adds
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      const updated : EventItem = {
-        id: res.data.id,
-        event_name: res.data.event_name,
-        event_type: res.data.event_type,
-        event_level: res.data.event_level,
-        criteria: res.data.criteria,
-      };
-
-      setEvents(events.map((e, i) => (i === index ? updated : e)));
-    } catch (error: any) {
-      console.error("Failed to update event:", error.response?.data || error.message);
-      alert(
-        error.response?.data?.message || "Failed to update event. Please try again."
-      );
-    }
+  const handleUpdatedSuccessfully = () => {
+    //logic here po
+    setReload(prev=>prev+1);
   };
 
   const handleAddedSuccessfully = () => {
     //logic here po
+    setReload(prev=>prev+1);
   }
 
   // Delete event
@@ -236,7 +199,7 @@ export const EventManagement = () => {
       />
 
       {/* Edit Event Modal */}
-      {eventToEdit !== null && editingEventIndex !== null && (
+      {eventToEdit != null && editingEventIndex != null && (
           <EditEventOverlay show={showEditModal} handleClose={() => {
               setShowEditModal(false);
               setEventToEdit(null);
@@ -247,7 +210,7 @@ export const EventManagement = () => {
 
             editIndex={editingEventIndex}
 
-            onUpdate={handleUpdateEvent} />)
+            onUpdatedSuccessfully={handleUpdatedSuccessfully} />)
       }
     </>
   );

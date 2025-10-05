@@ -28,7 +28,7 @@ export const AdminPage: React.FC = () => {
     async function fetchCounts() {
       setTeamCount((await AdminServiceProvider.countTeams())!.count);
       setJudgeCount((await AdminServiceProvider.countJudges())!.count);
-      setEventCount((await AdminServiceProvider.countTeams())!.count);
+      setEventCount((await AdminServiceProvider.countEvents())!.count);
       setViolationCount((await AdminServiceProvider.countViolations())!.count);
     }
 

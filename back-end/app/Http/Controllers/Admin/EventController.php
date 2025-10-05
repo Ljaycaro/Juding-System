@@ -81,6 +81,11 @@ class EventController extends Controller
         return response()->json(['message' => 'Event deleted successfully']);
     }
 
+    public function count()
+    {
+        return response()->json(['count' => Event::count()]);
+    }
+
     public function show(Event $event)
     {
         return response()->json($event->load('criteria'));

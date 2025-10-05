@@ -4,13 +4,14 @@ import { Edit, Trash } from "iconsax-reactjs";
 import styles from "./EventManagement.module.css";
 import axios from "axios";
 import type { EventItem, Criteria } from "./EventManagementPage";
+import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 
 type EditEventOverlayProps = {
   show: boolean;
   handleClose: () => void;
   eventToEdit: EventItem;
   editIndex: number;
-  onUpdate: (updatedEvent: EventItem, index: number) => Promise<void>;
+  onUpdatedSuccessfully: () => void;
 };
 
 function EditEventOverlay({
@@ -18,7 +19,7 @@ function EditEventOverlay({
   handleClose,
   eventToEdit,
   editIndex,
-  onUpdate,
+  onUpdatedSuccessfully,
 }: EditEventOverlayProps) {
   const [eventName, setEventName] = useState("");
   const [eventType, setEventType] = useState("");
@@ -77,14 +78,13 @@ function EditEventOverlay({
   const handleUpdate = async () => {
     setTouched(true);
     if (!isFormValid) return;
-
     setSaving(true);
-    const token = localStorage.getItem("token");
+
 
     try {
-      const response = await axios.put(
-        `http://localhost:8000/api/events/${eventToEdit.id}`,
+      const status = await EventsServiceProvider.editEvent(
         {
+          id : eventToEdit.id!,
           event_name: eventName,
           event_type: eventType,
           event_level: eventLevel,
@@ -92,20 +92,9 @@ function EditEventOverlay({
             ...c,
             percentage: Number(c.percentage),
           })),
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+        });
 
-      onUpdate(
-        {
-          id: response.data.id,
-          event_name: response.data.event_name,
-          event_type: response.data.event_type,
-          event_level: response.data.event_level,
-          criteria: response.data.criteria,
-        },
-        editIndex
-      );
+      onUpdatedSuccessfully();
 
       handleClose();
     } catch (error: any) {
