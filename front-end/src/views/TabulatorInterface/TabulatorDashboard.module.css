@@ -1,54 +1,57 @@
-.category-tab{
-    background-color: #E6E6E6;
-    border-radius: 24px;
-}
-.event-category{
-    margin: 4px;
-    user-select: none;
+/* --- General Section Styling --- */
+.category-tab {
+  background-color: #e6e6e6;
+  border-radius: 24px;
 }
 
-.sub_title{
-    color: #555;
-    font-size: 23px;
-    margin-top: 10px;
-    margin-bottom: 2rem;
+.event-category {
+  margin: 4px;
+  user-select: none;
 }
 
-.event-category-selected{
-    background-color: #FFF;
-    border-radius: 20px;
+.event-category-selected {
+  background-color: #fff;
+  border-radius: 20px;
 }
 
-.event-description{
-    color: #555;
+.sub_title {
+  color: #555;
+  font-size: 23px;
+  margin-top: 10px;
+  margin-bottom: 2rem;
 }
 
+.event-description {
+  color: #555;
+}
+
+/* --- Branding and Buttons --- */
 .logo {
-    height: 80px;
-    width: auto;
+  height: 80px;
+  width: auto;
 }
 
 .logoutBtn {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: transparent;
-    border: 1px solid #000000;
-    padding: 0.4rem 1rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid #000000;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
 }
 
 .logoutBtn:hover {
-    background: #f5f5f5;
-    border-color: #999;
+  background: #f5f5f5;
+  border-color: #999;
 }
 
 .logoutIcon {
-    width: 18px;
-    height: 18px;
+  width: 18px;
+  height: 18px;
 }
 
 .open-button {
@@ -57,7 +60,8 @@
   border-radius: 20px !important;
   padding: 6px 20px !important;
   font-weight: 500;
-  color: white
+  color: white;
+  justify-content: flex-end;
 }
 
 .open-button:hover {
@@ -65,41 +69,112 @@
 }
 
 .backBtn {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: transparent;
-    border: 1px solid #000000;
-    padding: 0.4rem 1rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid #000000;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
 }
-
+.exportBtn {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid #000000;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+.exportBtn:hover {
+  background: #f5f5f5;
+  border-color: #999;
+}
 .backBtn:hover {
-    background: #f5f5f5;
-    border-color: #999;
+  background: #f5f5f5;
+  border-color: #999;
 }
 
+/* --- Title Section --- */
 .TabulatorTitle {
-    padding: 2rem;
-    text-align: center;
-    font-family: Arial, sans-serif;
-  }
-  
-  .TabulatorTitle h3 {
-    font-weight: bold;
-    margin-bottom: 0.1rem;
-  }
+  padding: 2rem;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
 
-  .sub_title {
-    color: #555;
-    font-size: 23px;
-    margin-top: 10px;
-    margin-bottom: 2rem;
-  }
-  /* Overlay background */
+.TabulatorTitle h3 {
+  font-weight: bold;
+  margin-bottom: 0.1rem;
+}
+
+/* --- Table Styling --- */
+.table-container {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+}
+
+thead th {
+  background-color: #f9f9f9;
+  color: #333;
+  font-weight: 600;
+  text-align: center;
+  padding: 12px 8px;
+  border-bottom: 2px solid #e6e6e6;
+}
+
+tbody td {
+  text-align: center;
+  padding: 10px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+tbody tr:hover {
+  background-color: #fafafa;
+}
+
+/* Align AddCircle button properly within Violation column */
+td button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease-in-out;
+}
+
+td button:hover {
+  transform: scale(1.15);
+}
+
+td ul {
+  margin-top: 4px;
+  text-align: left;
+  list-style-type: disc;
+  padding-left: 18px;
+  color: #444;
+  font-size: 0.85rem;
+}
+
+/* --- Overlay Modal Styling --- */
 .overlay {
   position: fixed;
   inset: 0;
@@ -111,7 +186,6 @@
   z-index: 100;
 }
 
-/* Modal box */
 .modal {
   background-color: #fff;
   border-radius: 12px;
@@ -127,7 +201,7 @@
   margin-bottom: 1rem;
 }
 
-/* Dropdown */
+/* --- Form Elements --- */
 .label {
   display: block;
   font-size: 0.9rem;
@@ -149,7 +223,6 @@
   border-color: #a7080a;
 }
 
-/* Checkbox list */
 .checkboxContainer {
   border: 1px solid #ccc;
   border-radius: 6px;
@@ -170,7 +243,7 @@
   height: 16px;
 }
 
-/* Buttons */
+/* --- Modal Buttons --- */
 .buttonGroup {
   display: flex;
   justify-content: flex-end;
@@ -206,7 +279,7 @@
   background-color: #8c0708;
 }
 
-/* Animation */
+/* --- Animations --- */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -215,5 +288,69 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* --- Action Buttons Container (Save + Export aligned right) --- */
+.actionButtons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 1.5rem;
+}
+
+/* Keep consistent button styles */
+.backBtn,
+.exportBtn,
+.open-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  border-radius: 20px;
+  padding: 6px 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Export button */
+.exportBtn {
+  border: 1px solid #000;
+  background: transparent;
+}
+
+.exportBtn:hover {
+  background: #f5f5f5;
+  border-color: #999;
+}
+
+/* Save button (red) */
+.open-button {
+  background-color: #a7080a !important;
+  border: none !important;
+  color: white;
+}
+
+.open-button:hover {
+  background-color: #870707 !important;
+}
+
+/* When printing/exporting to PDF, hide unnecessary buttons */
+
+.pdf-header {
+  display: none; /* hidden on screen */
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+@media print {
+  .pdf-header {
+    display: block !important; /* visible in PDF */
+  }
+
+  .actionButtons {
+    display: none !important; /* hide buttons during export */
   }
 }

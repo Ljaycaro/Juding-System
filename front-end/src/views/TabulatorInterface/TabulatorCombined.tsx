@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AddCircle } from "iconsax-reactjs";
+import html2pdf from "html2pdf.js";
 import styles from "./TabulatorDashboard.module.css";
 import { AddViolationOverlay } from "./AddViolationOverlay";
 
@@ -76,63 +77,101 @@ export const TabulatorCombined = ({ eventId }: Props) => {
     setOpenModalIndex(null);
   };
 
+  // PDF Export Function
+  const handleExportPDF = () => {
+    const eventTitle = document.querySelector("h2")?.textContent || "Event Report";
+    const element = document.getElementById("pdf-content");
+
+    const header = document.getElementById("pdf-header");
+    if (header) header.style.display = "block"; // show only during export
+
+    const options = {
+      margin: 0.5,
+      filename: `${eventTitle}_Results.pdf`,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+    };
+
+    if (element) {
+      html2pdf()
+        .set(options)
+        .from(element)
+        .save()
+        .then(() => {
+          if (header) header.style.display = "none"; // hide again after export
+        });
+    }
+  };
+
   return (
     <div>
-      {/* Table */}
-      <div className="border rounded p-3 shadow-sm bg-white">
-        <table className="table table-borderless mb-0 align-middle">
-          <thead style={{ borderBottom: "2px solid #f0f0f0" }}>
-            <tr>
-              <th>Team</th>
-              <th>Judge 1</th>
-              <th>Judge 2</th>
-              <th>Judge 3</th>
-              <th>Total</th>
-              <th>Initial Rank</th>
-              <th>Violation</th>
-              <th>Final Total</th>
-              <th className="text-danger">Final Rank</th>
-            </tr>
-          </thead>
-          <tbody>
-            {combinedData.map((row, idx) => (
-              <tr key={idx} className="border-bottom">
-                <td>{row.team}</td>
-                <td>{row.judge1}</td>
-                <td>{row.judge2}</td>
-                <td>{row.judge3}</td>
-                <td>{row.total}</td>
-                <td>{row.initialRank}</td>
+      <div id="pdf-content">
+        {/* Hidden header for PDF only */}
+        <div id="pdf-header" className={styles["pdf-header"]}>
+          <h3 style={{ color: "#A7080A", fontWeight: "bold" }}>
+            {document.querySelector("h2")?.textContent || "Event Title"}
+          </h3>
+        </div>
 
-                {/* Add Violation Button */}
-                <td className="text-center">
-                  <button
-                    onClick={() => setOpenModalIndex(idx)}
-                    className="btn p-0 border-0 bg-transparent"
-                  >
-                    <AddCircle size="22"  variant="Bold" />
-                  </button>
-
-                  {row.violation.length > 0 && (
-                    <ul className="mt-2 mb-0 text-start small list-unstyled">
-                      {row.violation.map((v) => (
-                        <li key={v}>• {v}</li>
-                      ))}
-                    </ul>
-                  )}
-                </td>
-
-                <td>{row.finalTotal}</td>
-                <td className="fw-bold text-danger">{row.finalRank}</td>
+        {/* Table */}
+        <div className={`${styles["table-container"]}`}>
+          <table className="table table-borderless mb-0 align-middle">
+            <thead>
+              <tr>
+                <th>Team</th>
+                <th>Judge 1</th>
+                <th>Judge 2</th>
+                <th>Judge 3</th>
+                <th>Total</th>
+                <th>Initial Rank</th>
+                <th>Violation</th>
+                <th>Final Total</th>
+                <th className="text-danger">Final Rank</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {combinedData.map((row, idx) => (
+                <tr key={idx}>
+                  <td>{row.team}</td>
+                  <td>{row.judge1}</td>
+                  <td>{row.judge2}</td>
+                  <td>{row.judge3}</td>
+                  <td>{row.total}</td>
+                  <td>{row.initialRank}</td>
+
+                  {/* Add Violation Button */}
+                  <td className="text-center">
+                    <button
+                      onClick={() => setOpenModalIndex(idx)}
+                      className="btn p-2 border-0 bg-transparent"
+                    >
+                      <AddCircle size="22" />
+                    </button>
+
+                    {row.violation.length > 0 && (
+                      <ul className="mt-2 mb-0 text-start small list-unstyled">
+                        {row.violation.map((v) => (
+                          <li key={v}>• {v}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+
+                  <td>{row.finalTotal}</td>
+                  <td className="fw-bold text-danger">{row.finalRank}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="d-flex justify-content-end mt-4 gap-2">
-        <button className={styles.backBtn}>Export PDF</button>
+      {/* Action Buttons (right side) */}
+      <div className={styles.actionButtons}>
+        <button onClick={handleExportPDF} className={styles.exportBtn}>
+          Export PDF
+        </button>
         <button className={styles["open-button"]}>Save</button>
       </div>
 
