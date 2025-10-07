@@ -113,7 +113,7 @@ export const JudgeEventView = () => {
                     </table>
                 </div>
                 {/** View Criteria and Submit btn **/}
-                <div className="d-flex justify-content-between align-items-center">
+                <div className="d-flex justify-content-between align-items-center my-3">
                     <h6 className='m-0 red-text user-select-none' onClick={()=>{setShowCriteriaDetails(!showCriteriaDetails)}}>View Criteria Details</h6>
                     <div>
                         {
