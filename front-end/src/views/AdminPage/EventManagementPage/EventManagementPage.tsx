@@ -48,7 +48,7 @@ export const EventManagement = () => {
   const fetchEvents = async () => {
     try {
 
-      const events = (await EventsServiceProvider.getEvents()).data as EventItem[];
+      const events = await EventsServiceProvider.getEvents();
 
       setEvents(events);
 

@@ -30,7 +30,7 @@ export const TeamManagement = () => {
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const teams = await TeamsServiceProvider.getAllEvents();
+        const teams = await TeamsServiceProvider.getAllTeams();
         setTeamInfos(teams);
         generatedTeamCountRef.current = teams.length;
       } catch (err) {

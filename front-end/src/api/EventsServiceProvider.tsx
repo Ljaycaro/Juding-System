@@ -8,7 +8,7 @@ export const EventsServiceProvider = {
 
         console.log(events);
 
-        return events;
+        return events.data as IEventModel[];
     },
 
     createNewEvent : async (event : IEventModel) => {

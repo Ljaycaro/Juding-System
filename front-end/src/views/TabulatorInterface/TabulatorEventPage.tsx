@@ -4,12 +4,9 @@ import { TabulatorJudges } from "./TabulatorJudges";
 import { TabulatorCombined } from "./TabulatorCombined";
 import { BackButton } from "../../components/BackButton";
 import styles from "./TabulatorDashboard.module.css";
+import type { IEventModel } from "../../models/EventModels";
 
-type EventData = {
-  id: number;
-  name: string;
-  category: string;
-};
+interface EventData extends IEventModel{};
 
 export const TabulatorEventPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,11 +16,11 @@ export const TabulatorEventPage = () => {
   useEffect(() => {
     // Mock events
     const mockEvents: EventData[] = [
-      { id: 1, name: "Dramatic Skit", category: "Academic Events" },
-      { id: 4, name: "Vocal Solo", category: "Socio-Cultural Events" },
+      { id: 1, event_name: "Dramatic Skit", event_type: "Academic Events" , event_level : 'Major', criteria : []},
+      { id: 4, event_name: "Vocal Solo", event_type: "Socio-Cultural Events", event_level : 'Minor', criteria : []},
     ];
-    const found = mockEvents.find((e) => e.id.toString() === id);
-    setEventData(found || { id: 999, name: "Unknown Event", category: "N/A" });
+    const found = mockEvents.find((e) => e.id?.toString() == id);
+    setEventData(found || { id: 999, event_name: "Unknown Event", event_type: "N/A", event_level : 'null', criteria : []});
   }, [id]);
 
   if (!eventData) return <p>Loading...</p>;
@@ -34,8 +31,8 @@ export const TabulatorEventPage = () => {
       <BackButton />
 
       {/* Event Title */}
-      <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>{eventData.name}</h2>
-      <p className="text-center text-muted">{eventData.category}</p>
+      <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>{eventData.event_name}</h2>
+      <p className="text-center text-muted">{eventData.event_type}</p>
 
       {/* Tabs (same style as category tabs) */}
       <div className={`${styles["category-tab"]} d-flex w-100 align-items-center justify-content-center mt-4`}>
