@@ -65,15 +65,23 @@ export const useGetJudgedEvent = (event_id : string) => {
 
         let scores : JudgeEventTeamScore[] = [];
 
-        for(let i = 0; i < teams.length; i++){
-            for(let j = 0; j < criterias.length; j++){
-                scores.push({
-                    team_id: teams[i].team_id,
-                    event_id: event_id,
-                    criteria_id: criterias[j].criteria_id,
-                    percent_score: 0
-                } as JudgeEventTeamScore);
+        //check if theres a score from sessionStorage on this event
+        if(!!sessionStorage.getItem(event_id)){
+            scores = JSON.parse(sessionStorage.getItem(event_id)!);
+        }else{
+            for(let i = 0; i < teams.length; i++){
+                for(let j = 0; j < criterias.length; j++){
+                    scores.push({
+                        team_id: teams[i].team_id,
+                        event_id: event_id,
+                        criteria_id: criterias[j].criteria_id,
+                        percent_score: 0
+                    } as JudgeEventTeamScore);
+                }
             }
+
+            //save to sessionStorage
+            sessionStorage.setItem(event_id, JSON.stringify(scores));
         }
 
         console.log(scores)
@@ -122,8 +130,11 @@ export const useGetJudgedEvent = (event_id : string) => {
 
         const otherScores = teamScores.filter((item)=> !(item.team_id == teamID && item.criteria_id == criteriaId));
         console.log(otherScores)
-
-        setTeamScores([...otherScores, teamScore]);
+        const newScores = [...otherScores, teamScore];
+        
+        //save to sessionStorage
+        sessionStorage.setItem(event_id, JSON.stringify(newScores));
+        setTeamScores(newScores);
     }
 
     return {event, teams, criterias, teamScores, _fetchJudgedEvent, _setScore};
