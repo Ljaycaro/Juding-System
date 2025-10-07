@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { Edit, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import axios from "axios";
+import type { ITeamModel } from "../../../models/TeamModels";
 
 export interface TeamInfo {
  name: string;
@@ -11,9 +12,9 @@ export interface TeamInfo {
 }
 
 interface EditTeamProp {
- team: TeamInfo;
- currentTeams: TeamInfo[];
- setCurrentTeams: React.Dispatch<React.SetStateAction<TeamInfo[]>>;
+ team: ITeamModel;
+ currentTeams: ITeamModel[];
+ setCurrentTeams: React.Dispatch<React.SetStateAction<ITeamModel[]>>;
  onFinishEdit: () => void; // ✅ tells parent when editing ends (save or cancel)
 }
 

@@ -13,26 +13,26 @@ import axios from 'axios';
 import { BackButton } from '../../../components/BackButton';
 import { Header } from '../../../components/Header';
 import { RedButton } from '../../../components/RedButton';
-import { NewTeamForm, type TeamInfo } from './NewTeamForm';
+import { NewTeamForm } from './NewTeamForm';
 import { EditTeamForm } from './EditTeamForm';
 import style from './TeamManagement.module.css';
+import type { ITeamModel } from '../../../models/TeamModels';
+import { TeamsServiceProvider } from '../../../api/TeamsServiceProvider';
 
 export const TeamManagement = () => {
   const generatedTeamCountRef = useRef<number>(0);
-  const [teamInfos, setTeamInfos] = useState<TeamInfo[]>([]);
-  const [editTeam, setEditTeam] = useState<TeamInfo>();
+  const [teamInfos, setTeamInfos] = useState<ITeamModel[]>([]);
+  const [editTeam, setEditTeam] = useState<ITeamModel>();
   const [isReorderMode, setIsReorderMode] = useState(false);
-  const itemRefs = useRef<Record<number, HTMLElement | null>>({});
+  const itemRefs = useRef<Record<number, HTMLElement>>({});
 
   // Fetch teams on load
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const res = await axios.get("http://localhost:8000/api/teams", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-        });
-        setTeamInfos(res.data);
-        generatedTeamCountRef.current = res.data.length;
+        const teams = await TeamsServiceProvider.getAllEvents();
+        setTeamInfos(teams);
+        generatedTeamCountRef.current = teams.length;
       } catch (err) {
         console.error("Failed to fetch teams", err);
       }
@@ -46,7 +46,7 @@ export const TeamManagement = () => {
 
     const cleanups: Array<() => void> = [];
     teamInfos.forEach(team => {
-      const el = itemRefs.current[team.id];
+      const el = itemRefs.current[team.id!];
       if (!el) return;
 
       cleanups.push(
@@ -116,10 +116,10 @@ export const TeamManagement = () => {
                   {teamInfos.map(teamInfo => (
                     <TeamItem
                       key={teamInfo.id}
-                      ref={el => (itemRefs.current[teamInfo.id] = el)}
+                      ref={el => (itemRefs.current[teamInfo.id!] = el)}
                       name={teamInfo.name}
                       onEdit={() => setEditTeam(teamInfo)}
-                      onDelete={() => handleDelete(teamInfo.id)}
+                      onDelete={() => handleDelete(teamInfo.id!)}
                       isReorderMode={isReorderMode}
                     />
                   ))}
