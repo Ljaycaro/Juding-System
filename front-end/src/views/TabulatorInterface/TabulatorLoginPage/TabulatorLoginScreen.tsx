@@ -70,7 +70,7 @@ export const TabulatorLoginScreen = ({
   return (
     <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center">
       <Row className="w-100 justify-content-center">
-        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center">
+        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center flex-column">
           <Card
             className="p-4 border-0 align-items-center"
             style={{
@@ -126,12 +126,12 @@ export const TabulatorLoginScreen = ({
             </Card.Body>
           </Card>
           {error && (
-              <Alert variant="danger" className="mt-3 text-center">
+              <Alert variant="danger" style={{ maxWidth: "360px"}} className="mt-3 text-center">
                 {error}
               </Alert>
             )}
             {success && (
-              <Alert variant="success" className="mt-3 text-center">
+              <Alert variant="success" style={{ maxWidth: "360px"}} className="mt-3 text-center">
                 Login successful!
               </Alert>
             )}
