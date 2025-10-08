@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\JudgeController;
 use App\Http\Controllers\Admin\TeamController;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -29,4 +30,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/events/{event}', [EventController::class, 'destroy']);
 });
 
-
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/judges', [JudgeController::class, 'index']);         
+    Route::post('/judges', [JudgeController::class, 'store']); 
+    Route::put('/judges/{judge}', [JudgeController::class, 'update']); 
+    Route::delete('/judges/{judge}', [JudgeController::class, 'destroy']); 
+    Route::get('/judges/count', [JudgeController::class, 'count']);   
+});

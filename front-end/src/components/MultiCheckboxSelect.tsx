@@ -1,158 +1,145 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
-import { ArrowDown2, ArrowUp2 } from "iconsax-reactjs";
-import styles from "./Select.module.css";
+import React, {
+  forwardRef,
+  useImperativeHandle,
+  useMemo,
+  useState,
+  useEffect,
+} from "react";
 
-
+/**
+ * Types exported so existing imports keep working:
+ * import { MultiCheckboxSelect, type MultiCheckBoxOption, type MultiCheckBoxSelectRef } from "...";
+ */
 export type MultiCheckBoxOption = {
   value: string;
   label: string;
-  checked? : boolean
+  checked?: boolean;
 };
 
 export type MultiCheckBoxSelectRef = {
-    clear : Function
-    values : MultiCheckBoxOption[]
-}
-
-type MultiCheckboxSelectProp = {
-  options?: MultiCheckBoxOption[];
-  onChange: (values: MultiCheckBoxOption[]) => void;
-  iconSize?: number;
-  iconColor?: string;
-  className? : string
-  ref? : RefObject<MultiCheckBoxSelectRef | undefined>
-  forceClose? : boolean;
+  clear: () => void;
+  getSelected: () => MultiCheckBoxOption[];
 };
 
-export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColor = "#212427", className, ref} : MultiCheckboxSelectProp) => {
-    const [isOpen, setOpen] = useState(false);
-    const [selected, setSelected] = useState<MultiCheckBoxOption[]>([]);
-    const selectBox = useRef<HTMLDivElement>(null);
-    const dropdownBox = useRef<HTMLDivElement>(null);
-    const [valueChanges, setValueChanges] = useState(0);
-
-    const _evaluateFocusState = (event : MouseEvent) => {
-
-        const contains = (boundingRect : DOMRect | undefined, x : number, y : number) => {
-            if(!boundingRect) return false;
-
-            const horizontal = x >= boundingRect.left && x <= boundingRect.right;
-            const vertical   = y >= boundingRect.top && y <= boundingRect.bottom;
-
-            return horizontal && vertical;
-        } 
-        
-        const insideSelectBox = contains(selectBox.current?.getBoundingClientRect(), event.clientX, event.clientY);
-        const insideDropdownBox = contains(dropdownBox.current?.getBoundingClientRect(), event.clientX, event.clientY);
-
-        if(!(insideSelectBox || insideDropdownBox)) setOpen(false);
-        
-        
-    }
-
-    useEffect(() => {
-
-        window.addEventListener('mousedown', _evaluateFocusState);
-
-        return ( () => {
-            window.removeEventListener("mousedown", _evaluateFocusState);
-        });
-
-    }, [valueChanges]);
-
-
-    useImperativeHandle(ref, () => ({
-        clear: ()=> {
-            console.log("CLEARRR")
-            setSelected([]);
-            setValueChanges(prev=>prev-1)
-            const dropdown = document.querySelectorAll(`.${styles['multi-checkbox-drop-down']}`)[0];
-
-            //uncheck all
-            dropdown.childNodes.forEach( (child) => {
-                child.childNodes.forEach( (input) => {
-                    if(input instanceof HTMLInputElement && input.type == 'checkbox'){
-                        input.checked = false;
-                    }
-                })
-            });
-        },
-        values: selected
-    }))
-
-    const _processSelected = (value : boolean, option : MultiCheckBoxOption) => {
-        if(value){
-            //add if it doesnt exist in the selected options
-            if(!selected.find((select)=>select == option)) setSelected(prev=>[...prev, option]);
-
-        }else{
-            //remove from options
-            if(!!selected.find((select)=>select == option)) setSelected(selected.filter((_option)=>_option!=option));
-        }
-        setValueChanges(prev=>prev+1);
-        onChange(selected);
-    }
-
-    useEffect( ()=>{
-        //select already checked options
-        
-       setSelected(options?.filter((option)=>option.checked) ?? [])
-       console.info(selected);
-    }, [options]);
-
-    //console.error(options);
-    return (
-      <div className={styles.multiCheckboxSelect + " w-100 " + className}>
-        <div className={styles['multi-checkbox-select'] + " " + "d-flex justify-content-between align-items-center ps-3"} onClick={(e)=>{setOpen(!isOpen);}} ref={selectBox}>
-            <div className={styles['multi-checkbox-values'] + " d-flex w-50"}>
-                <p className="m-0 text-truncate">
-                    {
-                        (selected?.length <= 0) ? 'Check items...' : selected!.flatMap( (item) => item.label).join(", ")
-                    }
-                </p>
-            </div>
-
-            <div className={styles['arrow'] + " d-flex h-100 justify-content-end align-items-center pe-3"}>
-                <div className={`${styles['count']} d-flex justify-content-center align-items-center me-2`}>
-                    <h6 className="m-1">{selected.length}</h6>
-                </div>
-                {isOpen ? <ArrowUp2/> : <ArrowDown2 />}
-            </div>
-        </div>
-
-
-        <div style={{width: `${selectBox.current?.getBoundingClientRect().width}px`}} className={styles["multi-checkbox-drop-down"] + ' ' + (isOpen ? styles["multi-checkbox-drop-down-open"] + ' p-3' : '') + ' my-2'} ref={dropdownBox}>
-            
-            {
-                
-                options?.map( (option) => {
-                    return (
-                        <>
-                            <div className={styles['multi-checkbox-drop-down-item'] + ' d-flex flex-row my-2 align-items-center' } onClick={(event)=>{_processSelected(!(selected.find((select)=>select==option)), option)}}>
-                                <input type="checkbox" name="" id="" className={`me-3 ${styles.checkbox}`} onChange={(event)=>{_processSelected(event.target.value == 'true' ? true : false, option)}} checked={!!selected.find((select)=>select==option)}/>
-                                <p className="m-0 text-truncate">{option.label}</p>
-                            </div>
-                        </>
-                    )
-                })
-            }
-        </div>
-
-        {/* <select
-          ref={ref}
-          className={styles.select}
-          value={value}
-          onChange={onChange}
-        >
-
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select> */}
-
-        
-      </div>
-    );
+interface MultiCheckboxSelectProps {
+  options?: MultiCheckBoxOption[]; // base options
+  value?: string[] | MultiCheckBoxOption[]; // controlled selection (ids or options)
+  onChange?: (values: MultiCheckBoxOption[]) => void; // returns selected option objects
+  className?: string;
+  style?: React.CSSProperties;
 }
+
+export const MultiCheckboxSelect = forwardRef<
+  MultiCheckBoxSelectRef,
+  MultiCheckboxSelectProps
+>(({ options = [], value, onChange, className, style }, ref) => {
+  // Is the component controlled (parent provided value) or uncontrolled
+  const isControlled = value !== undefined;
+
+  // Internal state stores selected ids when uncontrolled
+  const [internalSelectedIds, setInternalSelectedIds] = useState<string[]>(
+    () =>
+      // initialize from options.checked if any, otherwise empty
+      options.filter((o) => o.checked).map((o) => o.value)
+  );
+
+  // If options prop changes and component is uncontrolled, keep any checked flags
+  useEffect(() => {
+    if (!isControlled) {
+      const initialChecked = options.filter((o) => o.checked).map((o) => o.value);
+      if (initialChecked.length > 0) setInternalSelectedIds(initialChecked);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options]);
+
+  // Derived array of selected ids:
+  const selectedIds: string[] = useMemo(() => {
+    if (isControlled) {
+      // If parent provided value:
+      if (Array.isArray(value) && value.length > 0) {
+        const first = value[0];
+        // If they passed a string[] (IDs)
+        if (typeof first === "string") {
+          return value as string[];
+        }
+        // If they passed option objects
+        return (value as MultiCheckBoxOption[]).map((v) => v.value);
+      }
+      return [];
+    } else {
+      return internalSelectedIds;
+    }
+  }, [value, internalSelectedIds, isControlled]);
+
+  // Build display options with checked property computed from selectedIds
+  const displayOptions = useMemo(
+    () =>
+      options.map((opt) => ({
+        ...opt,
+        checked: selectedIds.includes(opt.value),
+      })),
+    [options, selectedIds]
+  );
+
+  // Helper: emit change (selected ids -> option objects)
+  function emitChangeFromIds(newIds: string[]) {
+    const selectedOptions = options
+      .filter((o) => newIds.includes(o.value))
+      .map((o) => ({ ...o, checked: true }));
+    if (onChange) onChange(selectedOptions);
+  }
+
+  // Toggle a single value (user clicked a checkbox)
+  function toggleValue(valueToToggle: string) {
+    const exists = selectedIds.includes(valueToToggle);
+    const newSelected = exists
+      ? selectedIds.filter((v) => v !== valueToToggle)
+      : [...selectedIds, valueToToggle];
+
+    if (isControlled) {
+      // For controlled mode, just inform parent
+      emitChangeFromIds(newSelected);
+    } else {
+      setInternalSelectedIds(newSelected);
+      emitChangeFromIds(newSelected);
+    }
+  }
+
+  // Expose clear/getSelected via ref
+  useImperativeHandle(
+    ref,
+    () => ({
+      clear: () => {
+        if (isControlled) {
+          if (onChange) onChange([]);
+        } else {
+          setInternalSelectedIds([]);
+          if (onChange) onChange([]);
+        }
+      },
+      getSelected: () => options.filter((o) => selectedIds.includes(o.value)).map((o) => ({ ...o, checked: true })),
+    }),
+    [options, selectedIds, isControlled, onChange]
+  );
+
+  // Render — IMPORTANT: key for each child uses the option.value (stable)
+  return (
+    <div className={className} style={style}>
+      {displayOptions.map((opt) => (
+        <label
+          key={opt.value}                   // <- fixed: unique key here
+          style={{ display: "flex", alignItems: "center", cursor: "pointer", gap: 8, marginBottom: 6 }}
+        >
+          <input
+            type="checkbox"
+            checked={!!opt.checked}
+            onChange={() => toggleValue(opt.value)}
+          />
+          <span>{opt.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+});
+
+export default MultiCheckboxSelect;

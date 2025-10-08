@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Enums\UserRoleEnum;
 
 class AuthController extends Controller
 {
@@ -20,6 +21,7 @@ class AuthController extends Controller
         $user = User::create([
             'username' => $request->username,
             'password' => Hash::make($request->password),
+            'role'     => UserRoleEnum::ADMIN->value,
         ]);
 
         return response()->json(['message' => 'User registered successfully', 'user' => $user]);
@@ -36,6 +38,10 @@ class AuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        if ($user->role !== UserRoleEnum::ADMIN->value) {
+            return response()->json(['message' => 'Access denied: only admins can log in here'], 403);
         }
 
         $token = $user->createToken('authToken')->plainTextToken;
@@ -58,6 +64,12 @@ class AuthController extends Controller
             'role' => 'required|string'
         ]);
 
-        
+        $user = $request->user();
+
+        if ($user->role !== $request->role) {
+            return response()->json(['message' => 'Role verification failed'], 403);
+        }
+
+        return response()->json(['message' => 'Role verified successfully']);
     }
 }
