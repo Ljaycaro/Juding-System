@@ -7,7 +7,6 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap
 import { NewJudgeForm } from './NewJudgeForm';
 import { useEffect, useRef, useState } from 'react';
 import { EditJudgeForm } from './EditJudgeForm';
-import { RedButton } from '../../../components/RedButton';
 
 export interface JudgeInfo{
     id : number

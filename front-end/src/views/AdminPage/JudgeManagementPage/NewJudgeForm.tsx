@@ -1,10 +1,12 @@
 import { Card, CardBody } from "react-bootstrap";
 import style from './JudgeManagement.module.css'
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Add, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import type { JudgeInfo } from "./JudgeManagement";
 import { MultiCheckboxSelect, type MultiCheckBoxOption, type MultiCheckBoxSelectRef } from "../../../components/MultiCheckboxSelect";
+import type { IEventModel } from "../../../models/EventModels";
+import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 
 
 interface NewJudgeFormProp{
@@ -18,6 +20,7 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
     const judgeNameRef = useRef<HTMLInputElement>(null);
     const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef>(undefined);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [events, setEvents] = useState<IEventModel[]>();
 
     const _addNewJudge = () => {
         const judgeName = judgeNameRef.current?.value; 
@@ -38,6 +41,20 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
         judgeNameRef.current!.value = ''; 
         judgeSelectedEventRef.current?.clear(); judgeGenerateCountRef.current++
     }
+
+    useEffect( () => {
+        const fetchEvents = async () => {   
+            try{
+                const events = await EventsServiceProvider.getEvents();
+                setEvents(events);
+
+            } catch ( e : any){
+                console.error(e);
+            }
+        }   
+
+        fetchEvents();
+    }, []);
   
     return (
         <>
@@ -57,19 +74,9 @@ export const NewJudgeForm = ({currentJudges = [], setCurrentJudges, judgeGenerat
                         </div>
                         <p className="my-2" style={{fontSize : '1.15rem'}}>Assign Event</p>
                         
-                        <MultiCheckboxSelect options={[
-                            { value: "Marista Superstar", label: "Marista Superstar" },
-                            { value: "Hiyas ng NDDU", label: "Hiyas ng NDDU" },
-                            { value: "Literature Night", label: "Literature Night" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                            { value: "Quiz Bowl", label: "Quiz Bowl" },
-                        ]} 
+                        <MultiCheckboxSelect options={
+                            events?.map( (event) => ({value : event.id!.toString(), label : event.event_name}))
+                        } 
                         
                         onChange={(values : MultiCheckBoxOption[]) => {console.log(values)}}
                         className="mb-3"
