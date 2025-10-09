@@ -66,7 +66,7 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
     try {
       await JudgeServiceProvider.updateJudge(editJudge.id, {
         name: judgeName,
-        event_ids: selectedEventIds,
+        event_ids: selectedEventIds ?? []
       });
 
       // const normalizedEventIds = Array.isArray(updatedJudge.event_ids) ? updatedJudge.event_ids.map((e: any) => String(e)) : [];
@@ -117,7 +117,7 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
           <MultiCheckboxSelect options={eventOptions} onChange={(e) => {
             setSelectedEventIds(e.map((id) => id.value))
           }} />
-          <RedButton className="mb-4" style={{ height: "38px" }} onClick={_updateJudgeModel}>Update Judge</RedButton>
+          <RedButton className="my-2 mb-4" style={{ height: "38px" }} onClick={_updateJudgeModel}>Update Judge</RedButton>
         </div>
       </CardBody>
     </Card>

@@ -61,8 +61,7 @@ class JudgeController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'event_ids' => 'required|array|min:1',
-            'event_ids.*' => 'string'
+            'event_ids' => 'array|min:0',
         ]);
 
         // 1️⃣ Update judge name
