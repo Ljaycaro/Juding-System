@@ -100,8 +100,8 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
             <h4 className="m-0 my-4">Edit Judge</h4>
           </div>
           {isModalOpen ? (
-            <button onClick={() => { setModalOpen(false); }} style={{ backgroundColor: "transparent", border: "none" }}>
-              <CloseCircle size="16" color="#000" onClick={()=>{setEditJudge(null)}}/>
+            <button onClick={() => { setModalOpen(false); setEditJudge(null) }} style={{ backgroundColor: "transparent", border: "none" }}>
+              <CloseCircle size="16" color="#000" onClick={()=>{}}/>
             </button>
           ) : null}
         </div>
