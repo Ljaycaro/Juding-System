@@ -5,14 +5,14 @@ import { JudgeEventStatus } from "../models/JudgeModels";
 type EventStatusButtonProp = {
     children : ReactNode,
     className : string,
-    eventStatus : string,
+    submitted : boolean,
     onClick? : Function
 }
 
-export const EventStatusButton = ({children, className, eventStatus, onClick = () => {}} : EventStatusButtonProp) => {
+export const EventStatusButton = ({children, className, submitted: submitted, onClick = () => {}} : EventStatusButtonProp) => {
     return (
         <>
-            <button  onClick={()=>{onClick()}} disabled={eventStatus == JudgeEventStatus.UPCOMING} className={`${style[`event-card-status-${eventStatus == 'ongoing' ? 'ongoing' : 'view'}`]} ${className}`}>{children}</button> 
+            <button  onClick={()=>{onClick()}} className={`${style[`event-card-status-${submitted ? 'view' : 'ongoing'}`]} ${className}`}>{children}</button> 
         </>
     );
 }

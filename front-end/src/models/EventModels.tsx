@@ -11,4 +11,5 @@ export interface IEventModel {
     event_type : string
     event_level : string
     criteria : IEventCriteriaModel[]
+    event_datetime : string
 }

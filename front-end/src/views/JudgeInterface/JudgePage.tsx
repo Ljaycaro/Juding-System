@@ -11,50 +11,37 @@ import { JudgeEventStatus, type JudgeEventModel } from "../../models/JudgeModels
 import { useNavigate } from "react-router-dom";
 import { JudgeServiceProvider } from "../../api/JudgeServiceProvider";
 import type { IEventModel } from "../../models/EventModels";
+import { TeamsServiceProvider } from "../../api/TeamsServiceProvider";
+import { UserServiceProvider } from "../../api/UserServiceProvider";
 
 
 export const JudgePage = () => {
 
-    const [judgeEvents, setJudgeEvents] = useState<IEventModel[]>([]);
+    const [judgeEvents, setJudgeEvents] = useState<JudgeEventModel[]>([]);
+    const [totalTeams, setTotalTeams] = useState(0);
     const navigator = useNavigate();
 
     useEffect( () => {
         const _fetchJudgeEvents = async () => {
 
-            // //sample data
-            // const events = [
-                
-            //     {
-            //         event_title : 'Marista Superstart',
-            //         event_date : 'September 21, 2025',
-            //         event_status : JudgeEventStatus.ONGOING,
-            //     },
-            //     {
-            //         event_title : 'Battle of the Bands', 
-            //         event_date : 'September 21, 2025',
-            //         event_status : JudgeEventStatus.UPCOMING,
-            //     },
-            //     {
-            //         event_title : 'Vocal Solo',
-            //         event_date : 'September 21, 2025',
-            //         event_status : JudgeEventStatus.DONE,
-            //     },
-            //     {
-            //         event_title : 'Narrative Duet', 
-            //         event_date : 'September 21, 2025',
-            //         event_status : JudgeEventStatus.DONE,
-            //     }
-            // ] as JudgeEventModel[];
-
             try{
                 const events = await JudgeServiceProvider.getEvents(JudgeServiceProvider.getJudgeInfo().id);
-                //setJudgeEvents(events);
+                setJudgeEvents(events);
             }catch(e : any){
                 console.error(e.message);
             }
-
-            
         }
+
+        const getTotalTeams = async () => {
+            try{
+                const teams = (await TeamsServiceProvider.getAllTeams()).length;
+                setTotalTeams(teams);
+            }catch(e : any){
+                console.error(e.message);
+            }
+        }
+
+
 
         _fetchJudgeEvents();
     }, [])
@@ -64,14 +51,14 @@ export const JudgePage = () => {
             <JudgeHeader/>
             <div className={styles.adminPage}>
                 <h1 className="m-0">Intramurals 2025</h1>
-                <p className={styles.sub_title}>Welcome, Ken!</p>
+                <p className={styles.sub_title}>Welcome, {JudgeServiceProvider.getJudgeInfo().name}!</p>
                 
                 <div className="px-3">
                     <div className="d-flex w-100">
                         <BorderedCard className="w-100 me-3 d-flex flex-row align-items-center p-3">
                             <People size="44" className="me-3" color="#A7080A"/>
                             <div className="d-flex align-items-start flex-column">
-                                <h2 className="m-0">4</h2>
+                                <h2 className="m-0">{totalTeams}</h2>
                                 <p className={styles.card_subtext}>Total Teams</p>
                             </div>
                         </BorderedCard>
@@ -92,27 +79,27 @@ export const JudgePage = () => {
                     {judgeEvents?.map( (event) => 
                         {
                             let buttonText = '';
-                            if(event.event_status == JudgeEventStatus.UPCOMING) buttonText = 'Upcoming';
-                            if(event.event_status == JudgeEventStatus.ONGOING) buttonText = 'Judge';
-                            if(event.event_status == JudgeEventStatus.DONE) buttonText = 'View';
+
+                            if(event.submitted) buttonText = 'Judge';
+                            else buttonText = 'View';
 
 
                             return (
                                 <>
-                                    <BorderedCard darken={event.event_status == JudgeEventStatus.DONE} className={`w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4`}>
+                                    <BorderedCard darken={event.submitted} className={`w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4`}>
                                         <div className="d-flex flex-row align-items-center">
-                                            {event.event_status == JudgeEventStatus.DONE ? <TickCircle size="20" color="#27C840" className="me-2"></TickCircle>  : ''}
+                                            {event.submitted ? <TickCircle size="20" color="#27C840" className="me-2"></TickCircle>  : ''}
                                             <div className="d-flex flex-column">
                                                 <div className="d-flex">
-                                                    <h6 className="m-0">{event.event_title}</h6>
+                                                    <h6 className="m-0">{event.event.event_name}</h6>
                                                 </div>
                                                 <div className="d-flex align-items-center">
-                                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>{event.event_date}</p>
+                                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>{event.event.event_datetime}</p>
                                                 </div>
                                             </div> 
                                         </div>
                                         <div >
-                                            <EventStatusButton onClick={()=>{if(event.event_status != JudgeEventStatus.UPCOMING)navigator('/judge/event/' + event.event_id)}} className="px-4 py-1" eventStatus={event.event_status}>{buttonText}</EventStatusButton>
+                                            <EventStatusButton onClick={()=>{navigator('/judge/event/' + event.event.id)}} className="px-4 py-1" submitted={event.submitted}>{buttonText}</EventStatusButton>
                                         </div>
                                     </BorderedCard>
                                 </>
