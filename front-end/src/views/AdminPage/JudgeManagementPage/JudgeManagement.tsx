@@ -1,19 +1,12 @@
-import { Edit, People, Trash } from "iconsax-reactjs";
-import { BackButton } from "../../../components/BackButton";
-import { Header } from "../../../components/Header";
-import style from "./JudgeManagement.module.css";
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  Col,
-  Container,
-  Row,
-} from "react-bootstrap";
-import { NewJudgeForm } from "./NewJudgeForm";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { EditJudgeForm } from "./EditJudgeForm";
-import { JudgeServiceProvider } from "../../../api/JudgeServiceProvider";
+
+import { Edit, People, Trash } from 'iconsax-reactjs';
+import { BackButton } from '../../../components/BackButton';
+import { Header } from '../../../components/Header';
+import style from './JudgeManagement.module.css'
+import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap';
+import { NewJudgeForm } from './NewJudgeForm';
+import { useEffect, useRef, useState } from 'react';
+import { EditJudgeForm } from './EditJudgeForm';
 import type { JudgeInfo } from '../../../models/JudgeModels';
 
 
