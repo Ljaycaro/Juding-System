@@ -7,124 +7,86 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap
 import { NewJudgeForm } from './NewJudgeForm';
 import { useEffect, useRef, useState } from 'react';
 import { EditJudgeForm } from './EditJudgeForm';
-import type { JudgeInfo } from '../../../models/JudgeModels';
-
-
+import type { JudgeModel } from '../../../models/JudgeModels';
+import { JudgeServiceProvider } from '../../../api/JudgeServiceProvider';
 
 export const JudgeManagement = () => {
-  const generatedJudgeCountRef = useRef<number>(0);
-  const [judgeInfos, setJudgeInfos] = useState<JudgeInfo[]>([]);
-  const [editJudge, setEditJudge] = useState<JudgeInfo | undefined>(undefined);
+    const generatedJudgeCountRef = useRef<number>(0);
+    const [judgeInfos, setJudgeInfos] = useState<JudgeModel[]>([]);
+    const [editJudge, setEditJudge] = useState<JudgeModel | undefined>(undefined);
+    
 
-  const fetchJudges = useCallback(async () => {
-    try {
-      const response = await JudgeServiceProvider.getJudges();
-      const judgesRaw = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.data)
-        ? response.data
-        : [];
+    const fetchJudge = async () => {
+      try{
+        const judges = await JudgeServiceProvider.getJudges();
 
-      const normalized: JudgeInfo[] = judgesRaw.map((j: any) => ({
-        id: j.id,
-        name: j.name,
-        eventIds: Array.isArray(j.event_ids)
-          ? j.event_ids.map((e: any) => String(e))
-          : [],
-        judgeCode: j.judge_code,
-      }));
-
-      setJudgeInfos(normalized);
-      generatedJudgeCountRef.current = normalized.length;
-    } catch (e) {
-      console.error("Error fetching judges", e);
-      setJudgeInfos([]);
+        setJudgeInfos(judges);
+      }catch( e : any) {
+        console.error(e);
+      }
     }
-  }, []);
 
-  useEffect(() => {
-    fetchJudges();
-  }, [fetchJudges]);
 
-  const handleDelete = async (id: number) => {
-    try {
-      await JudgeServiceProvider.deleteJudge(id);
+    useEffect( () => {
+        console.log(editJudge)
+        fetchJudge();
+    }, [editJudge]);
 
-      setJudgeInfos((prev) => prev.filter((j) => j.id !== id));
-
-      console.log(`Judge ${id} deleted successfully`);
-    } catch (e: any) {
-      console.error("Error deleting judge", e.response?.data || e);
+    const onAddedJudge = async () => {
+      await fetchJudge();
     }
-  };
 
-  return (
-    <>
-      <Header>
-        <BackButton />
-      </Header>
+    return (
+        <>
+            <Header>
+                <BackButton/>
+            </Header>
 
-      <div className="d-flex w-100 flex-column align-items-center">
-        <div className="w-100 d-flex justify-content-center">
-          <h1 className="my-5 bold">Judge Management</h1>
-        </div>
-        <Container>
-          <Row>
-            <Col xs={8} className="h-100">
-              <Card>
-                <CardBody className="px-4 py-0">
-                  <div className="d-flex flex-row w-100">
-                    <People size="32" color="#000" className="me-3 my-4" />
-                    <h4 className="my-4">
-                      Registered Judges ({judgeInfos.length})
-                    </h4>
-                  </div>
-                  <div className={style["judge-list"]}>
-                    {judgeInfos.map((j) => (
-                      <JudgeItem
-                        key={j.id}
-                        name={j.name}
-                        events={j.eventIds}
-                        judgeCode={j.judgeCode} 
-                        onEdit={() => setEditJudge(j)}
-                        onDelete={() => handleDelete(j.id)}
-                      />
-                    ))}
-                  </div>
-                </CardBody>
-              </Card>
-            </Col>
-            <Col xs={4} className="h-100">
-              {editJudge ? (
-                <EditJudgeForm
-                  editJudge={editJudge}
-                  setEditJudge={setEditJudge}
-                  currentJudges={judgeInfos}
-                  setCurrentJudges={setJudgeInfos}
-                  onUpdated={() => fetchJudges()}
-                />
-              ) : (
-                <NewJudgeForm
-                  setCurrentJudges={setJudgeInfos}
-                  currentJudges={judgeInfos}
-                  judgeGenerateCountRef={generatedJudgeCountRef}
-                  onAdded={() => fetchJudges()}
-                />
-              )}
-            </Col>
-          </Row>
-        </Container>
-      </div>
-    </>
-  );
-};
+            <div className="d-flex w-100 flex-column align-items-center">
+                <div className="w-100 d-flex justify-content-center">
+                    <h1 className='my-5 bold'>Judge Management</h1>
+                </div>
+                <Container>
+                    <Row>
+                        <Col xs={8} className='h-100'>
+                            <Card>
+                                <CardBody className='px-4 py-0'>
+                                    <div className="d-flex flex-row w-100">
+                                        <People size="32" color="#000" className='me-3 my-4'/>
+                                        <h4 className='my-4'>Registered Judges ({judgeInfos.length})</h4>
+                                            
+                                    </div>
+                                    <div className={style['judge-list']}>
+                                        {
+                                            judgeInfos?.map( (judgeInfo, index)=>{
+                                                
+                                                return (
+                                                    <>
+                                                        <JudgeItem name={judgeInfo.name} events={judgeInfo.event_ids} onEdit={()=>{console.log(`Editing ${judgeInfo.id}`); setEditJudge(judgeInfo)}} onDelete={()=>{setJudgeInfos((prev : JudgeModel[])=>[...prev.filter((value, idx)=>idx !== index)])}}></JudgeItem>
+                                                    </>
+                                                )
+                                      
+                                            })
+                                        }
+                                    </div>
+                                </CardBody>
+                            </Card>
+                        </Col>
+                        <Col xs={4} className='h-100'>
+                            { !!editJudge ? <EditJudgeForm editJudge={editJudge} setEditJudge={setEditJudge} currentJudges={judgeInfos} setCurrentJudges={setJudgeInfos}/> : <NewJudgeForm setCurrentJudges={setJudgeInfos} currentJudges={judgeInfos} judgeGenerateCountRef={generatedJudgeCountRef} onAdded={onAddedJudge}/>}
+                        </Col>
+                    </Row>
+                </Container>
+            </div>
+        </>
+    );
+}
 
-interface JudgeItemProp {
-  name: string;
-  events: string[];
-  judgeCode?: string; 
-  onEdit: Function;
-  onDelete: Function;
+interface JudgeItemProp{
+    name : string,
+    events : string[],
+    onEdit : Function,
+    onDelete : Function,
 }
 
 const JudgeItem = (judgeDetail : JudgeItemProp) => {
@@ -136,9 +98,6 @@ const JudgeItem = (judgeDetail : JudgeItemProp) => {
                     {/* <p className='m-0'>
                         {judgeDetail.events.join(', ')}
                     </p> */}
-                    <div>
-                        <p className='m-0 mx-2'>Access Code: <b>512312</b></p>
-                    </div>
                     <div className="d-flex flex-row">
                         <Card className='p-1 mx-1' onClick={()=>{judgeDetail.onEdit()}}>
                             <Edit size="16" color="#000"/>
@@ -152,4 +111,3 @@ const JudgeItem = (judgeDetail : JudgeItemProp) => {
         </>
     );
 }
-

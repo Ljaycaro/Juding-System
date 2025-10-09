@@ -3,11 +3,11 @@ import { Api } from "./api";
 import type { JudgeModel } from "../models/JudgeModels";
 
 export const JudgeServiceProvider = {
-  async getJudges(): Promise<JudgeModel[]> {
+  getJudges : async () => {
     const res = await axios.get(Api.getUriFor("/api/judges"), {
       headers: Api.authedHeader(),
     });
-    return res.data;
+    return res.data as JudgeModel[];
   },
 
   async createJudge(judge: Omit<JudgeModel, "id" | "judge_code">): Promise<JudgeModel> {

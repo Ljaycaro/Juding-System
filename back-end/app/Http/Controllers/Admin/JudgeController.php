@@ -15,7 +15,7 @@ class JudgeController extends Controller
                 'id' => $judge->id,
                 'name' => $judge->name,
                 'judge_code' => $judge->judge_code,
-                'event_ids' => $judge->event_ids ?? [], 
+                'event_ids' => $judge->event_ids ?? [],
             ];
         });
 

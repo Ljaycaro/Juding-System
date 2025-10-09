@@ -4,7 +4,6 @@ import style from "./JudgeManagement.module.css";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Add, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
-import type { JudgeInfo } from "./JudgeManagement";
 import {
   MultiCheckboxSelect,
   type MultiCheckBoxOption,
@@ -13,9 +12,10 @@ import {
 import type { IEventModel } from "../../../models/EventModels";
 import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 import { JudgeServiceProvider } from "../../../api/JudgeServiceProvider";
+import type { JudgeModel } from "../../../models/JudgeModels";
 
 interface NewJudgeFormProp {
-  currentJudges: JudgeInfo[];
+  currentJudges: JudgeModel[];
   setCurrentJudges: Function;
   judgeGenerateCountRef: RefObject<number>;
   onAdded?: () => void; // optional callback
@@ -24,16 +24,20 @@ interface NewJudgeFormProp {
 export const NewJudgeForm = ({ setCurrentJudges, judgeGenerateCountRef, onAdded }: NewJudgeFormProp) => {
   const [isModalOpen, setModalOpen] = useState(false);
   const judgeNameRef = useRef<HTMLInputElement>(null);
-  const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef>(null);
+  const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [events, setEvents] = useState<IEventModel[]>([]);
+  const [eventOptions, setEventOptions] = useState<MultiCheckBoxOption[]>([]);
   const [selectedEventIds, setSelectedEventIds] = useState<string[]>([]);
 
-  const optionsForSelect: MultiCheckBoxOption[] = events.map(ev => ({
-    value: String(ev.id),
-    label: ev.event_name,
-    checked: selectedEventIds.includes(String(ev.id)),
-  }));
+  // const getEvents = async () => {
+  //   const events = await EventsServiceProvider.getEvents();
+
+  //   return events.map( (e) => ({
+  //     value: e.id?.toString(),
+  //     label: e.event_name,
+  //   } as MultiCheckBoxOption));
+  // } 
 
   const _addNewJudge = async () => {
     const judgeName = judgeNameRef.current?.value?.trim();
@@ -55,7 +59,7 @@ export const NewJudgeForm = ({ setCurrentJudges, judgeGenerateCountRef, onAdded 
 
       const normalizedEventIds = Array.isArray(newJudge.event_ids) ? newJudge.event_ids.map((e: any) => String(e)) : [];
 
-      setCurrentJudges((prev: JudgeInfo[]) => [
+      setCurrentJudges((prev: JudgeModel[]) => [
         ...prev,
         {
           id: newJudge.id,
@@ -81,7 +85,17 @@ export const NewJudgeForm = ({ setCurrentJudges, judgeGenerateCountRef, onAdded 
     const fetchEvents = async () => {
       try {
         const evs = await EventsServiceProvider.getEvents();
-        setEvents(evs || []);
+        setEvents(evs);
+
+        
+        const dropdownOptions = evs.map( (e) => ({
+          value: e.id?.toString(),
+          label: e.event_name,  
+        } as MultiCheckBoxOption));
+
+        console.log(dropdownOptions);
+
+        setEventOptions(dropdownOptions)
       } catch (e: any) {
         console.error("Failed to load events", e);
       }
@@ -112,17 +126,21 @@ export const NewJudgeForm = ({ setCurrentJudges, judgeGenerateCountRef, onAdded 
 
           <p className="my-2" style={{ fontSize: "1.15rem" }}>Assign Event</p>
 
-          <MultiCheckboxSelect
+          {/* <MultiCheckboxSelect
             options={optionsForSelect}
             value={selectedEventIds}
             onChange={(values: MultiCheckBoxOption[]) => setSelectedEventIds(values.map(v => String(v.value)))}
             className="mb-3"
             ref={judgeSelectedEventRef}
-          />
+          /> */}
 
-          {errorMessage && <div className="alert alert-danger mb-3" role="alert">{errorMessage}</div>}
+          <MultiCheckboxSelect options={eventOptions} onChange={(e) => {
+            setSelectedEventIds(e.map((id) => id.value))
+          }} />
 
-          <RedButton className="mb-4" style={{ height: "38px" }} onClick={_addNewJudge}>Add Judge</RedButton>
+          {errorMessage && <div className="alert alert-danger mb-3 my-2" role="alert">{errorMessage}</div>}
+
+          <RedButton className="my-2 mb-4 " style={{ height: "38px" }} onClick={_addNewJudge}>Add Judge</RedButton>
         </div>
       </CardBody>
     </Card>
