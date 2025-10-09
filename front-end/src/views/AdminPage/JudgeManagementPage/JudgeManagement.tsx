@@ -7,12 +7,9 @@ import { Card, CardBody, CardHeader, Col, Container, Row } from 'react-bootstrap
 import { NewJudgeForm } from './NewJudgeForm';
 import { useEffect, useRef, useState } from 'react';
 import { EditJudgeForm } from './EditJudgeForm';
+import type { JudgeInfo } from '../../../models/JudgeModels';
 
-export interface JudgeInfo{
-    id : number
-    name : string,
-    eventIds : string[]
-}
+
 
 export const JudgeManagement = () => {
     const generatedJudgeCountRef = useRef<number>(0);
@@ -85,6 +82,9 @@ const JudgeItem = (judgeDetail : JudgeItemProp) => {
                     {/* <p className='m-0'>
                         {judgeDetail.events.join(', ')}
                     </p> */}
+                    <div>
+                        <p className='m-0 mx-2'>Access Code: <b>512312</b></p>
+                    </div>
                     <div className="d-flex flex-row">
                         <Card className='p-1 mx-1' onClick={()=>{judgeDetail.onEdit()}}>
                             <Edit size="16" color="#000"/>

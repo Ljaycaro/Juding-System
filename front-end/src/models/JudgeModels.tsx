@@ -1,5 +1,13 @@
 //The Models contained here must follow ERD Schema Definition
 //Attributes defined are currently for testing
+
+export interface JudgeInfo{
+    id : number
+    name : string,
+    eventIds : string[]
+    access_code : string
+}
+
 export type JudgeEventModel = {
     event_id : string
     event_title : string,
