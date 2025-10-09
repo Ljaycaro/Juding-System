@@ -4,7 +4,6 @@ import style from "./JudgeManagement.module.css";
 import { useEffect, useRef, useState } from "react";
 import { Add, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
-import type { JudgeInfo } from "./JudgeManagement";
 import {
   MultiCheckboxSelect,
   type MultiCheckBoxOption,
@@ -13,65 +12,75 @@ import {
 import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 import { JudgeServiceProvider } from "../../../api/JudgeServiceProvider";
 import type { IEventModel } from "../../../models/EventModels";
+import type { JudgeModel } from "../../../models/JudgeModels";
 
 interface EditJudgeFormProp {
-  editJudge: JudgeInfo;
-  currentJudges: JudgeInfo[];
+  editJudge: JudgeModel;
+  currentJudges: JudgeModel[];
   setCurrentJudges: Function;
   setEditJudge: Function;
   onUpdated?: () => void;
+  events : IEventModel[]
 }
 
-export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpdated }: EditJudgeFormProp) => {
+export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpdated , events}: EditJudgeFormProp) => {
   const [isModalOpen, setModalOpen] = useState(true);
-  const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef>(null);
+  const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef | undefined>(undefined);
 
   const [judgeName, setJudgeName] = useState("");
-  const [allEvents, setAllEvents] = useState<IEventModel[]>([]);
+  //const [allEvents, setAllEvents] = useState<IEventModel[]>([]);
+  
   const [selectedEventIds, setSelectedEventIds] = useState<string[]>([]);
-
-  const optionsForSelect: MultiCheckBoxOption[] = allEvents.map(ev => ({
-    value: String(ev.id),
-    label: ev.event_name,
-    checked: selectedEventIds.includes(String(ev.id)),
-  }));
+  const [eventOptions, setEventOptions] = useState<MultiCheckBoxOption[]>([]);
 
   useEffect(() => {
     setJudgeName(editJudge.name ?? "");
-    setSelectedEventIds((editJudge.eventIds ?? []).map(e => String(e)));
+    setSelectedEventIds(editJudge.event_ids);
+    
+    setEventOptions(events.map((e) => ({
+      label : e.event_name,
+      value : e.id!.toString(),
+      checked: editJudge.event_ids.find( (event) => event == e.id!.toString()),
+    } as MultiCheckBoxOption)))
 
-    const fetchEvents = async () => {
-      try {
-        const evs = await EventsServiceProvider.getEvents();
-        setAllEvents(evs || []);
-      } catch (e) {
-        console.error("Failed to load events for edit form", e);
-      }
-    };
-    fetchEvents();
-  }, [editJudge]);
+    // const fetchEvents = async () => {
+    //   try {
+    //     //const evs = await EventsServiceProvider.getEvents();
+    //     //setAllEvents(evs);
 
-  const _updateJudgeInfo = async () => {
+    //     setEventOptions(evs.map((ev) => ({
+    //       label : ev.event_name,
+    //       value : ev.id!.toString(),
+    //       checked: editJudge.event_ids.find( (e) => e == ev.id!.toString()),
+    //     } as MultiCheckBoxOption)))
+    //   } catch (e) {
+    //     console.error("Failed to load events for edit form", e);
+    //   }
+    // };
+    // fetchEvents();
+  }, [editJudge, events]);
+
+  const _updateJudgeModel = async () => {
     if (!judgeName.trim()) return;
 
     try {
-      const updatedJudge = await JudgeServiceProvider.updateJudge(editJudge.id, {
+      await JudgeServiceProvider.updateJudge(editJudge.id, {
         name: judgeName,
         event_ids: selectedEventIds,
       });
 
-      const normalizedEventIds = Array.isArray(updatedJudge.event_ids) ? updatedJudge.event_ids.map((e: any) => String(e)) : [];
+      // const normalizedEventIds = Array.isArray(updatedJudge.event_ids) ? updatedJudge.event_ids.map((e: any) => String(e)) : [];
 
-      const newJudgeInfo: JudgeInfo = {
-        id: updatedJudge.id,
-        name: updatedJudge.name,
-        eventIds: normalizedEventIds,
-        judgeCode: updatedJudge.judge_code,
-      };
+      // const newJudgeModel: JudgeModel = {
+      //   id: updatedJudge.id,
+      //   name: updatedJudge.name,
+      //   event_ids: normalizedEventIds,
+      //   judge_code: updatedJudge.judge_code,
+      // };
 
-      setCurrentJudges((prev: JudgeInfo[]) =>
-        prev.map(j => (j.id === newJudgeInfo.id ? newJudgeInfo : j))
-      );
+      // setCurrentJudges((prev: JudgeModel[]) =>
+      //   prev.map(j => (j.id === newJudgeModel.id ? newJudgeModel : j))
+      // );
 
       judgeSelectedEventRef.current?.clear?.();
       setEditJudge(undefined);
@@ -92,7 +101,7 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
           </div>
           {isModalOpen ? (
             <button onClick={() => { setModalOpen(false); }} style={{ backgroundColor: "transparent", border: "none" }}>
-              <CloseCircle size="16" color="#000" />
+              <CloseCircle size="16" color="#000" onClick={()=>{setEditJudge(null)}}/>
             </button>
           ) : null}
         </div>
@@ -105,15 +114,10 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
 
           <p className="my-2" style={{ fontSize: "1.15rem" }}>Assign Event</p>
 
-          <MultiCheckboxSelect
-            options={optionsForSelect}
-            value={selectedEventIds}
-            onChange={(values: MultiCheckBoxOption[]) => setSelectedEventIds(values.map(v => String(v.value)))}
-            className="mb-3"
-            ref={judgeSelectedEventRef}
-          />
-
-          <RedButton className="mb-4" style={{ height: "38px" }} onClick={_updateJudgeInfo}>Update Judge</RedButton>
+          <MultiCheckboxSelect options={eventOptions} onChange={(e) => {
+            setSelectedEventIds(e.map((id) => id.value))
+          }} />
+          <RedButton className="mb-4" style={{ height: "38px" }} onClick={_updateJudgeModel}>Update Judge</RedButton>
         </div>
       </CardBody>
     </Card>
