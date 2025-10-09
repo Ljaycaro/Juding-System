@@ -14,13 +14,9 @@ import { NewJudgeForm } from "./NewJudgeForm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditJudgeForm } from "./EditJudgeForm";
 import { JudgeServiceProvider } from "../../../api/JudgeServiceProvider";
+import type { JudgeInfo } from '../../../models/JudgeModels';
 
-export interface JudgeInfo {
-  id: number;
-  name: string;
-  eventIds: string[]; 
-  judgeCode?: string; 
-}
+
 
 export const JudgeManagement = () => {
   const generatedJudgeCountRef = useRef<number>(0);
@@ -138,32 +134,29 @@ interface JudgeItemProp {
   onDelete: Function;
 }
 
-const JudgeItem = (judgeDetail: JudgeItemProp) => {
-  return (
-    <Card className="my-3" style={{ borderRadius: "12px" }}>
-      <CardHeader
-        className="d-flex justify-content-between align-items-center"
-        style={{
-          backgroundColor: "#F9F9F9",
-          borderBottom: "initial",
-          borderRadius: "12px",
-        }}
-      >
-        <div className="m-2">
-          <h4 className="m-0">{judgeDetail.name}</h4>
-          <small className="text-muted">
-            Code: {judgeDetail.judgeCode || "N/A"}
-          </small>
-        </div>
-        <div className="d-flex flex-row">
-          <Card className="p-1 mx-1" onClick={() => judgeDetail.onEdit()}>
-            <Edit size="16" color="#000" />
-          </Card>
-          <Card className="p-1 mx-1" onClick={() => judgeDetail.onDelete()}>
-            <Trash size="16" color="#A7080A" />
-          </Card>
-        </div>
-      </CardHeader>
-    </Card>
-  );
-};
+const JudgeItem = (judgeDetail : JudgeItemProp) => {
+    return (
+        <>
+            <Card className='my-3' style={{borderRadius : '12px'}}>
+                <CardHeader className='d-flex justify-content-between align-items-center' style={{backgroundColor: '#F9F9F9', borderBottom: 'initial', borderRadius : '12px'}}>
+                    <h4 className='m-2'>{judgeDetail.name}</h4>
+                    {/* <p className='m-0'>
+                        {judgeDetail.events.join(', ')}
+                    </p> */}
+                    <div>
+                        <p className='m-0 mx-2'>Access Code: <b>512312</b></p>
+                    </div>
+                    <div className="d-flex flex-row">
+                        <Card className='p-1 mx-1' onClick={()=>{judgeDetail.onEdit()}}>
+                            <Edit size="16" color="#000"/>
+                        </Card>
+                        <Card className='p-1 mx-1' onClick={()=>{judgeDetail.onDelete()}}>
+                            <Trash size="16" color="#A7080A"/>
+                        </Card>
+                    </div>
+                </CardHeader>
+            </Card>
+        </>
+    );
+}
+
