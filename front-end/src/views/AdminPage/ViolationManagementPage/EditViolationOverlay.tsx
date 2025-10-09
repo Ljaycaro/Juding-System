@@ -1,20 +1,26 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Edit } from "iconsax-reactjs";
 import styles from "./ViolationsManagement.module.css";
 import type { Violation } from "./ViolationManagement";
+import { RedButton } from "../../../components/RedButton";
+import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 
 type EventItem = {
-  eventName: string;
-  eventType: string;
-  eventLevel: string;
+  id: number;
+  event_name: string;
+};
+
+type MultiSelectOption = {
+  value: string;
+  label: string;
+  checked?: boolean;
 };
 
 type EditViolationOverlayProps = {
   show: boolean;
   handleClose: () => void;
   onUpdate: (violation: Violation) => void;
-  events: EventItem[];
   violationToEdit: Violation | null;
 };
 
@@ -22,42 +28,65 @@ function EditViolationOverlay({
   show,
   handleClose,
   onUpdate,
-  events,
   violationToEdit,
 }: EditViolationOverlayProps) {
   const [violationName, setViolationName] = useState("");
   const [description, setDescription] = useState("");
   const [deduction, setDeduction] = useState<number | "">("");
-  const [category, setCategory] = useState("");
-  const [eventName, setEventName] = useState("");
+  const [selectedEventId, setSelectedEventId] = useState<string>("");
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [options, setOptions] = useState<MultiSelectOption[]>([]);
 
-  // Populate fields when editing
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const evs = await EventsServiceProvider.getEvents();
+        setEvents(evs || []);
+      } catch (e) {
+        console.error("Failed to load events", e);
+      }
+    };
+    if (show) fetchEvents();
+  }, [show]);
+
   useEffect(() => {
     if (violationToEdit) {
       setViolationName(violationToEdit.violationName);
       setDescription(violationToEdit.description);
       setDeduction(violationToEdit.deduction);
-      setCategory(violationToEdit.category);
-      setEventName(violationToEdit.eventName);
+      setSelectedEventId(String(violationToEdit.event_id ?? ""));
     }
   }, [violationToEdit]);
+
+  useEffect(() => {
+    setOptions(
+      events.map((ev) => ({
+        value: String(ev.id),
+        label: ev.event_name,
+        checked: selectedEventId === String(ev.id),
+      }))
+    );
+  }, [events, selectedEventId]);
 
   const isFormValid =
     violationName.trim() &&
     description.trim() &&
     deduction !== "" &&
-    category.trim() &&
-    eventName.trim();
+    selectedEventId.trim();
 
   const handleSave = () => {
-    if (!isFormValid) return;
+    if (!isFormValid || !violationToEdit) return;
+
+    const selectedEvent = events.find((e) => String(e.id) === selectedEventId);
 
     onUpdate({
+      id: violationToEdit.id,
       violationName: violationName.trim(),
       description: description.trim(),
       deduction: Number(deduction),
-      category: category.trim(),
-      eventName: eventName.trim(),
+      eventName: selectedEvent?.event_name ?? "",
+      event_id: selectedEvent?.id,
+      category: violationToEdit.category,
     });
 
     handleClose();
@@ -96,32 +125,17 @@ function EditViolationOverlay({
 
         <Row className="mb-3">
           <Col>
-            Type
-            <Form.Select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="" disabled hidden>
-                Select Type
-              </option>
-              <option value="Academic Events">Academic</option>
-              <option value="Socio-Cultural Events">Socio-Cultural</option>
-              <option value="Sports Events">Sports</option>
-              <option value="Hiyas ng NDDU">Hiyas ng NDDU</option>
-            </Form.Select>
-          </Col>
-          <Col>
             Event
             <Form.Select
-              value={eventName}
-              onChange={(e) => setEventName(e.target.value)}
+              value={selectedEventId}
+              onChange={(e) => setSelectedEventId(e.target.value)}
             >
               <option value="" disabled hidden>
                 Select Event
               </option>
-              {events.map((ev, idx) => (
-                <option key={idx} value={ev.eventName}>
-                  {ev.eventName} ({ev.eventLevel})
+              {options.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
                 </option>
               ))}
             </Form.Select>

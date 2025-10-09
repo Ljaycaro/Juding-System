@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\JudgeController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\Admin\ViolationController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -36,4 +37,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/judges/{judge}', [JudgeController::class, 'update']); 
     Route::delete('/judges/{judge}', [JudgeController::class, 'destroy']); 
     Route::get('/judges/count', [JudgeController::class, 'count']);   
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/violations', [ViolationController::class, 'index']);
+    Route::post('/violations', [ViolationController::class, 'store']);
+    Route::get('/violations/{violation}', [ViolationController::class, 'show']);
+    Route::put('/violations/{violation}', [ViolationController::class, 'update']);
+    Route::delete('/violations/{violation}', [ViolationController::class, 'destroy']);
 });
