@@ -14,7 +14,13 @@ class DatabaseSeeder extends Seeder
         User::create([
             'username' => 'ehibe',
             'password' => Hash::make('123'),
-            'role' => UserRoleEnum::ADMIN->value, 
+            'role' => UserRoleEnum::ADMIN->value,
+        ]);
+
+        User::create([
+            'username' => 'der',
+            'password' => Hash::make('123'),
+            'role' => UserRoleEnum::TABULATOR->value,
         ]);
     }
 }

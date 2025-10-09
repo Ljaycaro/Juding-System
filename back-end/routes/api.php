@@ -5,10 +5,16 @@ use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\JudgeController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\ViolationController;
+use App\Http\Controllers\Tabulator\TabulatorAuthController;
+use App\Http\Controllers\Judge\JudgeAuthController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/verify-role', [AuthController::class, 'verifyRole']);
+
+Route::post('/judge/login', [JudgeAuthController::class, 'login']);
+Route::post('/tabulator/login', [TabulatorAuthController::class, 'login']);
+
 
 Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 Route::middleware('auth:sanctum')->post('/user', function (Request $request) {
