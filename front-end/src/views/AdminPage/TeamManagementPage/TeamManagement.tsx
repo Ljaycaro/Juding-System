@@ -106,7 +106,7 @@ export const TeamManagement = () => {
                   <RedButton
                     className="my-3 ms-auto"
                     onClick={() => setIsReorderMode(prev => !prev)}
-                    style={{ height: '35px', display: 'inline-flex', padding: '6px 10px', maxWidth: '120px' }}
+                    style={{ height: '35px', padding: '6px 10px', maxWidth: '200px', minWidth:'200px'}}
                   >
                     {isReorderMode ? 'Done Reordering' : 'Reorder'}
                   </RedButton>
