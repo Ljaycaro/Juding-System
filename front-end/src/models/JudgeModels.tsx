@@ -1,6 +1,8 @@
 //The Models contained here must follow ERD Schema Definition
 //Attributes defined are currently for testing
 
+import type { IEventModel } from "./EventModels"
+
 export interface JudgeModel{
     id : number
     name : string,
@@ -9,10 +11,10 @@ export interface JudgeModel{
 }
 
 export type JudgeEventModel = {
-    event_id : string
-    event_title : string,
-    event_date : string,
-    event_status : string, //JudgeEventStatus
+    judge_id : string
+    event : IEventModel
+    submitted : boolean
+    score : {} | null
 }
 
 export type JudgeEventTeamModel = {

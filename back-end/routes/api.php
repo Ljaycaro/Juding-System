@@ -43,6 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/judges/{judge}', [JudgeController::class, 'update']); 
     Route::delete('/judges/{judge}', [JudgeController::class, 'destroy']); 
     Route::get('/judges/count', [JudgeController::class, 'count']);   
+    Route::get('/judges/events/{judge}', [JudgeController::class, 'getEvents']);   
 });
 
 Route::middleware('auth:sanctum')->group(function () {

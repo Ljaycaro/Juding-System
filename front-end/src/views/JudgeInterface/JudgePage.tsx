@@ -9,42 +9,51 @@ import { EventStatusButton } from "../../components/EventStatusButton";
 import { useEffect, useState } from "react";
 import { JudgeEventStatus, type JudgeEventModel } from "../../models/JudgeModels";
 import { useNavigate } from "react-router-dom";
+import { JudgeServiceProvider } from "../../api/JudgeServiceProvider";
+import type { IEventModel } from "../../models/EventModels";
 
 
 export const JudgePage = () => {
 
-    const [judgeEvents, setJudgeEvents] = useState<JudgeEventModel[]>([]);
+    const [judgeEvents, setJudgeEvents] = useState<IEventModel[]>([]);
     const navigator = useNavigate();
 
     useEffect( () => {
         const _fetchJudgeEvents = async () => {
 
-            //sample data
-            const events = [
+            // //sample data
+            // const events = [
                 
-                {
-                    event_title : 'Marista Superstart',
-                    event_date : 'September 21, 2025',
-                    event_status : JudgeEventStatus.ONGOING,
-                },
-                {
-                    event_title : 'Battle of the Bands', 
-                    event_date : 'September 21, 2025',
-                    event_status : JudgeEventStatus.UPCOMING,
-                },
-                {
-                    event_title : 'Vocal Solo',
-                    event_date : 'September 21, 2025',
-                    event_status : JudgeEventStatus.DONE,
-                },
-                {
-                    event_title : 'Narrative Duet', 
-                    event_date : 'September 21, 2025',
-                    event_status : JudgeEventStatus.DONE,
-                }
-            ] as JudgeEventModel[];
+            //     {
+            //         event_title : 'Marista Superstart',
+            //         event_date : 'September 21, 2025',
+            //         event_status : JudgeEventStatus.ONGOING,
+            //     },
+            //     {
+            //         event_title : 'Battle of the Bands', 
+            //         event_date : 'September 21, 2025',
+            //         event_status : JudgeEventStatus.UPCOMING,
+            //     },
+            //     {
+            //         event_title : 'Vocal Solo',
+            //         event_date : 'September 21, 2025',
+            //         event_status : JudgeEventStatus.DONE,
+            //     },
+            //     {
+            //         event_title : 'Narrative Duet', 
+            //         event_date : 'September 21, 2025',
+            //         event_status : JudgeEventStatus.DONE,
+            //     }
+            // ] as JudgeEventModel[];
 
-            setJudgeEvents(events);
+            try{
+                const events = await JudgeServiceProvider.getEvents(JudgeServiceProvider.getJudgeInfo().id);
+                //setJudgeEvents(events);
+            }catch(e : any){
+                console.error(e.message);
+            }
+
+            
         }
 
         _fetchJudgeEvents();

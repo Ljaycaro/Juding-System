@@ -1,8 +1,37 @@
 import axios from "axios";
 import { Api } from "./api";
-import type { JudgeModel } from "../models/JudgeModels";
+import type { JudgeEventModel, JudgeModel } from "../models/JudgeModels";
+import type { IEventModel } from "../models/EventModels";
+import { UserServiceProvider } from "./UserServiceProvider";
 
 export const JudgeServiceProvider = {
+  loginJudge : async (judge_code : string) => {
+
+    const cleanJudgeCode = judge_code.trim();
+
+    const response = await axios.post(Api.getUriFor('/api/judge/login'), {'judge_code' : cleanJudgeCode}, {headers : Api.defaultHeader()});
+
+    const success = response.data.success == true;
+
+    if(success) {
+      sessionStorage.setItem("judge_info", JSON.stringify(response.data.judge));
+      Api.setToken(response.data.token)
+    }
+
+    return success;
+  },
+
+  getJudgeInfo : () => {
+    if(!!sessionStorage.getItem('judge_info')) return JSON.parse(sessionStorage.getItem('judge_info')!);
+
+    return {
+      id : null,
+      name : 'null',
+      judge_code : 'null'
+
+    };
+  },
+
   getJudges : async () => {
     const res = await axios.get(Api.getUriFor("/api/judges"), {
       headers: Api.authedHeader(),
@@ -36,4 +65,10 @@ export const JudgeServiceProvider = {
     });
     return res.data.count;
   },
+
+  getEvents : async (judge_id : number) => {
+    const events = await axios.get(Api.getUriFor(`/api/judges/events/${judge_id}`), {headers : Api.authedHeader()});
+    console.info(events);
+    return events.data as JudgeEventModel[];
+  }
 };

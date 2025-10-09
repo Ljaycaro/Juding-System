@@ -23,9 +23,15 @@ class JudgeAuthController extends Controller
             ], 401);
         }
 
+
+        // ✅ Create a Sanctum token for the judge
+        $token = $judge->createToken('judge-token')->plainTextToken;
+
+
         return response()->json([
             'success' => true,
             'judge' => $judge,
+            'token' => $token
         ]);
     }
 }

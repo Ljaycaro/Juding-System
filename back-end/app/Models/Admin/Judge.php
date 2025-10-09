@@ -2,22 +2,19 @@
 
 namespace App\Models\Admin;
 
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Laravel\Sanctum\HasApiTokens;
 
-class Judge extends Model
+class Judge extends Authenticatable
 {
-    use HasFactory;
+    use HasFactory, HasApiTokens;
 
     protected $fillable = [
         'name',
-        'judge_code',
-        'event_ids',
+        'judge_code'
     ];
 
-    protected $casts = [
-        'event_ids' => 'array', 
-    ];
 
     public static function generateJudgeCode()
     {

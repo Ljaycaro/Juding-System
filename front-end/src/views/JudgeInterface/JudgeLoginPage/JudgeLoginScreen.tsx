@@ -14,6 +14,7 @@ import {
 } from "react-bootstrap";
 import { Login } from "./JudgeLogin";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { JudgeServiceProvider } from "../../../api/JudgeServiceProvider";
 
 type JudgeLoginScreenProps = {
   logo?: string;
@@ -39,16 +40,11 @@ export const JudgeLoginScreen = ({
     setLoading(true);
     setError(null);
     setSuccess(false);
-    const cleanJudgeCode = judgeCode.trim();
+    
 
     try {
-      const response = await axios.post("http://localhost:8000/api/judge/login", {
-        judge_code: cleanJudgeCode,
-      });
-
-      if (response.data.success) {
+      if (await JudgeServiceProvider.loginJudge(judgeCode)) {
         setSuccess(true);
-        localStorage.setItem("judge", JSON.stringify(response.data.judge));
         navigate("/judge/dashboard");
       }
     } catch (err: any) {

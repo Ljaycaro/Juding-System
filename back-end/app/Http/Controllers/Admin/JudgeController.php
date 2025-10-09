@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Admin\Judge;
+use App\Models\JudgeEventAssoc;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -11,11 +12,14 @@ class JudgeController extends Controller
     public function index()
     {
         $judges = Judge::all()->map(function ($judge) {
+
+            $events_of_judge  = JudgeEventAssoc::where('judge_id', $judge->id)->get();
+
             return [
                 'id' => $judge->id,
                 'name' => $judge->name,
                 'judge_code' => $judge->judge_code,
-                'event_ids' => $judge->event_ids ?? [],
+                'event_ids' => $events_of_judge->map(fn($assoc) => $assoc->event_id)
             ];
         });
 
@@ -32,15 +36,24 @@ class JudgeController extends Controller
 
         $judge = Judge::create([
             'name' => $validated['name'],
-            'event_ids' => $validated['event_ids'],
             'judge_code' => Judge::generateJudgeCode(),
         ]);
 
+        foreach ($validated['event_ids'] as $eventId) {
+            JudgeEventAssoc::create([
+                'judge_id' => $judge->id, 
+                'event_id' => $eventId,
+                'submitted' => false,
+                'scores' => null,
+            ]);
+        }
+
+        // 3️⃣ Return a JSON response
         return response()->json([
             'id' => $judge->id,
             'name' => $judge->name,
             'judge_code' => $judge->judge_code,
-            'event_ids' => $judge->event_ids ?? [],
+            'event_ids' => $validated['event_ids'],
         ], 201);
     }
 
@@ -52,16 +65,41 @@ class JudgeController extends Controller
             'event_ids.*' => 'string'
         ]);
 
-        $judge->update([
-            'name' => $validated['name'],
-            'event_ids' => $validated['event_ids'],
-        ]);
+        // 1️⃣ Update judge name
+        $judge->update(['name' => $validated['name']]);
 
+        // 2️⃣ Get currently linked event IDs
+        $previousEventIds = JudgeEventAssoc::where('judge_id', $judge->id)
+            ->pluck('event_id')
+            ->toArray();
+
+        // 3️⃣ Find differences
+        $newEventIds = $validated['event_ids'];
+
+        $toAdd = array_diff($newEventIds, $previousEventIds);     // new events
+        $toRemove = array_diff($previousEventIds, $newEventIds);  // removed events
+
+        // 4️⃣ Add new event associations
+        foreach ($toAdd as $eventId) {
+            JudgeEventAssoc::create([
+                'judge_id' => $judge->id,
+                'event_id' => $eventId,
+                'submitted' => false,
+                'scores' => null,
+            ]);
+        }
+
+        // 5️⃣ Remove unselected events
+        JudgeEventAssoc::where('judge_id', $judge->id)
+            ->whereIn('event_id', $toRemove)
+            ->delete();
+
+        // 6️⃣ Return updated data
         return response()->json([
             'id' => $judge->id,
             'name' => $judge->name,
             'judge_code' => $judge->judge_code,
-            'event_ids' => $judge->event_ids ?? [],
+            'event_ids' => $newEventIds,
         ]);
     }
 
@@ -76,6 +114,14 @@ class JudgeController extends Controller
         return response()->json(['count' => Judge::count()]);
     }
 
+    public function getEvents(Judge $judge)
+    {
+        $events = JudgeEventAssoc::with('event')->where('judge_id', $judge->id)->get();
+
+        return response()->json($events);
+    }
+
+    // May not work!
     public function show(Judge $judge)
     {
         return response()->json([
