@@ -69,7 +69,15 @@ export const JudgeServiceProvider = {
   getEvents : async (judge_id : number) => {
     const events = await axios.get(Api.getUriFor(`/api/judges/events/${judge_id}`), {headers : Api.authedHeader()});
     console.info(events);
-    return events.data as JudgeEventModel[];
+
+    const data = events.data as JudgeEventModel[];
+    
+    return data.map( (d) => ({
+      judge_id : d.judge_id,
+      event : d.event,
+      submitted : d.submitted,
+      team_scores : (typeof d.team_scores === 'string' ) ? JSON.parse(d.team_scores) as JudgeEventTeamScores[] : d.team_scores
+    }));
   },
 
   getEventsOfJudge : async () : Promise<JudgeEventModel[]> => {

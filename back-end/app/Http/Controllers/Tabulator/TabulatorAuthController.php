@@ -33,6 +33,9 @@ class TabulatorAuthController extends Controller
             ], 403);
         }
 
+        $token = $user->createToken('tabulator-token')->plainTextToken;
+        
+
         return response()->json([
             'success' => true,
             'user' => [
@@ -40,6 +43,7 @@ class TabulatorAuthController extends Controller
                 'username' => $user->username,
                 'role' => $user->role,
             ],
+            'token' => $token
         ]);
     }
 }

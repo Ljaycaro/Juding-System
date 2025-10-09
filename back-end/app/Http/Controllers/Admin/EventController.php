@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\Event;
 use App\Models\Admin\Criteria;
+use App\Models\JudgeEventAssoc;
 use Illuminate\Http\Request;
 
 class EventController extends Controller
@@ -94,5 +95,20 @@ class EventController extends Controller
     public function getEventCriteria(Event $event)
     {
         return response()->json($event->criteria()->get());
+    }
+
+    public function getEventJudges(Event $event){
+
+
+        $judge_event_assoc = JudgeEventAssoc::with('judge')->where('event_id', $event->id)->get();
+
+        //if(!$judge_event_assoc->empty()) return response()->json([]);
+
+
+        $judges = $judge_event_assoc->map(function ($assoc) {
+            return $assoc->judge;
+        });
+
+        return response()->json($judges);
     }
 }

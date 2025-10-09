@@ -7,14 +7,14 @@ export interface User{
 }
 export const UserServiceProvider = {
     setUser : ({username} : User) => {
-        localStorage.setItem('user', JSON.stringify(
+        sessionStorage.setItem('user', JSON.stringify(
             {'username' : username}
         ))
     },
 
     getUser : () => {
-        if(!!localStorage.getItem('user')){
-            return JSON.parse(localStorage.getItem('user')!) as User;
+        if(!!sessionStorage.getItem('user')){
+            return JSON.parse(sessionStorage.getItem('user')!) as User;
         }
 
         //logout
@@ -23,6 +23,19 @@ export const UserServiceProvider = {
 
     loginUser : async (username : string, password : string) => {
         const loginStatus = await axios.post(Api.getUriFor('/api/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
+
+        if(loginStatus.status == 200){
+            //save token to local storage
+            Api.setToken(loginStatus.data.token);
+            UserServiceProvider.setUser(loginStatus.data.user);
+            return true;
+        }
+
+        return false;
+    },
+
+    loginTabulator : async (username : string, password : string) => {
+        const loginStatus = await axios.post(Api.getUriFor('/api/tabulator/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
 
         if(loginStatus.status == 200){
             //save token to local storage

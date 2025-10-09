@@ -6,6 +6,7 @@ import axios from "axios";
 import { Form, Container, Row, Col, Alert, Spinner, Card } from "react-bootstrap";
 import { TabulatorLogin } from "./TabulatorLogin";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { UserServiceProvider } from "../../../api/UserServiceProvider";
 
 type LoginScreenProps = {
   logo?: string;
@@ -32,15 +33,8 @@ export const TabulatorLoginScreen = ({
     setError(null);
 
     try {
-      const response = await axios.post("http://localhost:8000/api/tabulator/login", {
-        username: username.trim(),
-        password: password.trim(),
-      });
-
-      if (response.data.success) {
-        localStorage.setItem("tabulator", JSON.stringify(response.data.user));
-        navigate("/tabulator/dashboard");
-      }
+      const success = await UserServiceProvider.loginTabulator(username.trim(), password.trim());
+      if(success) navigate('/tabulator/dashboard');
     } catch (err: any) {
       console.error(err.response);
       setError(err.response?.data?.message || "Something went wrong");

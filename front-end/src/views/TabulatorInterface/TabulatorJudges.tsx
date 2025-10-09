@@ -1,58 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { IEventModel, IEventCriteriaModel } from "../../models/EventModels";
+import type { JudgeEventCriteriaModel, JudgeEventCriteriaScore, JudgeEventModel,  JudgeModel } from "../../models/JudgeModels";
+import { useNavigate } from "react-router-dom";
+import { JudgeServiceProvider } from "../../api/JudgeServiceProvider";
+import type { ITeamModel } from "../../models/TeamModels";
+import { h2 } from "framer-motion/client";
 
 type Props = {
-  eventId: string;
+  event : IEventModel
+  judges : JudgeModel[]
+  teams : ITeamModel[]
 };
 
-type Criteria = {
-  name: string;
-  percentage: number;
-};
+export const TabulatorJudges = ({ event, judges, teams }: Props) => {
+  const [eventCriteria, setEventCriteria] = useState<IEventCriteriaModel[]>([]);
+  const [judgeEventScores, setJudgeEventScores] = useState<JudgeEventModel[]>([]);
 
-type JudgeScore = {
-  team: string;
-  values: number[];
-  total: number;
-  rank: number;
-};
 
-type JudgeData = {
-  judge: string;
-  scores: JudgeScore[];
-};
+  const navigator = useNavigate();
 
-export const TabulatorJudges = ({ eventId }: Props) => {
-  const [criteria] = useState<Criteria[]>([
-    { name: "Musicality", percentage: 40 },
-    { name: "Interpretation", percentage: 30 },
-    { name: "Stage Deportment", percentage: 20 },
-    { name: "Audience Impact", percentage: 10 },
-  ]);
+  useEffect( () => {
 
-  const [judgesData] = useState<JudgeData[]>([
-    {
-      judge: "Ethan Gamotoy",
-      scores: [
-        { team: "CEAT", values: [40, 30, 20, 10], total: 100, rank: 1 },
-        { team: "CHS", values: [40, 30, 10, 10], total: 90, rank: 2 },
-        { team: "CEAS", values: [40, 20, 10, 10], total: 80, rank: 3 },
-        { team: "BC", values: [30, 20, 10, 10], total: 70, rank: 4 },
-      ],
-    },
-    {
-      judge: "Derick Ramsay",
-      scores: [
-        { team: "CEAT", values: [40, 30, 20, 10], total: 100, rank: 1 },
-        { team: "CHS", values: [40, 30, 10, 10], total: 90, rank: 2 },
-        { team: "CEAS", values: [40, 20, 10, 10], total: 80, rank: 3 },
-        { team: "BC", values: [30, 20, 10, 10], total: 70, rank: 4 },
-      ],
-    },
-  ]);
+    setEventCriteria(event!.criteria);
+
+    const fetchJudgeEventScores = async () => {
+      const scores = await Promise.all(
+        judges.map(async (judge) => {
+          const events = await JudgeServiceProvider.getEvents(judge.id);
+          return events.find(e => e.event.id == event.id);
+        })
+      );
+
+      // Filter out null/undefined results
+      setJudgeEventScores(scores.filter(Boolean) as JudgeEventModel[]);
+    };
+
+    fetchJudgeEventScores();
+
+    console.warn(teams)
+
+  }, [teams]);
+
 
   return (
     <div>
-      {judgesData.map((judge, idx) => (
+      {judgeEventScores.map((judgeEventScore, idx) => (
         <div
           key={idx}
           className="mb-4 p-4 rounded bg-white"
@@ -73,11 +65,12 @@ export const TabulatorJudges = ({ eventId }: Props) => {
               marginBottom: "16px",
             }}
           >
-            Judge: {judge.judge}
+            Judge: {judges.find(judge=>judge.id == parseFloat(judgeEventScore.judge_id))!.name}
           </div>
 
           {/* Table */}
-          <table
+          { (judgeEventScore.submitted || !!judgeEventScore.team_scores) ?
+            <table
             style={{
               width: "100%",
               borderCollapse: "collapse",
@@ -95,7 +88,7 @@ export const TabulatorJudges = ({ eventId }: Props) => {
                 >
                   Team
                 </th>
-                {criteria.map((c, i) => (
+                {eventCriteria.map((c, i) => (
                   <th
                     key={i}
                     style={{
@@ -131,7 +124,14 @@ export const TabulatorJudges = ({ eventId }: Props) => {
               </tr>
             </thead>
             <tbody>
-              {judge.scores.map((score, sIdx) => (
+                
+              {teams?.map( team  => 
+                 (<TeamRow team_name={team.name} criteria={judgeEventScore.team_scores?.find(ts => parseFloat(ts.team_id) == team.id)!.criterias}></TeamRow>)
+              )}
+              
+
+
+              {/* {judge.map((score, sIdx) => (
                 <tr
                   key={sIdx}
                   style={{
@@ -180,11 +180,84 @@ export const TabulatorJudges = ({ eventId }: Props) => {
                     {score.rank}
                   </td>
                 </tr>
-              ))}
+              ))} */}
             </tbody>
-          </table>
+          </table> : <h1>No Response Yet</h1>
+          }
         </div>
       ))}
     </div>
   );
 };
+
+
+
+interface TeamRowProp{
+  team_name : string
+  criteria : JudgeEventCriteriaScore[]
+}
+const TeamRow = ({team_name, criteria} : TeamRowProp) => {
+
+  const [totalScore, setTotalScore] = useState(0);
+
+  useEffect( ()=> {
+    let score = 0;
+    criteria?.forEach((c) => {score += c.score});
+
+    setTotalScore(score);
+  }, []);
+
+  return (
+    <>
+      <tr style={{ borderBottom: "1px solid #eee" }}>
+          <td
+            style={{
+              border: "none",
+              padding: "10px 16px",
+              textAlign: "left",
+              fontWeight: "500",
+            }}
+          >
+            
+            {team_name}
+          </td>
+
+          {criteria.map(( c ) => {
+
+            return (
+              <>
+                <td
+                  style={{
+                    border: "none",
+                    padding: "10px 16px",
+                    textAlign: "center",
+                  }}
+                >
+                  {c.score}
+                </td>
+              </>
+            )
+          })}
+          <td
+            style={{
+              border: "none",
+              padding: "10px 16px",
+              textAlign: "center",
+            }}
+          >
+            {totalScore}
+          </td>
+          <td
+            style={{
+              border: "none",
+              padding: "10px 16px",
+              textAlign: "center",
+              fontWeight: "600",
+            }}
+          >
+            {1}
+          </td>
+        </tr>                
+    </>
+  );  
+}

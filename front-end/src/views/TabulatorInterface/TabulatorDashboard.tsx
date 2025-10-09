@@ -8,6 +8,7 @@ import { TabulatorLogin } from "./TabulatorLoginPage/TabulatorLogin";
 import type { IEventModel } from "../../models/EventModels";
 import { TeamsServiceProvider } from "../../api/TeamsServiceProvider";
 import { EventsServiceProvider } from "../../api/EventsServiceProvider";
+import { UserServiceProvider } from "../../api/UserServiceProvider";
 
 
 export const TabulatorDashboard = () => {
@@ -70,7 +71,7 @@ export const TabulatorDashboard = () => {
       <TabulatorHeader/>
       <div className={styles.TabulatorTitle}>
         <h3>Intramurals 2025</h3>
-        <p className={styles.sub_title}>Welcome, Jade</p>
+        <p className={styles.sub_title}>Welcome, {UserServiceProvider.getUser()?.username}</p>
         </div>
       <div className="d-flex flex-column align-items-center w-100">
         <Container>
