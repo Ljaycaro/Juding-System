@@ -35,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/events/create', [EventController::class, 'store']);
     Route::put('/events/edit/{event}', [EventController::class, 'update']);
     Route::delete('/events/{event}', [EventController::class, 'destroy']);
+    Route::get('/events/{event}/criteria', [EventController::class, 'getEventCriteria']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {

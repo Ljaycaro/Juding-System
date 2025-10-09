@@ -31,7 +31,7 @@ class JudgeController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'event_ids' => 'required|array|min:1',
-            'event_ids.*' => 'string'
+            'event_ids.*' => 'integer'
         ]);
 
         $judge = Judge::create([
@@ -44,7 +44,7 @@ class JudgeController extends Controller
                 'judge_id' => $judge->id, 
                 'event_id' => $eventId,
                 'submitted' => false,
-                'scores' => null,
+                'team_scores' => null,
             ]);
         }
 
@@ -62,6 +62,7 @@ class JudgeController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'event_ids' => 'array|min:0',
+            'event_ids.*' => 'integer'
         ]);
 
         // 1️⃣ Update judge name
@@ -84,7 +85,7 @@ class JudgeController extends Controller
                 'judge_id' => $judge->id,
                 'event_id' => $eventId,
                 'submitted' => false,
-                'scores' => null,
+                'team_scores' => null,
             ]);
         }
 

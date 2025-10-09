@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('judge_id')->constrained()->onDelete('cascade');
             $table->foreignId('event_id')->constrained()->onDelete('cascade');
             $table->boolean('submitted');
-            $table->json('scores')->nullable();
+            $table->json('team_scores')->nullable();
             $table->timestamps();
 
             $table->unique(['judge_id', 'event_id']);   

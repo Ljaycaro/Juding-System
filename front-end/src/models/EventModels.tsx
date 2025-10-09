@@ -1,4 +1,5 @@
 export interface IEventCriteriaModel {
+    id? : string
     event_id?: number
     name: string
     percentage: number

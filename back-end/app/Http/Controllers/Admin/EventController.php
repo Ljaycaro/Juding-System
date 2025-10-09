@@ -90,4 +90,9 @@ class EventController extends Controller
     {
         return response()->json($event->load('criteria'));
     }
+
+    public function getEventCriteria(Event $event)
+    {
+        return response()->json($event->criteria()->get());
+    }
 }

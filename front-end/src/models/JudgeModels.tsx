@@ -14,7 +14,7 @@ export type JudgeEventModel = {
     judge_id : string
     event : IEventModel
     submitted : boolean
-    score : {} | null
+    team_scores : JudgeEventTeamScores[]
 }
 
 export type JudgeEventTeamModel = {
@@ -22,11 +22,14 @@ export type JudgeEventTeamModel = {
     team_name: string
 }
 
-export type JudgeEventTeamScore = {
+export type JudgeEventTeamScores = {
     team_id : string
-    event_id : string,
-    criteria_id : string,
-    percent_score : number
+    criterias : JudgeEventCriteriaScore[]
+}
+
+export type JudgeEventCriteriaScore = {
+    criteria_id : string
+    score : number
 }
 
 export type JudgeEventCriteriaModel = {

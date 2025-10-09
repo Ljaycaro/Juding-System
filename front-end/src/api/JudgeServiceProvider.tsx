@@ -70,5 +70,9 @@ export const JudgeServiceProvider = {
     const events = await axios.get(Api.getUriFor(`/api/judges/events/${judge_id}`), {headers : Api.authedHeader()});
     console.info(events);
     return events.data as JudgeEventModel[];
+  },
+
+  getEventsOfJudge : async () => {
+    return JudgeServiceProvider.getEvents(JudgeServiceProvider.getJudgeInfo().id);
   }
 };

@@ -19,6 +19,7 @@ export const JudgePage = () => {
 
     const [judgeEvents, setJudgeEvents] = useState<JudgeEventModel[]>([]);
     const [totalTeams, setTotalTeams] = useState(0);
+    const [totalScoredEvents, setTotalScoredEvents] = useState(0);
     const navigator = useNavigate();
 
     useEffect( () => {
@@ -26,6 +27,9 @@ export const JudgePage = () => {
 
             try{
                 const events = await JudgeServiceProvider.getEvents(JudgeServiceProvider.getJudgeInfo().id);
+
+                setTotalScoredEvents(events.filter((event) => event.submitted == true).length)
+
                 setJudgeEvents(events);
             }catch(e : any){
                 console.error(e.message);
@@ -44,6 +48,7 @@ export const JudgePage = () => {
 
 
         _fetchJudgeEvents();
+        getTotalTeams();
     }, [])
 
     return (
@@ -65,7 +70,7 @@ export const JudgePage = () => {
                         <BorderedCard className="w-100 ms-3 d-flex flex-row align-items-center p-3">
                             <Ranking size="44" className="me-3" color="#A7080A"/>
                             <div className="d-flex align-items-start flex-column">
-                                <h2>4</h2>
+                                <h2>{totalScoredEvents}</h2>
                                 <h6 className={styles.card_subtext}>Scored Events</h6>
                             </div>
                         </BorderedCard>
@@ -76,11 +81,48 @@ export const JudgePage = () => {
 
                     {/** Events to judge container **/}
 
-                    {judgeEvents?.map( (event) => 
+                    {(judgeEvents.filter((event)=>event.submitted == false))?.map( (event) => 
                         {
                             let buttonText = '';
 
-                            if(event.submitted) buttonText = 'Judge';
+                            if(!event.submitted) buttonText = 'Judge';
+                            else buttonText = 'View';
+
+
+                            return (
+                                <>
+                                    <BorderedCard darken={event.submitted} className={`w-100  d-flex flex-row align-items-center justify-content-between p-3 mb-4`}>
+                                        <div className="d-flex flex-row align-items-center">
+                                            {event.submitted ? <TickCircle size="20" color="#27C840" className="me-2"></TickCircle>  : ''}
+                                            <div className="d-flex flex-column">
+                                                <div className="d-flex">
+                                                    <h6 className="m-0">{event.event.event_name}</h6>
+                                                </div>
+                                                <div className="d-flex align-items-center">
+                                                    <CalendarAdd size="16" color="#AAA" className="me-2"/><p className={styles.card_subtext}>{event.event.event_datetime}</p>
+                                                </div>
+                                            </div> 
+                                        </div>
+                                        <div >
+                                            <EventStatusButton onClick={()=>{navigator('/judge/event/' + event.event.id)}} className="px-4 py-1" submitted={event.submitted}>{buttonText}</EventStatusButton>
+                                        </div>
+                                    </BorderedCard>
+                                </>
+                            );
+                        }
+                    )}
+
+                    <div className="d-flex w-100 my-4">
+                        <h5>Events to View</h5>
+                    </div>
+
+                    {/** Events to judge container **/}
+
+                    {(judgeEvents.filter((event)=>event.submitted == true))?.map( (event) => 
+                        {
+                            let buttonText = '';
+
+                            if(!event.submitted) buttonText = 'Judge';
                             else buttonText = 'View';
 
 
