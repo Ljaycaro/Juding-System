@@ -37,7 +37,8 @@ export const UserServiceProvider = {
     logoutUser : async () => {
         try {
             await axios.post("http://localhost:8000/api/logout", {}, {headers : Api.authedHeader()});
-        
+            sessionStorage.clear();
+            localStorage.clear();   
         } catch (error) {
             
         }

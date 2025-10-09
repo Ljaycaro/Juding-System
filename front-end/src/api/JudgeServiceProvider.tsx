@@ -1,6 +1,6 @@
 import axios from "axios";
 import { Api } from "./api";
-import type { JudgeEventModel, JudgeModel } from "../models/JudgeModels";
+import type { JudgeEventModel, JudgeEventTeamScores, JudgeModel } from "../models/JudgeModels";
 import type { IEventModel } from "../models/EventModels";
 import { UserServiceProvider } from "./UserServiceProvider";
 
@@ -72,7 +72,13 @@ export const JudgeServiceProvider = {
     return events.data as JudgeEventModel[];
   },
 
-  getEventsOfJudge : async () => {
-    return JudgeServiceProvider.getEvents(JudgeServiceProvider.getJudgeInfo().id);
+  getEventsOfJudge : async () : Promise<JudgeEventModel[]> => {
+    return await JudgeServiceProvider.getEvents(JudgeServiceProvider.getJudgeInfo().id) as JudgeEventModel[];
+  },
+
+  finalizeEventScore : async (event_id : string, team_scores : JudgeEventTeamScores[]) => {
+    console.log(team_scores);
+    const response = await axios.post(Api.getUriFor('/api/judges/event/finalize'), {event_id : event_id, judge_id : JudgeServiceProvider.getJudgeInfo().id.toString(), team_scores : team_scores}, {headers : Api.authedHeader()})
+    return response.data.success
   }
 };

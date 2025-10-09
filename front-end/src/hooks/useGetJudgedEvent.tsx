@@ -22,7 +22,7 @@ export const useGetJudgedEvent = (event_id : string) => {
 
             const criterias : IEventCriteriaModel[] = await EventsServiceProvider.getEventCriterias(event.event.id!.toString());
 
-            let scores : JudgeEventTeamScores[] = event.team_scores ?? [];
+            let scores : JudgeEventTeamScores[] = [];
 
             //check if theres a score from sessionStorage on this event
             if(!!sessionStorage.getItem(`${JudgeServiceProvider.getJudgeInfo().id}-${event_id}`)){
@@ -46,7 +46,13 @@ export const useGetJudgedEvent = (event_id : string) => {
                 }
 
                 //save to sessionStorage
-                sessionStorage.setItem(event_id, JSON.stringify(scores));
+                sessionStorage.setItem(`${JudgeServiceProvider.getJudgeInfo().id}-${event_id}`, JSON.stringify(scores));
+            }
+
+            if(event.submitted){
+                console.log(typeof event.team_scores)
+                scores = (typeof event.team_scores == 'string') ? JSON.parse(event.team_scores) : event.team_scores;
+                if(!!sessionStorage.getItem(`${JudgeServiceProvider.getJudgeInfo().id}-${event_id}`)) sessionStorage.removeItem(`${JudgeServiceProvider.getJudgeInfo().id}-${event_id}`)
             }
 
             console.info(event.team_scores)

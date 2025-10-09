@@ -36,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/events/edit/{event}', [EventController::class, 'update']);
     Route::delete('/events/{event}', [EventController::class, 'destroy']);
     Route::get('/events/{event}/criteria', [EventController::class, 'getEventCriteria']);
+
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -45,6 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/judges/{judge}', [JudgeController::class, 'destroy']); 
     Route::get('/judges/count', [JudgeController::class, 'count']);   
     Route::get('/judges/events/{judge}', [JudgeController::class, 'getEvents']);   
+    Route::post('/judges/event/finalize', [JudgeController::class, 'finalizeEvent']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {

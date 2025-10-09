@@ -121,6 +121,38 @@ class JudgeController extends Controller
         return response()->json($events);
     }
 
+    public function finalizeEvent(Request $request){
+        $validated = $request->validate([
+            'judge_id' => 'required|string',
+            'event_id' => 'required|string',
+            'team_scores' => 'required|array'
+        ]);
+
+
+        $judgeEventAssoc = JudgeEventAssoc::where('event_id', $validated['event_id'])->where('judge_id', $validated['judge_id'])->first();
+
+        if(!$judgeEventAssoc){
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Cannot find Event or Judge'
+                ]
+                );
+        }
+
+        $judgeEventAssoc->submitted = true;
+        $judgeEventAssoc->team_scores = $validated['team_scores'];
+        $judgeEventAssoc->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Scores are now submitted!',
+            'data' => $judgeEventAssoc
+        ]);
+
+
+    }
+
     // May not work!
     public function show(Judge $judge)
     {

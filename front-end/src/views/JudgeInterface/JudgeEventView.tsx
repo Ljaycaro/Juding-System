@@ -9,6 +9,8 @@ import { div } from 'framer-motion/client';
 import { Card, CardSubText } from '../../components/Card';
 import { ConfirmPopupModal } from '../../components/PopupModal';
 import { Spinner } from 'react-bootstrap';
+import { JudgeServiceProvider } from '../../api/JudgeServiceProvider';
+import type { JudgeEventTeamScores } from '../../models/JudgeModels';
 
 export const JudgeEventView = () => {
     const {event_id} = useParams();
@@ -27,12 +29,23 @@ export const JudgeEventView = () => {
     const _submitFinalScore = () => {
         setShowConfirmModal(false);
         setEventScoreSubmitted(true);
+        const teamScores = sessionStorage.getItem(`${JudgeServiceProvider.getJudgeInfo().id}-${event_id}`);
+        if(!!teamScores){
+
+            JudgeServiceProvider.finalizeEventScore(event!.event.id!.toString(), JSON.parse(teamScores) as JudgeEventTeamScores[]);
+        }
+        
     }
 
 
     useEffect( () => {
         console.log(teamScores)
-    }, [])
+
+        if(!!event){
+            _submitFinalScore();
+            setEventScoreSubmitted(event.submitted)
+        }
+    }, [event])
 
     if(!loaded) return 
     (
@@ -84,10 +97,11 @@ export const JudgeEventView = () => {
                                     //         console.log(teamScore.)
                                     //     } ;
                                     // })
+                                    console.error([{'key' : 'val'}, {'key' : 'val'}]);
+                                    console.error(teamScores)
+                                    const judgeEventTeamScore = teamScores.find((teamScore) => teamScore.team_id == team.id!.toString())
 
-                                    const judgeEventTeamScore = teamScores.find((teamScore) => teamScore.team_id == team.id!.toString())!
-
-                                    judgeEventTeamScore.criterias.forEach( (teamScores) => {
+                                    judgeEventTeamScore?.criterias.forEach( (teamScores) => {
                                         totalPercent += teamScores.score
                                     });
 

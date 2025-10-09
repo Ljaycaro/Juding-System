@@ -12,12 +12,12 @@ class JudgeEventAssoc extends Model
         'judge_id',
         'event_id',
         'submitted',
-        'scores',
+        'team_scores',
     ];
 
     protected $casts = [
         'submitted' => 'boolean',
-        'scores' => 'array', // automatically decode/encode JSON
+        'team_scores' => 'array', // automatically decode/encode JSON
     ];
 
     public function judge()
