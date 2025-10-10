@@ -71,7 +71,8 @@ export const NewJudgeForm = ({ setCurrentJudges, judgeGenerateCountRef, onAdded 
 
       if (judgeNameRef.current) judgeNameRef.current.value = "";
       setSelectedEventIds([]);
-      judgeSelectedEventRef.current?.clear?.();
+      //setEventOptions([])
+      judgeSelectedEventRef.current?.clear();
       judgeGenerateCountRef.current!++;
 
       onAdded?.();
@@ -136,7 +137,7 @@ export const NewJudgeForm = ({ setCurrentJudges, judgeGenerateCountRef, onAdded 
 
           <MultiCheckboxSelect options={eventOptions} onChange={(e) => {
             setSelectedEventIds(e.map((id) => id.value))
-          }} />
+          }} ref={judgeSelectedEventRef}/>
 
           {errorMessage && <div className="alert alert-danger mb-3 my-2" role="alert">{errorMessage}</div>}
 
