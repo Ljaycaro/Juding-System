@@ -4,68 +4,34 @@ import { TabulatorJudges } from "./TabulatorJudges";
 import { TabulatorCombined } from "./TabulatorCombined";
 import { BackButton } from "../../components/BackButton";
 import styles from "./TabulatorDashboard.module.css";
-import type { IEventModel } from "../../models/EventModels";
+import type { IEventCriteriaModel, IEventModel } from "../../models/EventModels";
 import { EventsServiceProvider } from "../../api/EventsServiceProvider";
-import type { JudgeModel } from "../../models/JudgeModels";
+import type { JudgeEventModel, JudgeModel } from "../../models/JudgeModels";
 import { JudgeServiceProvider } from "../../api/JudgeServiceProvider";
 import type { ITeamModel } from "../../models/TeamModels";
 import { TeamsServiceProvider } from "../../api/TeamsServiceProvider";
-import { h1 } from "framer-motion/client";
+import { useTabulateJudgesScores } from "../../hooks/useTabulateJudgesScores";
+import { p } from "framer-motion/client";
 
 export const TabulatorEventPage = () => {
   const { id } = useParams<{ id: string }>();
   const [selectedTab, setSelectedTab] = useState<"judges" | "combined">("judges");
-  const [event, setEvent] = useState<IEventModel>();
-  const [judges, setJudges] = useState<JudgeModel[]>([]);
-  const [teams, setTeams] = useState<ITeamModel[]>([]);
+  const {event, teams, judges, eventCriteria, judgeEventScores, loading, error} = useTabulateJudgesScores(id);
   const navigator = useNavigate();
 
   useEffect(() => {
     if(!id) navigator(-1);
+  }, [id]);
 
-    const fetchEvent = async () => {
-      try{
-        const event = await EventsServiceProvider.getEvent(id!);
-        setEvent(event);
-      }catch(e : any){
-        console.error(e);
-      }
-    }
+  if(!!error) return (<p>{error}</p>)
 
-    const fetchJudges = async () => {
-      try{
-        const judges = await EventsServiceProvider.getJudgesForEvent(id!) as JudgeModel[];
-
-        console.info(judges);
-
-        setJudges(judges);
-
-      }catch(e : any){
-        console.error(e);
-      }
-    }
-
-    const fetchTeams = async () => {
-      try{
-        const teams = await TeamsServiceProvider.getAllTeams();
-        console.log(teams)
-        setTeams(teams);
-      }catch(e : any){
-        console.error(e);
-      }
-    }
-
-
-
-    fetchEvent();
-    fetchJudges();
-    fetchTeams();
-  }, []);
-
-  if (!event) return <p>Loading...</p>;
+  if(loading) return (<p>Loading...</p>)
+  
 
   return (
+    
     <div className="p-4">
+      
       {/* Back button */}
       <BackButton />
 
@@ -98,7 +64,7 @@ export const TabulatorEventPage = () => {
       {/* Tab Content */}
       <div className="mt-4">
         {selectedTab === "judges" ? (
-          <TabulatorJudges event={event} judges={judges} teams={teams} />
+          <TabulatorJudges event={event} judges={judges} teams={teams} eventCriteria={eventCriteria} judgeEventScores={judgeEventScores} />
         ) : (
           <TabulatorCombined eventId={id!} />
         )}

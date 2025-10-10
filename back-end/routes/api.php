@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/judges/count', [JudgeController::class, 'count']);   
     Route::get('/judges/events/{judge}', [JudgeController::class, 'getEvents']);   
     Route::post('/judges/event/finalize', [JudgeController::class, 'finalizeEvent']);
+    Route::post('/judges/event/score', [JudgeController::class, 'getEventScore']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {

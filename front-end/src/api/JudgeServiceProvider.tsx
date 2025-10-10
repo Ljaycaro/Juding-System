@@ -88,5 +88,10 @@ export const JudgeServiceProvider = {
     console.log(team_scores);
     const response = await axios.post(Api.getUriFor('/api/judges/event/finalize'), {event_id : event_id, judge_id : JudgeServiceProvider.getJudgeInfo().id.toString(), team_scores : team_scores}, {headers : Api.authedHeader()})
     return response.data.success
+  },
+
+  getJudgeEventScore : async (judge_id : string, event_id : string) => {
+    const response = await axios.post(Api.getUriFor('/api/judges/event/score'), {judge_id : judge_id, event_id : event_id}, {headers : Api.authedHeader()});
+    return response.data;
   }
 };

@@ -163,4 +163,15 @@ class JudgeController extends Controller
             'event_ids' => $judge->event_ids ?? [],
         ]);
     }
+
+    public function getEventScore(Request $request){
+        $validated = $request->validate([
+            'judge_id' => 'required|string',
+            'event_id' => 'required|string'
+        ]);
+
+        $score = JudgeEventAssoc::where('judge_id', $validated['judge_id'])->where('event_id', $validated['event_id'])->first();
+
+        return response()->json($score);
+    }
 }

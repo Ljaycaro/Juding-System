@@ -10,36 +10,17 @@ type Props = {
   event : IEventModel
   judges : JudgeModel[]
   teams : ITeamModel[]
+  eventCriteria : IEventCriteriaModel[]
+  judgeEventScores : JudgeEventModel[]
 };
 
-export const TabulatorJudges = ({ event, judges, teams }: Props) => {
-  const [eventCriteria, setEventCriteria] = useState<IEventCriteriaModel[]>([]);
-  const [judgeEventScores, setJudgeEventScores] = useState<JudgeEventModel[]>([]);
-
+export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEventScores }: Props) => {
 
   const navigator = useNavigate();
 
   useEffect( () => {
 
-    setEventCriteria(event!.criteria);
-
-    const fetchJudgeEventScores = async () => {
-      const scores = await Promise.all(
-        judges.map(async (judge) => {
-          const events = await JudgeServiceProvider.getEvents(judge.id);
-          return events.find(e => e.event.id == event.id);
-        })
-      );
-
-      // Filter out null/undefined results
-      setJudgeEventScores(scores.filter(Boolean) as JudgeEventModel[]);
-    };
-
-    fetchJudgeEventScores();
-
-    console.warn(teams)
-
-  }, [teams]);
+  }, [eventCriteria, judgeEventScores]);
 
 
   return (
