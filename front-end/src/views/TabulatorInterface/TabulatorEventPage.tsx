@@ -69,7 +69,7 @@ export const TabulatorEventPage = () => {
           <TabulatorCombined eventId={id!} />
         )}
 
-        {(judges.length <= 0) ? <h1>No assigned judge...</h1> : ''}
+
       </div>
     </div>
   );
