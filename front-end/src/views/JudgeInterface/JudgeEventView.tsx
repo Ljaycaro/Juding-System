@@ -42,7 +42,7 @@ export const JudgeEventView = () => {
         console.log(teamScores)
 
         if(!!event){
-            _submitFinalScore();
+            //_submitFinalScore();
             setEventScoreSubmitted(event.submitted)
         }
     }, [event])
@@ -119,8 +119,8 @@ export const JudgeEventView = () => {
                                                         return (
                                                             <>
                                                                 { defValue == '0' ?
-                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}}/></td> : 
-                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}}/></td> 
+                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}} readOnly={isEventScoreSubmitted}/></td> : 
+                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}}  readOnly={isEventScoreSubmitted}/></td> 
                                                                     
                                                                 }
                                                             </>

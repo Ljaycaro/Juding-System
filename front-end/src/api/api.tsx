@@ -1,5 +1,5 @@
 export const Api = {
-    serverURL  : import.meta.env.VITE_REACT_BACKEND_URL,
+    serverURL  : 'http://' + (new String(window.location.origin).split(':')[1].substring(2)) + ':8000',
 
     getUriFor : (endpoint : string) => {
         return Api.serverURL + endpoint;
