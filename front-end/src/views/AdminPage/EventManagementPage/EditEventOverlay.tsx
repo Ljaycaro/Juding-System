@@ -84,7 +84,7 @@ function EditEventOverlay({
     try {
       const status = await EventsServiceProvider.editEvent(
         {
-          id : eventToEdit.id!,
+          id: eventToEdit.id!,
           event_name: eventName,
           event_type: eventType,
           event_level: eventLevel,
@@ -92,6 +92,7 @@ function EditEventOverlay({
             ...c,
             percentage: Number(c.percentage),
           })),
+          event_datetime: ""
         });
 
       onUpdatedSuccessfully();

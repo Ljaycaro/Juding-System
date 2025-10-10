@@ -9,7 +9,7 @@ import { TeamsServiceProvider } from "../api/TeamsServiceProvider";
 export const useTabulateJudgesScores = (event_id: string) => {
   const [error, setError] = useState<string>("");
   const [event, setEvent] = useState<IEventModel>();
-  const [judges, setJudges] = useState<JudgeModel[]>([]);
+  const [judges, setJudges] = useState<JudgeModel[] | null>(null);
   const [teams, setTeams] = useState<ITeamModel[]>([]);
   const [eventCriteria, setEventCriteria] = useState<IEventCriteriaModel[]>([]);
   const [judgeEventScores, setJudgeEventScores] = useState<JudgeEventModel[]>(
@@ -92,7 +92,7 @@ export const useTabulateJudgesScores = (event_id: string) => {
   }, [event]);
 
   useEffect(() => {
-    if (event && judges.length > 0) fetchJudgeEventScores();
+    if (event && (judges != null)) fetchJudgeEventScores();
   }, [judges, event]);
 
   return {

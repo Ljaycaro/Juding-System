@@ -5,11 +5,11 @@ import styles from "./ViolationsManagement.module.css";
 import { Edit, Trash, ShieldCross } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import { useEffect, useState } from "react";
-import NewViolationOverlay from "./NewViolationOverlay";
 import EditViolationOverlay from "./EditViolationOverlay";
 import { ViolationServiceProvider } from "../../../api/ViolationServiceProvider";
+import NewViolationOverlay from "./NewVIolationOverlay";
 
-type Violation = {
+export type Violation = {
   id?: number;
   violationName: string;
   description: string;
@@ -38,11 +38,11 @@ export const ViolationManagement = () => {
     setViolations(
       data.map((v) => ({
         id: v.id,
-        violationName: v.name, 
+        violationName: v.violationName, 
         description: v.description,
         deduction: v.deduction,
         category: v.category,
-        eventName: v.event_name ?? "",
+        eventName: v.eventName ?? "",
         event_id: (v as any).event_id,
       }))
     );
@@ -69,7 +69,7 @@ export const ViolationManagement = () => {
   const handleAddViolation = async (newViolation: Violation) => {
     const eventObj = events.find((e) => e.event_name === newViolation.eventName);
     const created = await ViolationServiceProvider.createViolation({
-      name: newViolation.violationName,
+      violationName: newViolation.violationName,
       description: newViolation.description,
       deduction: newViolation.deduction,
       category: newViolation.category,
@@ -79,11 +79,11 @@ export const ViolationManagement = () => {
       ...prev,
       {
         id: created.id,
-        violationName: created.name,
+        violationName: created.violationName,
         description: created.description,
         deduction: created.deduction,
         category: created.category,
-        eventName: created.event_name ?? "",
+        eventName: created.eventName ?? "",
         event_id: (created as any).event_id,
       },
     ]);
@@ -107,7 +107,7 @@ export const ViolationManagement = () => {
     if (!updatedViolation.id) return;
 
     const updated = await ViolationServiceProvider.updateViolation(updatedViolation.id, {
-      name: updatedViolation.violationName,
+      violationName: updatedViolation.violationName,
       description: updatedViolation.description,
       deduction: updatedViolation.deduction,
       category: updatedViolation.category,
@@ -119,11 +119,11 @@ export const ViolationManagement = () => {
         i === index
           ? {
               id: updated.id,
-              violationName: updated.name,
+              violationName: updated.violationName,
               description: updated.description,
               deduction: updated.deduction,
               category: updated.category,
-              eventName: updated.event_name ?? "",
+              eventName: updated.eventName ?? "",
               event_id: (updated as any).event_id,
             }
           : v
@@ -237,7 +237,7 @@ export const ViolationManagement = () => {
         show={showAddModal}
         handleClose={() => setShowAddModal(false)}
         onSave={handleAddViolation}
-        events={events}
+
       />
 
       <EditViolationOverlay
@@ -248,7 +248,6 @@ export const ViolationManagement = () => {
             handleUpdateViolation(updatedViolation, editingViolationIndex);
           setShowEditModal(false);
         }}
-        events={events}
         violationToEdit={violationToEdit}
       />
     </>

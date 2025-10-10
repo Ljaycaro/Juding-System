@@ -22,6 +22,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
 
   }, [eventCriteria, judgeEventScores]);
 
+  if(judges != null && judges.length <= 0) return (<h4>No judges assigned...</h4>);
 
   return (
     <div>

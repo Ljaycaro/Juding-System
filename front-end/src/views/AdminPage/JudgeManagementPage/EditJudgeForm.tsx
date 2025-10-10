@@ -37,11 +37,20 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
     setJudgeName(editJudge.name ?? "");
     setSelectedEventIds(editJudge.event_ids);
     
-    setEventOptions(events.map((e) => ({
-      label : e.event_name,
-      value : e.id!.toString(),
-      checked: editJudge.event_ids.find( (event) => event == e.id!.toString()),
-    } as MultiCheckBoxOption)))
+
+    const dropdownOptions = events.map( (e) => ({
+      value: e.id?.toString(),
+      label: e.event_name,  
+      checked: !!editJudge.event_ids.find( (event) => event == e.id!.toString()),
+    } as MultiCheckBoxOption));
+
+    setEventOptions(dropdownOptions);
+
+    // setEventOptions(events.map((e) => ({
+    //   label : e.event_name,
+    //   value : e.id!.toString(),
+    //   checked: editJudge.event_ids.find( (event) => event == e.id!.toString()),
+    // } as MultiCheckBoxOption)))
 
     // const fetchEvents = async () => {
     //   try {

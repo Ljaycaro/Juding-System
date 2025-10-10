@@ -3,7 +3,7 @@ import { ArrowDown2, ArrowUp2 } from "iconsax-reactjs";
 import styles from "./Select.module.css";
 
 
-export type MultiCheckBoxOption = {
+export interface MultiCheckBoxOption {
   value: string;
   label: string;
   checked? : boolean

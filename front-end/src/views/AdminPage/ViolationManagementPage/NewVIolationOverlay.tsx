@@ -5,11 +5,7 @@ import styles from "./ViolationsManagement.module.css";
 import type { Violation } from "./ViolationManagement";
 import { RedButton } from "../../../components/RedButton";
 import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
-
-type EventItem = {
-  id: number;
-  event_name: string;
-};
+import type { IEventModel } from "../../../models/EventModels";
 
 type MultiSelectOption = {
   value: string;
@@ -28,7 +24,7 @@ function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayP
   const [description, setDescription] = useState("");
   const [deduction, setDeduction] = useState<number | "">("");
   const [selectedEventId, setSelectedEventId] = useState<string>("");
-  const [events, setEvents] = useState<EventItem[]>([]);
+  const [events, setEvents] = useState<IEventModel[]>([]);
   const [options, setOptions] = useState<MultiSelectOption[]>([]);
 
   useEffect(() => {

@@ -24,7 +24,7 @@ export const TeamManagement = () => {
   const [teamInfos, setTeamInfos] = useState<ITeamModel[]>([]);
   const [editTeam, setEditTeam] = useState<ITeamModel>();
   const [isReorderMode, setIsReorderMode] = useState(false);
-  const itemRefs = useRef<Record<number, HTMLElement>>({});
+  const itemRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   // Fetch teams on load
   useEffect(() => {
@@ -116,7 +116,7 @@ export const TeamManagement = () => {
                   {teamInfos.map(teamInfo => (
                     <TeamItem
                       key={teamInfo.id}
-                      ref={el => (itemRefs.current[teamInfo.id!] = el)}
+                      ref={el => { itemRefs.current[teamInfo.id!] = el; }}
                       name={teamInfo.name}
                       onEdit={() => setEditTeam(teamInfo)}
                       onDelete={() => handleDelete(teamInfo.id!)}

@@ -82,14 +82,15 @@ function AddNewEventOverlay({
 
       console.log('sending', eventName);
       const response = await EventsServiceProvider.createNewEvent({
-          event_name: eventName,
-          event_type: eventType,
-          event_level: eventLevel,
-          criteria: criteriaList.map((c) => ({
-            name: c.name,
-            description: c.description || "",
-            percentage: Number(c.percentage),
-          }))
+        event_name: eventName,
+        event_type: eventType,
+        event_level: eventLevel,
+        criteria: criteriaList.map((c) => ({
+          name: c.name,
+          description: c.description || "",
+          percentage: Number(c.percentage),
+        })),
+        event_datetime: ""
       });
 
         
