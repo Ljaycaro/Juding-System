@@ -108,7 +108,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
             <tbody>
                 
               {teams?.map( team  => 
-                 (<TeamRow team_name={team.name} criteria={judgeEventScore.team_scores?.find(ts => parseFloat(ts.team_id) == team.id)!.criterias}></TeamRow>)
+                 (<TeamRow team_name={team.name} criteria={judgeEventScore.team_scores?.find(ts => parseFloat(ts.team_id) == team.id)?.criterias} criteria_count={eventCriteria.length} ></TeamRow>)
               )}
               
 
@@ -175,10 +175,11 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
 
 
 interface TeamRowProp{
-  team_name : string
+  team_name : string,
+  criteria_count : number; //From the IEventCriteria... not the JudgeEventCriteriaScore
   criteria : JudgeEventCriteriaScore[]
 }
-const TeamRow = ({team_name, criteria} : TeamRowProp) => {
+const TeamRow = ({team_name, criteria, criteria_count} : TeamRowProp) => {
 
   const [totalScore, setTotalScore] = useState(0);
 
@@ -203,6 +204,8 @@ const TeamRow = ({team_name, criteria} : TeamRowProp) => {
             
             {team_name}
           </td>
+
+          {!criteria ? <td colSpan={criteria_count}>No scores for this team</td>  : ''}
 
           {criteria?.map(( c ) => {
 
