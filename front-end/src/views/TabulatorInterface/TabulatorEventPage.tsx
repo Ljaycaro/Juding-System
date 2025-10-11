@@ -68,7 +68,7 @@ export const TabulatorEventPage = () => {
         {selectedTab === "judges" ? (
           <TabulatorJudges event={event} judges={judges} teams={teams} eventCriteria={eventCriteria} judgeEventScores={judgeEventScores} />
         ) : (
-          <TabulatorCombined eventId={id!} />
+          <TabulatorCombined event={event} judges={judges} teams={teams} eventCriteria={eventCriteria} judgeEventScores={judgeEventScores} />
         )}
 
 

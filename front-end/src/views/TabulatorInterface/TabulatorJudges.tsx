@@ -29,7 +29,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
   return (
     <div>
       {judgeEventScores?.map((judgeEventScore, idx) => {
-        const judgeTeamRank = _rankTeams(judgeEventScore.team_scores)
+        const judgeTeamRank = _rankTeams(parseFloat(judgeEventScore.judge_id), judgeEventScore.team_scores)
 
         return (
           <>
