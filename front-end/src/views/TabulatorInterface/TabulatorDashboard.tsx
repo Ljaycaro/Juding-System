@@ -41,7 +41,7 @@ export const TabulatorDashboard = () => {
 
   const filterEventsBy = (eventType : string) =>{
     setSelectedEventType(eventType);
-    setFilteredEvents(events!.filter((event) => event.event_type == eventType));
+    if(!!eventType) setFilteredEvents( events!.filter((event) => event.event_type == eventType) );
   }
 
   useEffect( () => {
@@ -55,7 +55,8 @@ export const TabulatorDashboard = () => {
         setEventTypes([... new Set(eventTypes)]);
 
         //set filtered as all
-        setFilteredEvents(events);
+        if(!!events) setFilteredEvents(events);
+        filterEventsBy(selectedEventType);
       }catch(e : any){
         console.error('Cannot fetch events for tabulator!');
       }
