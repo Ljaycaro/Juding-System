@@ -9,6 +9,7 @@ import type { IEventModel } from "../../models/EventModels";
 import { TeamsServiceProvider } from "../../api/TeamsServiceProvider";
 import { EventsServiceProvider } from "../../api/EventsServiceProvider";
 import { UserServiceProvider } from "../../api/UserServiceProvider";
+import { useAutoRequest } from "../../hooks/useAutoRequest";
 
 
 export const TabulatorDashboard = () => {
@@ -19,6 +20,7 @@ export const TabulatorDashboard = () => {
   const [selectedEventType, setSelectedEventType] = useState<string>('');
   const [filteredEvents, setFilteredEvents] = useState<IEventModel[]>([]);
   const [events, setEvents] = useState<IEventModel[]>();
+  const {reload} = useAutoRequest(3000);
 
   // Placeholder API fetch (commented out until backend is ready)
   /*
@@ -62,7 +64,7 @@ export const TabulatorDashboard = () => {
 
     fetchEvents();
 
-  }, []);
+  }, [reload]);
 
   console.log(eventTypes);
 

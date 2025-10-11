@@ -26,7 +26,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
 
   return (
     <div>
-      {judgeEventScores.map((judgeEventScore, idx) => (
+      {judgeEventScores?.map((judgeEventScore, idx) => (
         <div
           key={idx}
           className="mb-4 p-4 rounded bg-white"
@@ -47,11 +47,11 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
               marginBottom: "16px",
             }}
           >
-            Judge: {judges.find(judge=>judge.id == parseFloat(judgeEventScore.judge_id))!.name}
+            Judge: {judges?.find(judge=>judge?.id == parseFloat(judgeEventScore?.judge_id))?.name}
           </div>
 
           {/* Table */}
-          { (judgeEventScore.submitted || !!judgeEventScore.team_scores) ?
+          { (judgeEventScore?.submitted || !!judgeEventScore?.team_scores) ?
             <table
             style={{
               width: "100%",
@@ -70,7 +70,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
                 >
                   Team
                 </th>
-                {eventCriteria.map((c, i) => (
+                {eventCriteria?.map((c, i) => (
                   <th
                     key={i}
                     style={{

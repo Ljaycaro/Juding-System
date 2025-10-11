@@ -5,6 +5,7 @@ import type { ITeamModel } from "../models/TeamModels";
 import { EventsServiceProvider } from "../api/EventsServiceProvider";
 import { JudgeServiceProvider } from "../api/JudgeServiceProvider";
 import { TeamsServiceProvider } from "../api/TeamsServiceProvider";
+import { useAutoRequest } from "./useAutoRequest";
 
 export const useTabulateJudgesScores = (event_id: string) => {
   const [error, setError] = useState<string>("");
@@ -15,7 +16,7 @@ export const useTabulateJudgesScores = (event_id: string) => {
   const [judgeEventScores, setJudgeEventScores] = useState<JudgeEventModel[]>(
     []
   );
-
+  const {reload} = useAutoRequest(4000);
   const [loading, setLoading] = useState(true);
 
   const fetchEvent = async () => {
@@ -84,7 +85,7 @@ export const useTabulateJudgesScores = (event_id: string) => {
             }
         };
         loadAll();
-    }, []);
+    }, [reload]);
 
 
   useEffect(() => {
