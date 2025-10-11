@@ -204,7 +204,7 @@ const TeamRow = ({team_name, criteria} : TeamRowProp) => {
             {team_name}
           </td>
 
-          {criteria.map(( c ) => {
+          {criteria?.map(( c ) => {
 
             return (
               <>

@@ -97,22 +97,26 @@ export const JudgeEventView = () => {
                                     //         console.log(teamScore.)
                                     //     } ;
                                     // })
-                                    console.error([{'key' : 'val'}, {'key' : 'val'}]);
-                                    console.error(teamScores)
+                                    //console.error([{'key' : 'val'}, {'key' : 'val'}]);
+                                    //console.error(teamScores)
                                     const judgeEventTeamScore = teamScores.find((teamScore) => teamScore.team_id == team.id!.toString())
 
                                     judgeEventTeamScore?.criterias.forEach( (teamScores) => {
                                         totalPercent += teamScores.score
                                     });
 
+                                    const criteriaScores = teamScores?.find((teamScore) => teamScore.team_id == team.id!.toString())?.criterias ?? null;
+
                                     return (
                                         <>
                                             <tr className={style.team_row}>
                                                 <td ><h6 className={`${style.team_name}`}>{team.name}</h6></td> 
+
+                                                {(!criteriaScores) ? <td colSpan={criterias.length98}>Scores are not available for this team...</td> : ''}
                                                 
                                                 {
                                                     //filter by team_id
-                                                    teamScores.find((teamScore) => teamScore.team_id == team.id!.toString())!.criterias.map( (criteria) => {
+                                                    criteriaScores?.map( (criteria) => {
                                                         const teamScore = criteria.score;
                                                         let defValue = (!!teamScore) ?  teamScore.toString() : '0';
 
