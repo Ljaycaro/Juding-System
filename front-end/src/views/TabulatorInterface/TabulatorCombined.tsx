@@ -3,10 +3,10 @@ import { AddCircle } from "iconsax-reactjs";
 import html2pdf from "html2pdf.js";
 import styles from "./TabulatorDashboard.module.css";
 import { AddViolationOverlay } from "./AddViolationOverlay";
-import type { IEventModel, IEventCriteriaModel } from "../../models/EventModels";
+import { type IEventModel, type IEventCriteriaModel, MajorEventScore, MinorEventScore } from "../../models/EventModels";
 import type { JudgeModel, JudgeEventModel } from "../../models/JudgeModels";
 import type { ITeamModel } from "../../models/TeamModels";
-import { useRankTeam, type JudgeTeamRank } from "../../hooks/useRankTeam";
+import { useRankTeam, type JudgeTeamRank, type OverallTeamRank } from "../../hooks/useRankTeam";
 
 type Props = {
   event : IEventModel
@@ -22,13 +22,18 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
 
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
+  const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<OverallTeamRank[]>([]);
 
   const {_rankTeams, _overallTeamRank} = useRankTeam();
 
   useEffect( () => {
     const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores.find(score=> parseFloat(score.judge_id) == judge.id).team_scores));
-    console.info(teamRanksPerJudge)
+    
     setJudgeTeamRanks(teamRanksPerJudge);
+
+    const overallTeamRanks = _overallTeamRank(teamRanksPerJudge);
+
+    setOverallTeamRanksInitial(overallTeamRanks);
 
   }, [judges, teams, eventCriteria, judgeEventScores]);
 
@@ -52,7 +57,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
       filename: `${eventTitle}_Results.pdf`,
       image: { type:"jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
-      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+      jsPDF: { unit: "in", format: "a4", orientation: "landscape" },
     };
 
     if (element) {
@@ -96,42 +101,61 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
             </thead>
             <tbody>
               {teams?.map((team, idx) => {
-                const totalJudgesScore = 0;
+                const initialTeamRank = overallTeamRanksInitial?.find((rank) => rank.team_id == team.id);
+                //const totalJudgesScoreInitial = initialTeamRank?.total_score_all_judge;
+                const totalJudgesScoreInitial = (event.event_type == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank];
+                const initialRank = initialTeamRank?.team_rank;
+
                 const finalTotal = 0;
                 const finalRank = 0;
+
+                let hasScores = !!judgeTeamRanks?.find(rank => rank.judge_id == judges[0].id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
                 return (
                   <>
                       
                     <tr key={idx}>
                       <td>{team.name}</td>
+                    
+                      {
+                        !hasScores ? 
+                        <td colSpan={judges.length + 5}>No scores available</td> : 
                       
-                      {judges?.map( (judge) => {
-                        return (<td>{judgeTeamRanks?.find(rank => rank.judge_id == judge.id && team.id == parseFloat(rank.judgedEventTeamScore.team_id))?.totalScore}%</td>);
-                      })}
+                        <>
+                          {
+                          
+                          judges?.map( (judge) => {
+                            const teamRank = judgeTeamRanks?.find(rank => rank.judge_id == judge.id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
+                            return (<td>{teamRank?.totalScore}%</td>);
+                          })
+                          
+                          }
 
-                      <td>{totalJudgesScore}</td>
-                      <td>{1}</td>
+                          <td>{totalJudgesScoreInitial} pts</td>
+                          <td>{initialRank}</td>
 
-                      {/* Add Violation Button */}
-                      <td className="text-center">
-                        <button
-                          onClick={() => setOpenModalIndex(idx)}
-                          className="btn p-2 border-0 bg-transparent"
-                        >
-                          <AddCircle size="22" />
-                        </button>
+                          {/* Add Violation Button */}
+                          <td className="text-center">
+                            <button
+                              onClick={() => setOpenModalIndex(idx)}
+                              className="btn p-2 border-0 bg-transparent"
+                            >
+                              <AddCircle size="22" />
+                            </button>
 
-                        {/* {row.violation.length > 0 && (
-                          <ul className="mt-2 mb-0 text-start small list-unstyled">
-                            {row.violation.map((v) => (
-                              <li key={v}>• {v}</li>
-                            ))}
-                          </ul>
-                        )} */}
-                      </td>
+                            {/* {row.violation.length > 0 && (
+                              <ul className="mt-2 mb-0 text-start small list-unstyled">
+                                {row.violation.map((v) => (
+                                  <li key={v}>• {v}</li>
+                                ))}
+                              </ul>
+                            )} */}
+                          </td>
 
-                      <td>{finalTotal}</td>
-                      <td className="fw-bold text-danger">{finalRank}</td>
+                          <td>{finalTotal}</td>
+                          <td className="fw-bold text-danger">{finalRank}</td>
+                        </>
+                      
+                      }
                     </tr>
                 
                   </>

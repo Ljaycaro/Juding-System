@@ -26,7 +26,7 @@ export const useRankTeam = () => {
         let teamRanks : JudgeTeamRank[] = [];
 
         //calculate totalScores
-        teams.forEach( (team) => {
+        teams?.forEach( (team) => {
             let teamRank : JudgeTeamRank = {
                 judge_id : judge_id,
                 judgedEventTeamScore : team,
@@ -61,42 +61,52 @@ export const useRankTeam = () => {
         return teamRanks;
     }
 
-    const _overallTeamRank = (teams_total : TeamTotalScore[]) => {
-        let teamRanks : OverallTeamRank[] = [];
+    const _overallTeamRank = (judgesTeamRank : JudgeTeamRank[]) => {
+
+        interface TeamScore{
+            [key:number] : number
+        }
+
+        let teamScore : TeamScore = {};
 
         //calculate totalScores
-        teams_total.forEach( (team) => {
-            let teamRank : OverallTeamRank = {
-                team_id: team.team_id,
-                total_score_all_judge: 0,
-                team_rank: 0
-            }
-
-            team.total_score_per_judge.forEach( (score) => {
-                teamRank.total_score_all_judge += score;
-            });
-
-            teamRanks.push(teamRank);
+        judgesTeamRank?.forEach( (rank) => {
+            const teamId = parseFloat(rank.judgedEventTeamScore.team_id);
+            
+            if(teamScore[teamId] == undefined) teamScore[teamId] = rank.totalScore;
+            else teamScore[rank.judgedEventTeamScore.team_id] += rank.totalScore
         });
 
+        const teamIds = Object.keys(teamScore);
+        let overallTeamRanks : OverallTeamRank[] = [];
+
+        teamIds.forEach( (id) => {
+            let overallTeamRank : OverallTeamRank = {
+                team_id : parseFloat(id),
+                total_score_all_judge : teamScore[parseFloat(id)],
+                team_rank : 0
+            }
+
+            overallTeamRanks.push(overallTeamRank);
+        })
 
         //sort team ranks by totalScore
-        teamRanks.sort( (a , b) => (b.total_score_all_judge - a.total_score_all_judge));
+        overallTeamRanks.sort( (a , b) => (b.total_score_all_judge - a.total_score_all_judge));
 
         //give rank
         let currentRank = 1;
-        for(let i = 0; i < teamRanks.length; i++){
+        for(let i = 0; i < overallTeamRanks.length; i++){
             if(i == 0){
-                teamRanks[i].team_rank = currentRank;
+                overallTeamRanks[i].team_rank = currentRank;
                 continue;
             }
 
-            if(teamRanks[i].total_score_all_judge < teamRanks[i-1].total_score_all_judge) currentRank++;
+            if(overallTeamRanks[i].total_score_all_judge < overallTeamRanks[i-1].total_score_all_judge) currentRank++;
 
-            teamRanks[i].team_rank = currentRank;
+            overallTeamRanks[i].team_rank = currentRank;
         }
 
-        return teamRanks;
+        return overallTeamRanks;
     }
 
     return {_rankTeams, _overallTeamRank};

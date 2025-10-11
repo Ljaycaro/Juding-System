@@ -139,5 +139,5 @@ export const TabulatorDashboard = () => {
         </Container>
       </div>
     </>
-  );
+  )
 };

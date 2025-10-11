@@ -97,7 +97,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
                         fontWeight: "600",
                       }}
                     >
-                      Total
+                      Total (%)
                     </th>
                     <th
                       style={{
@@ -115,7 +115,7 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
 
                                                 
                   {teams?.map( team  => 
-                    (<TeamRow team_name={team.name} criteria={judgeEventScore.team_scores?.find(ts => parseFloat(ts.team_id) == team.id)?.criterias} criteria_count={eventCriteria.length} rank={judgeTeamRank?.find((teamRank) => parseFloat(teamRank.judgedEventTeamScore.team_id) == team.id).rank} ></TeamRow>)
+                    (<TeamRow team_name={team.name} criteria={judgeEventScore.team_scores?.find(ts => parseFloat(ts.team_id) == team.id)?.criterias} criteria_count={eventCriteria.length} rank={(judgeTeamRank?.find((teamRank) => parseFloat(teamRank.judgedEventTeamScore.team_id) == team.id)?.rank)} ></TeamRow>)
                   )}
                   
 
@@ -124,9 +124,9 @@ export const TabulatorJudges = ({ event, judges, teams, eventCriteria, judgeEven
               }
             </div>
           </>
-        );
+        )
       
-      })};
+      })}
 
     </div>
   );
@@ -166,7 +166,7 @@ const TeamRow = ({team_name, criteria, criteria_count, rank} : TeamRowProp) => {
             {team_name}
           </td>
 
-          {!criteria ? <td colSpan={criteria_count}>No scores for this team</td>  : ''}
+          {(!criteria || !rank) ? <td colSpan={criteria_count + 2}>No scores for this team</td>  : ''}
 
           {criteria?.map(( c ) => {
 
@@ -184,25 +184,31 @@ const TeamRow = ({team_name, criteria, criteria_count, rank} : TeamRowProp) => {
               </>
             )
           })}
-          <td
-            style={{
-              border: "none",
-              padding: "10px 16px",
-              textAlign: "center",
-            }}
-          >
-            {totalScore}
-          </td>
-          <td
-            style={{
-              border: "none",
-              padding: "10px 16px",
-              textAlign: "center",
-              fontWeight: "600",
-            }}
-          >
-            {rank}
-          </td>
+          {
+            (!!criteria && !!rank ? 
+              <>
+                <td
+                  style={{
+                    border: "none",
+                    padding: "10px 16px",
+                    textAlign: "center",
+                  }}
+                >
+                  {totalScore}%
+                </td>
+                <td
+                  style={{
+                    border: "none",
+                    padding: "10px 16px",
+                    textAlign: "center",
+                    fontWeight: "600",
+                  }}
+                >
+                  {rank}
+                </td>
+              </> : ''
+            )
+          }
         </tr>                
     </>
   );  
