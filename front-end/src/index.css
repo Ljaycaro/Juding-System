@@ -43,3 +43,7 @@ input[type='checkbox']{
   -webkit-appearance: none;
   margin: 0; /* Optional: Removes any default margin */
 }
+
+.hide-input-caret[contenteditable="true"]{
+  caret-color: transparent;
+}

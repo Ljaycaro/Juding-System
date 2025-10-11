@@ -84,10 +84,19 @@ export const useGetJudgedEvent = (event_id : string) => {
 
         let score = parseFloat(htmlInput.value);
 
+        score = Math.round(score);
+
         //if score is NaN, then set it to 0
         if(!score) {
             score = 0;        
         }
+
+        //if score < 0; set to 0
+        if(score < 0) {
+            score = 0;
+            
+        }
+
         const targetCriteria = criterias.find((criteria) => criteria.id==criteriaId);
 
         //if the criteria is invalid, ignore...
@@ -96,8 +105,13 @@ export const useGetJudgedEvent = (event_id : string) => {
         //if score > criteria_percent, then set it to that percentage, then reflect it to the HtmlInputElement
         if(score > targetCriteria.percentage) {
             score = targetCriteria.percentage;
-            htmlInput.value = score.toString();
+            
         }
+
+        if(score == 0){
+            htmlInput.value = '';
+        }
+        else htmlInput.value = score.toString();
 
         const currentScoreOfTeam = teamScores.find((teamScore) => teamScore.team_id == teamID)!;
         const criteriaScore = currentScoreOfTeam!.criterias.find((criteria) => criteria.criteria_id == criteriaId)!

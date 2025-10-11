@@ -123,8 +123,8 @@ export const JudgeEventView = () => {
                                                         return (
                                                             <>
                                                                 { defValue == '0' ?
-                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}} readOnly={isEventScoreSubmitted}/></td> : 
-                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}}  readOnly={isEventScoreSubmitted}/></td> 
+                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field hide-input-caret'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}} readOnly={isEventScoreSubmitted}/></td> : 
+                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field hide-input-caret'} placeholder={'0'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}}  readOnly={isEventScoreSubmitted}/></td> 
                                                                     
                                                                 }
                                                             </>
