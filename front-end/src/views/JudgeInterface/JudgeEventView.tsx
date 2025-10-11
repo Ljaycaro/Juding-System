@@ -112,7 +112,7 @@ export const JudgeEventView = () => {
                                             <tr className={style.team_row}>
                                                 <td ><h6 className={`${style.team_name}`}>{team.name}</h6></td> 
 
-                                                {(!criteriaScores) ? <td colSpan={criterias.length98}>Scores are not available for this team...</td> : ''}
+                                                {(!criteriaScores) ? <td colSpan={criterias.length}>Scores are not available for this team...</td> : ''}
                                                 
                                                 {
                                                     //filter by team_id
