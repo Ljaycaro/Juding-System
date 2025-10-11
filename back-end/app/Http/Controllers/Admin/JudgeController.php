@@ -131,6 +131,10 @@ class JudgeController extends Controller
 
         $judgeEventAssoc = JudgeEventAssoc::where('event_id', $validated['event_id'])->where('judge_id', $validated['judge_id'])->first();
 
+        if($judgeEventAssoc->submitted) return response()->json([
+            'message' => 'Already submitted'
+        ]);
+
         if(!$judgeEventAssoc){
             return response()->json(
                 [

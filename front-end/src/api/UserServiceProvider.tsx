@@ -21,7 +21,7 @@ export const UserServiceProvider = {
         UserServiceProvider.logoutUser();
     },
 
-    loginUser : async (username : string, password : string) => {
+    loginUser : async (username : string, password : string) => { //admin
         const loginStatus = await axios.post(Api.getUriFor('/api/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
 
         if(loginStatus.status == 200){
@@ -34,7 +34,7 @@ export const UserServiceProvider = {
         return false;
     },
 
-    loginTabulator : async (username : string, password : string) => {
+    loginTabulator : async (username : string, password : string) => { //tabulator
         const loginStatus = await axios.post(Api.getUriFor('/api/tabulator/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
 
         if(loginStatus.status == 200){

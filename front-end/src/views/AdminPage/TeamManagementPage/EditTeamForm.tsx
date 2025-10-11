@@ -5,6 +5,7 @@ import { Edit, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import axios from "axios";
 import type { ITeamModel } from "../../../models/TeamModels";
+import { TeamsServiceProvider } from "../../../api/TeamsServiceProvider";
 
 export interface TeamInfo {
  name: string;
@@ -42,16 +43,10 @@ export const EditTeamForm = ({
   }
 
   try {
-   const res = await axios.put(
-    `http://localhost:8000/api/teams/${team.id}`,
-    { name: newTeamName },
-    {
-     headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    }
-   );
-
+    
+   const newTeamData = await TeamsServiceProvider.editTeamName(team.id, newTeamName);
    const updatedTeams = currentTeams.map((t) =>
-    t.id === team.id ? res.data : t
+    t.id === team.id ? newTeamData : t
    );
    setCurrentTeams(updatedTeams);
    onFinishEdit();

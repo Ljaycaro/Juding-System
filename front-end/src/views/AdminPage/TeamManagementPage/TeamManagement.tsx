@@ -25,6 +25,7 @@ export const TeamManagement = () => {
   const [editTeam, setEditTeam] = useState<ITeamModel>();
   const [isReorderMode, setIsReorderMode] = useState(false);
   const itemRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const [reload, setReload] = useState(0);
 
   // Fetch teams on load
   useEffect(() => {
@@ -38,7 +39,7 @@ export const TeamManagement = () => {
       }
     };
     fetchTeams();
-  }, []);
+  }, [reload]);
 
   // Drag and drop reorder (local only)
   useEffect(() => {
@@ -76,14 +77,21 @@ export const TeamManagement = () => {
   }, [isReorderMode, teamInfos]);
 
   const handleDelete = async (id: number) => {
-    try {
-      await axios.delete(`http://localhost:8000/api/teams/${id}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-      });
-      setTeamInfos(prev => prev.filter(t => t.id !== id));
-    } catch (err) {
-      console.error("Failed to delete team", err);
+
+    let shouldDelete = confirm("Are you sure you want to delete this team?");
+    
+    if(shouldDelete){
+      try{
+        const response = await TeamsServiceProvider.deleteTeam(id);
+        if(response['status'] == 'success') alert("Deleted team succesfully");
+        //add prompt here
+      }catch(e : any){
+        console.log(e);
+      }
     }
+
+    setReload(prev=>prev+1);
+
   };
 
   return (
