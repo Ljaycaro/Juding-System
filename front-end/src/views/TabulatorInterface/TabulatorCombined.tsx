@@ -27,7 +27,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
   const {_rankTeams, _overallTeamRank} = useRankTeam();
 
   useEffect( () => {
-    const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores.find(score=> parseFloat(score.judge_id) == judge.id).team_scores));
+    const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores?.find(score=> parseFloat(score.judge_id) == judge.id)?.team_scores));
     
     setJudgeTeamRanks(teamRanksPerJudge);
 
@@ -95,19 +95,22 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                 <th>Total</th>
                 <th>Initial Rank</th>
                 <th>Violation</th>
-                <th>Final Total</th>
+                <th>Final Total (PTS)</th>
                 <th className="text-danger">Final Rank</th>
               </tr>
             </thead>
             <tbody>
               {teams?.map((team, idx) => {
                 const initialTeamRank = overallTeamRanksInitial?.find((rank) => rank.team_id == team.id);
-                //const totalJudgesScoreInitial = initialTeamRank?.total_score_all_judge;
-                const totalJudgesScoreInitial = (event.event_type == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank];
+
+                //const totalJudgesScoreInitial = (event.event_type == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank];
                 const initialRank = initialTeamRank?.team_rank;
 
-                const finalTotal = 0;
-                const finalRank = 0;
+
+                //Subtract violations!
+                //initial teamRank for now...
+                const finalTotal = ((event.event_type == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
+                const finalRank = initialTeamRank?.team_rank;
 
                 let hasScores = !!judgeTeamRanks?.find(rank => rank.judge_id == judges[0].id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
                 return (
@@ -125,12 +128,12 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                           
                           judges?.map( (judge) => {
                             const teamRank = judgeTeamRanks?.find(rank => rank.judge_id == judge.id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
-                            return (<td>{teamRank?.totalScore}%</td>);
+                            return (<td>{(!!teamRank) ? teamRank?.rank : '-'}</td>);
                           })
                           
                           }
 
-                          <td>{totalJudgesScoreInitial} pts</td>
+                          <td><b>{initialTeamRank.sum_of_ranks}</b></td>
                           <td>{initialRank}</td>
 
                           {/* Add Violation Button */}
@@ -142,16 +145,9 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                               <AddCircle size="22" />
                             </button>
 
-                            {/* {row.violation.length > 0 && (
-                              <ul className="mt-2 mb-0 text-start small list-unstyled">
-                                {row.violation.map((v) => (
-                                  <li key={v}>• {v}</li>
-                                ))}
-                              </ul>
-                            )} */}
                           </td>
 
-                          <td>{finalTotal}</td>
+                          <td>{finalTotal} pts</td>
                           <td className="fw-bold text-danger">{finalRank}</td>
                         </>
                       

@@ -13,6 +13,7 @@ import { JudgeServiceProvider } from "../../api/JudgeServiceProvider";
 import type { IEventModel } from "../../models/EventModels";
 import { TeamsServiceProvider } from "../../api/TeamsServiceProvider";
 import { UserServiceProvider } from "../../api/UserServiceProvider";
+import { useAutoRequest } from "../../hooks/useAutoRequest";
 
 
 export const JudgePage = () => {
@@ -21,6 +22,7 @@ export const JudgePage = () => {
     const [totalTeams, setTotalTeams] = useState(0);
     const [totalScoredEvents, setTotalScoredEvents] = useState(0);
     const navigator = useNavigate();
+    const {reload} = useAutoRequest(3000);
 
     useEffect( () => {
         const _fetchJudgeEvents = async () => {
@@ -49,7 +51,7 @@ export const JudgePage = () => {
 
         _fetchJudgeEvents();
         getTotalTeams();
-    }, [])
+    }, [reload])
 
     return (
         <>

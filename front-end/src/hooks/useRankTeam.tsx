@@ -17,6 +17,7 @@ export interface OverallTeamRank{
   team_id : number
   total_score_all_judge : number
   team_rank : number
+  sum_of_ranks : number
 }
 
 export const useRankTeam = () => {
@@ -64,7 +65,10 @@ export const useRankTeam = () => {
     const _overallTeamRank = (judgesTeamRank : JudgeTeamRank[]) => {
 
         interface TeamScore{
-            [key:number] : number
+            [key:number] : {
+                score : number,
+                sum_of_ranks : number
+            }
         }
 
         let teamScore : TeamScore = {};
@@ -73,8 +77,16 @@ export const useRankTeam = () => {
         judgesTeamRank?.forEach( (rank) => {
             const teamId = parseFloat(rank.judgedEventTeamScore.team_id);
             
-            if(teamScore[teamId] == undefined) teamScore[teamId] = rank.totalScore;
-            else teamScore[rank.judgedEventTeamScore.team_id] += rank.totalScore
+            if(teamScore[teamId] == undefined) {
+                teamScore[teamId] = {
+                    score : rank.totalScore,
+                    sum_of_ranks : rank.rank
+                };
+            }
+            else {
+                teamScore[rank.judgedEventTeamScore.team_id].score += rank.totalScore
+                teamScore[teamId].sum_of_ranks += rank.rank;
+            }
         });
 
         const teamIds = Object.keys(teamScore);
@@ -83,8 +95,9 @@ export const useRankTeam = () => {
         teamIds.forEach( (id) => {
             let overallTeamRank : OverallTeamRank = {
                 team_id : parseFloat(id),
-                total_score_all_judge : teamScore[parseFloat(id)],
-                team_rank : 0
+                total_score_all_judge : teamScore[parseFloat(id)].score,
+                team_rank : 0,
+                sum_of_ranks : teamScore[parseFloat(id)].sum_of_ranks
             }
 
             overallTeamRanks.push(overallTeamRank);
@@ -100,8 +113,8 @@ export const useRankTeam = () => {
                 overallTeamRanks[i].team_rank = currentRank;
                 continue;
             }
-
-            if(overallTeamRanks[i].total_score_all_judge < overallTeamRanks[i-1].total_score_all_judge) currentRank++;
+                
+            if(overallTeamRanks[i].sum_of_ranks > overallTeamRanks[i-1].sum_of_ranks) currentRank++;
 
             overallTeamRanks[i].team_rank = currentRank;
         }
