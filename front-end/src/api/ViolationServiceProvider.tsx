@@ -3,77 +3,115 @@ import { Api } from "./api";
 
 export interface ViolationModel {
   id: number;
-  violationName: string; 
+  violationName: string;
   description: string;
   deduction: number;
   category?: string;
-  event_id?: number;
-  eventName?: string; 
+  event_id?: number | null;
+  eventName?: string;
   created_at?: string;
   updated_at?: string;
 }
 
 export const ViolationServiceProvider = {
   async getViolations(): Promise<ViolationModel[]> {
-    const res = await axios.get(Api.getUriFor("/api/violations"), {
-      headers: Api.authedHeader(),
-    });
+    try {
+      const res = await axios.get(Api.getUriFor("/api/violations"), {
+        headers: Api.authedHeader(),
+      });
 
-    const data: any[] = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
-    return data.map((v) => ({
-      id: v.id,
-      violationName: v.violationName ?? v.name,
-      description: v.description,
-      deduction: v.deduction,
-      category: v.category,
-      event_id: v.event_id,
-      eventName: v.eventName ?? "",
-      created_at: v.created_at,
-      updated_at: v.updated_at,
-    }));
+      const data: any[] = Array.isArray(res.data)
+        ? res.data
+        : res.data?.data ?? [];
+
+      return data.map((v) => ({
+        id: v.id,
+        violationName: v.violationName ?? v.name,
+        description: v.description ?? "",
+        deduction: Number(v.deduction ?? 0),
+        category: v.category ?? "",
+        event_id: v.event_id ?? null,
+        eventName: v.eventName ?? v.event?.event_name ?? "",
+        created_at: v.created_at,
+        updated_at: v.updated_at,
+      }));
+    } catch (error) {
+      console.error("Error fetching violations:", error);
+      throw error;
+    }
   },
 
-  async createViolation(violation: Omit<ViolationModel, "id">): Promise<ViolationModel> {
-    const res = await axios.post(Api.getUriFor("/api/violations"), violation, {
-      headers: Api.authedHeader(),
-    });
+  async createViolation(
+    violation: Omit<ViolationModel, "id">
+  ): Promise<ViolationModel> {
+    try {
+      const payload = {
+        ...violation,
+        event_id: violation.event_id ?? null,
+      };
 
-    const v = res.data;
-    return {
-      id: v.id,
-      violationName: v.violationName ?? v.name,
-      description: v.description,
-      deduction: v.deduction,
-      category: v.category,
-      event_id: v.event_id,
-      eventName: v.eventName ?? "",
-      created_at: v.created_at,
-      updated_at: v.updated_at,
-    };
+      const res = await axios.post(Api.getUriFor("/api/violations"), payload, {
+        headers: Api.authedHeader(),
+      });
+
+      const v = res.data;
+      return {
+        id: v.id,
+        violationName: v.violationName ?? v.name,
+        description: v.description ?? "",
+        deduction: Number(v.deduction ?? 0),
+        category: v.category ?? "",
+        event_id: v.event_id ?? null,
+        eventName: v.eventName ?? v.event?.event_name ?? "",
+        created_at: v.created_at,
+        updated_at: v.updated_at,
+      };
+    } catch (error) {
+      console.error("Error creating violation:", error);
+      throw error;
+    }
   },
 
-  async updateViolation(id: number, violation: Omit<ViolationModel, "id">): Promise<ViolationModel> {
-    const res = await axios.put(Api.getUriFor(`/api/violations/${id}`), violation, {
-      headers: Api.authedHeader(),
-    });
+  async updateViolation(
+    id: number,
+    violation: Omit<ViolationModel, "id">
+  ): Promise<ViolationModel> {
+    try {
+      const payload = {
+        ...violation,
+        event_id: violation.event_id ?? null,
+      };
 
-    const v = res.data;
-    return {
-      id: v.id,
-      violationName: v.violationName ?? v.name,
-      description: v.description,
-      deduction: v.deduction,
-      category: v.category,
-      event_id: v.event_id,
-      eventName: v.eventName ?? "",
-      created_at: v.created_at,
-      updated_at: v.updated_at,
-    };
+      const res = await axios.put(Api.getUriFor(`/api/violations/${id}`), payload, {
+        headers: Api.authedHeader(),
+      });
+
+      const v = res.data;
+      return {
+        id: v.id,
+        violationName: v.violationName ?? v.name,
+        description: v.description ?? "",
+        deduction: Number(v.deduction ?? 0),
+        category: v.category ?? "",
+        event_id: v.event_id ?? null,
+        eventName: v.eventName ?? v.event?.event_name ?? "",
+        created_at: v.created_at,
+        updated_at: v.updated_at,
+      };
+    } catch (error) {
+      console.error(`Error updating violation ID ${id}:`, error);
+      throw error;
+    }
   },
 
   async deleteViolation(id: number): Promise<void> {
-    await axios.delete(Api.getUriFor(`/api/violations/${id}`), {
-      headers: Api.authedHeader(),
-    });
+    try {
+      await axios.delete(Api.getUriFor(`/api/violations/${id}`), {
+        headers: Api.authedHeader(),
+      });
+    } catch (error) {
+      console.error(`Error deleting violation ID ${id}:`, error);
+      throw error;
+    }
   },
 };

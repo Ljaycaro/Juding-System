@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Add } from "iconsax-reactjs";
 import styles from "./ViolationsManagement.module.css";
 import type { Violation } from "./ViolationManagement";
-import { RedButton } from "../../../components/RedButton";
 import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 import type { IEventModel } from "../../../models/EventModels";
 
@@ -34,6 +33,7 @@ function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayP
         setEvents(evs || []);
       } catch (e) {
         console.error("Failed to load events", e);
+        setEvents([]);
       }
     };
     if (show) fetchEvents();
@@ -112,15 +112,22 @@ function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayP
             <Form.Select
               value={selectedEventId}
               onChange={(e) => setSelectedEventId(e.target.value)}
+              disabled={events.length === 0}
             >
-              <option value="" disabled hidden>
-                Select Event
-              </option>
-              {options.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
+              {events.length === 0 ? (
+                <option value="">No events available</option>
+              ) : (
+                <>
+                  <option value="" disabled hidden>
+                    Select Event
+                  </option>
+                  {options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </>
+              )}
             </Form.Select>
           </Col>
         </Row>
@@ -149,7 +156,7 @@ function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayP
         </Button>
         <Button
           className={styles["save-btn"]}
-          disabled={!isFormValid}
+          disabled={!isFormValid || events.length === 0}
           onClick={handleSave}
         >
           Add
