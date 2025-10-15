@@ -109,7 +109,8 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
 
                 //Subtract violations!
                 //initial teamRank for now...
-                const finalTotal = ((event.event_type == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
+                //console.info("EVENT Level: " + event.event_level);
+                const finalTotal = ((event.event_level == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
                 const finalRank = initialTeamRank?.team_rank;
 
                 let hasScores = !!judgeTeamRanks?.find(rank => rank.judge_id == judges[0].id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
