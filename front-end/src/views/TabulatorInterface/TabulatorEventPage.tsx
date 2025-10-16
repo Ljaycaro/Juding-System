@@ -39,7 +39,9 @@ export const TabulatorEventPage = () => {
 
       {/* Event Title */}
       <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>{event.event_name}</h2>
+      <p className="text-center text-muted"><b>{event.event_level}</b></p>
       <p className="text-center text-muted">{event.event_type}</p>
+      
 
       {/* Tabs (same style as category tabs) */}
       <div className={`${styles["category-tab"]} d-flex w-100 align-items-center justify-content-center mt-4`}>

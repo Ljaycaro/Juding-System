@@ -6,7 +6,8 @@ import styles from "./Select.module.css";
 export interface MultiCheckBoxOption {
   value: string;
   label: string;
-  checked? : boolean
+  checked? : boolean,
+  disabled? : boolean
 };
 
 export type MultiCheckBoxSelectRef = {
@@ -84,6 +85,8 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
     }))
 
     const _processSelected = (value : boolean, option : MultiCheckBoxOption) => {
+        if(!!option.disabled) return;
+
         if(value){
             //add if it doesnt exist in the selected options
             if(!selected.find((select)=>select == option)) setSelected(prev=>[...prev, option]);
@@ -133,7 +136,7 @@ export const MultiCheckboxSelect = ({ options, onChange, iconSize = 24, iconColo
                     return (
                         <>
                             <div className={styles['multi-checkbox-drop-down-item'] + ' d-flex flex-row my-2 align-items-center' } onClick={(event)=>{_processSelected(!(selected.find((select)=>select==option)), option)}}>
-                                <input type="checkbox" name="" id="" className={`me-3 ${styles.checkbox}`} onChange={(event)=>{_processSelected(event.target.value == 'true' ? true : false, option)}} checked={!!selected.find((select)=>select==option)}/>
+                                <input type="checkbox" name="" id="" className={`me-3 ${styles.checkbox}`} onChange={(event)=>{_processSelected(event.target.value == 'true' ? true : false, option)}} checked={!!selected.find((select)=>select==option)} disabled={!!option.disabled}/>
                                 <p className="m-0 text-truncate">{option.label}</p>
                             </div>
                         </>

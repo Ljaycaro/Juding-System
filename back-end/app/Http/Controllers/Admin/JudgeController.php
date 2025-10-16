@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Admin\Judge;
 use App\Models\JudgeEventAssoc;
 use App\Http\Controllers\Controller;
+use App\Models\Admin\Event;
 use Illuminate\Http\Request;
 
 class JudgeController extends Controller
@@ -177,5 +178,14 @@ class JudgeController extends Controller
         $score = JudgeEventAssoc::where('judge_id', $validated['judge_id'])->where('event_id', $validated['event_id'])->first();
 
         return response()->json($score);
+    }
+
+    public function getJudgedEvent(Judge $judge){
+        //retrieves all events that a judge has already submitted their scores to
+        $judgedEvents = JudgeEventAssoc::where('judge_id', $judge->id)->where('submitted', true)->get();
+
+        if(!$judgedEvents) return response()->json([]);
+        
+        return response()->json($judgedEvents);
     }
 }
