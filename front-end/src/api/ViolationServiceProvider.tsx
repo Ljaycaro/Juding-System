@@ -13,6 +13,12 @@ export interface ViolationModel {
   updated_at?: string;
 }
 
+export interface TeamViolationPayload {
+  event_id: number;
+  team_id: number;
+  violations: string[];
+}
+
 export const ViolationServiceProvider = {
   async getViolations(): Promise<ViolationModel[]> {
     try {
@@ -114,4 +120,47 @@ export const ViolationServiceProvider = {
       throw error;
     }
   },
+
+  async getTeamViolations(eventId: number): Promise<{ team_id: number; violations: string[] }[]> {
+    try {
+      const res = await axios.get(Api.getUriFor(`/api/events/${eventId}/team-violations`), {
+        headers: Api.authedHeader(),
+      });
+      return res.data; 
+    } catch (error) {
+      console.error("Error fetching team violations:", error);
+      throw error;
+    }
+  },
+
+  async saveTeamViolations(payload: TeamViolationPayload) {
+    try {
+      const res = await axios.post(Api.getUriFor(`/api/events/${payload.event_id}/team-violations`), payload, {
+        headers: Api.authedHeader(),
+      });
+      return res.data;
+    } catch (error) {
+      console.error("Error saving team violations:", error);
+      throw error;
+    }
+  },
+
+  async saveFinalResults(eventId: number, finalData: {
+    team_id: number;
+    final_total: number;
+    final_rank: number;
+    violations: string[];
+  }[]) {
+    try {
+      const res = await axios.post(
+        Api.getUriFor(`/api/events/${eventId}/final-results`),
+        { results: finalData },
+        { headers: Api.authedHeader() }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error saving final results:", error);
+      throw error;
+    }
+  }
 };

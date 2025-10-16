@@ -136,4 +136,9 @@ class ViolationController extends Controller
         $violation->delete();
         return response()->json(['message' => 'Violation deleted successfully']);
     }
+
+    public function count()
+    {
+        return response()->json(['count' => Violation::count()]);
+    }
 }
