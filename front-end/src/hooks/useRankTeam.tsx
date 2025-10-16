@@ -104,11 +104,13 @@ export const useRankTeam = () => {
         })
 
         //sort team ranks by totalScore
-        overallTeamRanks.sort( (a , b) => (b.total_score_all_judge - a.total_score_all_judge));
+        overallTeamRanks.sort( (a , b) => (b.sum_of_ranks - a.sum_of_ranks)).reverse();
 
         //give rank
         let currentRank = 1;
+        console.log('------start------')
         for(let i = 0; i < overallTeamRanks.length; i++){
+            console.log(`${overallTeamRanks[i].sum_of_ranks} ${overallTeamRanks[i].total_score_all_judge}`)
             if(i == 0){
                 overallTeamRanks[i].team_rank = currentRank;
                 continue;
@@ -118,6 +120,7 @@ export const useRankTeam = () => {
 
             overallTeamRanks[i].team_rank = currentRank;
         }
+        console.log('------end------')
 
         return overallTeamRanks;
     }
