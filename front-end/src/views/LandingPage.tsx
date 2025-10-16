@@ -12,9 +12,9 @@ export const LandingPage = () => {
                 <h3 className="m-0 fw-bold">Digital Judging System</h3>
             </div>
             <div className="d-flex flex-column h-75 align-items-center">
-              <LandingCard cardTitle={"Admin Interface"} description={"Welcome, Student Supreme Government"} buttonLabel={"Go to Login"} onClick={()=>{navigate('admin/login')}} icon={<Shield size="32" color="#000000"/>} />
-              <LandingCard cardTitle={"Judge Interface"} description={"Welcome, Distinguished Judges"} buttonLabel={"Go to Portal"} onClick={()=>{navigate('judge/login')}} icon={<Shield size="32" color="#000000"/>} />
-              <LandingCard cardTitle={"Tabulator Interface"} description={"Welcome, Commission on Audit"} buttonLabel={"Go to Login"} onClick={()=>{navigate('tabulator/login')}} icon={<Shield size="32" color="#000000"/>} />
+              <LandingCard cardTitle={"Admin Interface"} description={"Welcome, Student Supreme Government"} buttonLabel={"Go to Login"} onClick={()=>{navigate('admin/login')}} />
+              <LandingCard cardTitle={"Judge Interface"} description={"Welcome, Distinguished Judges"} buttonLabel={"Go to Portal"} onClick={()=>{navigate('judge/login')}}/>
+              <LandingCard cardTitle={"Tabulator Interface"} description={"Welcome, Commission on Audit"} buttonLabel={"Go to Login"} onClick={()=>{navigate('tabulator/login')}}  />
               <p className="m-0 text-muted my-5">Developed by Junior Programmers Group</p>
             </div>
         </div>
@@ -22,7 +22,7 @@ export const LandingPage = () => {
     );
 }
 
-import { Shield } from "iconsax-reactjs";
+
 import { useNavigate } from "react-router-dom";
 import { RedButton } from "../components/RedButton";
 
@@ -31,15 +31,13 @@ type LandingCardProp = {
   description: string;
   buttonLabel: string;
   onClick: () => void;
-  icon: ReactElement;
 };
 
 export const LandingCard: React.FC<LandingCardProp> = ({
   cardTitle,
   description,
   buttonLabel,
-  onClick,
-  icon,
+  onClick
 }) => {
   return (
     <div className={`d-flex flex-row p-4 mx-4 my-2 align-items-center`} style={{width : '600px', maxWidth : '600px', borderRadius : '8px', boxShadow : '2px 2px 12px rgba(0, 0, 0, 0.15)'}}>
