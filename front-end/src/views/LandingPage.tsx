@@ -6,14 +6,17 @@ export const LandingPage = () => {
     const navigate = useNavigate()
     return (
     <>
-        <div className="d-flex align-items-center flex-column">
-            <div className={`${style.header} d-flex flex-column align-items-center my-4`}>
+        <div className="d-flex align-items-center flex-column justify-content-center" style={{height : '100vh'}}>
+            <div className={`${style.header} d-flex flex-column align-items-center my-4 h-25 justify-content-center`}>
                 <img src={logo} width={'120px'}/>
                 <h3 className="m-0 fw-bold">Digital Judging System</h3>
             </div>
-            <LandingCard cardTitle={"Admin Interface"} description={"Welcome Student Supreme Government"} buttonLabel={"Go to Login"} onClick={()=>{navigate('admin/login')}} icon={<Shield size="32" color="#000000"/>} />
-            <LandingCard cardTitle={"Judge Interface"} description={"Welcome Distinguished Judges"} buttonLabel={"Go to Portal"} onClick={()=>{navigate('judge/login')}} icon={<Shield size="32" color="#000000"/>} />
-            <LandingCard cardTitle={"Tabulator Interface"} description={"Welcome Commission on Audit"} buttonLabel={"Go to Login"} onClick={()=>{navigate('tabulator/login')}} icon={<Shield size="32" color="#000000"/>} />
+            <div className="d-flex flex-column h-75 align-items-center">
+              <LandingCard cardTitle={"Admin Interface"} description={"Welcome, Student Supreme Government"} buttonLabel={"Go to Login"} onClick={()=>{navigate('admin/login')}} icon={<Shield size="32" color="#000000"/>} />
+              <LandingCard cardTitle={"Judge Interface"} description={"Welcome, Distinguished Judges"} buttonLabel={"Go to Portal"} onClick={()=>{navigate('judge/login')}} icon={<Shield size="32" color="#000000"/>} />
+              <LandingCard cardTitle={"Tabulator Interface"} description={"Welcome, Commission on Audit"} buttonLabel={"Go to Login"} onClick={()=>{navigate('tabulator/login')}} icon={<Shield size="32" color="#000000"/>} />
+              <p className="m-0 text-muted my-5">Developed by Junior Programmers Group</p>
+            </div>
         </div>
     </>
     );
@@ -52,6 +55,7 @@ export const LandingCard: React.FC<LandingCardProp> = ({
       <RedButton onClick={onClick} className={`text-nowrap w-25`} style={{minHeight : '36px', maxHeight : '36px'}}>
         {buttonLabel}
       </RedButton>
+      
     </div>
   );
 };
