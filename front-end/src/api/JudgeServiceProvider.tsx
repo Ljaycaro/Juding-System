@@ -3,6 +3,7 @@ import { Api } from "./api";
 import type { JudgeEventModel, JudgeEventTeamScores, JudgeModel } from "../models/JudgeModels";
 import type { IEventModel } from "../models/EventModels";
 import { UserServiceProvider } from "./UserServiceProvider";
+import type { JudgedEvent as JudgedEvent } from "../views/AdminPage/JudgeManagementPage/JudgeManagement";
 
 export const JudgeServiceProvider = {
   loginJudge : async (judge_code : string) => {
@@ -92,6 +93,15 @@ export const JudgeServiceProvider = {
 
   getJudgeEventScore : async (judge_id : string, event_id : string) => {
     const response = await axios.post(Api.getUriFor('/api/judges/event/score'), {judge_id : judge_id, event_id : event_id}, {headers : Api.authedHeader()});
+    return response.data?.map( (map) => ({
+      judge_id : map.judge_id,
+      event_id : map.event_id
+    } as JudgedEvent));
+  },
+
+  getJudgeFinalizedEvents : async (judge_id : number) => {
+    const response = await axios.get(Api.getUriFor(`/api/judges/${judge_id}/finalized`), { headers : Api.authedHeader()})
+
     return response.data;
   }
 };

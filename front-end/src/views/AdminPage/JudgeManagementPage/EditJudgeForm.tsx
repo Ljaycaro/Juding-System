@@ -13,6 +13,7 @@ import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 import { JudgeServiceProvider } from "../../../api/JudgeServiceProvider";
 import type { IEventModel } from "../../../models/EventModels";
 import type { JudgeModel } from "../../../models/JudgeModels";
+import type { JudgedEvent } from "./JudgeManagement";
 
 interface EditJudgeFormProp {
   editJudge: JudgeModel;
@@ -20,10 +21,11 @@ interface EditJudgeFormProp {
   setCurrentJudges: Function;
   setEditJudge: Function;
   onUpdated?: () => void;
-  events : IEventModel[]
+  events : IEventModel[],
+  judgedEvents : JudgedEvent[]
 }
 
-export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpdated , events}: EditJudgeFormProp) => {
+export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpdated , events, judgedEvents}: EditJudgeFormProp) => {
   const [isModalOpen, setModalOpen] = useState(true);
   const judgeSelectedEventRef = useRef<MultiCheckBoxSelectRef | undefined>(undefined);
 
@@ -42,6 +44,7 @@ export const EditJudgeForm = ({ setCurrentJudges, editJudge, setEditJudge, onUpd
       value: e.id?.toString(),
       label: e.event_name,  
       checked: !!editJudge.event_ids.find( (event) => event == e.id!.toString()),
+      disabled : !!judgedEvents.find((event) => e.id == event.event_id && editJudge.id == event.judge_id) 
     } as MultiCheckBoxOption));
 
     setEventOptions(dropdownOptions);

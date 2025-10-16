@@ -7,11 +7,17 @@ import { Card, CardBody, CardHeader, Col, Container, Row, Spinner } from 'react-
 import { NewJudgeForm } from './NewJudgeForm';
 import { useEffect, useRef, useState } from 'react';
 import { EditJudgeForm } from './EditJudgeForm';
-import type { JudgeModel } from '../../../models/JudgeModels';
+import type { JudgeEventModel, JudgeModel } from '../../../models/JudgeModels';
 import { JudgeServiceProvider } from '../../../api/JudgeServiceProvider';
 import type { IEventModel } from '../../../models/EventModels';
 import { EventsServiceProvider } from '../../../api/EventsServiceProvider';
 import { div } from 'framer-motion/client';
+import axios from 'axios';
+
+export interface JudgedEvent {
+    judge_id : number,
+    event_id : number
+}
 
 export const JudgeManagement = () => {
     const generatedJudgeCountRef = useRef<number>(0);
@@ -19,12 +25,26 @@ export const JudgeManagement = () => {
     const [editJudge, setEditJudge] = useState<JudgeModel | undefined>(undefined);
     const [events, setEvents] = useState<IEventModel[]>([]);
     const [loadingJudges, setLoadingJudges] = useState(true);    
+    const [judgedEvents, setJudgedEvents] = useState<JudgedEvent[]>([]);
 
     const fetchJudge = async () => {
       try{
         const judges = await JudgeServiceProvider.getJudges();
-
         setJudgeInfos(judges);
+
+
+        //retrieve events already judged by the Judges
+        const events = (await Promise.all(
+            judges.map(async (judge) => {
+                const events = await JudgeServiceProvider.getJudgeFinalizedEvents(judge.id);
+
+                return events.flat();
+            })
+        )).flat() as JudgedEvent[];
+
+        console.log(events);
+        setJudgedEvents(events);
+
       }catch( e : any) {
         console.error(e);
       }
@@ -46,10 +66,16 @@ export const JudgeManagement = () => {
       //setJudgeInfos((prev : JudgeModel[])=>[...prev.filter((value, idx)=>idx !== index)])}
 
       try{
+
+        const jE = judgedEvents.filter( (events) => events.judge_id == judge.id);
+
+        if(jE.length > 0) throw new Error('Cannot delete judge, already has judged events!')
+
         const response = JudgeServiceProvider.deleteJudge(judge.id);
         fetchJudge();
       }catch( e : any){
-        console.log(e.errorMessage)
+        console.log(e.message);
+        alert(e.message);
       }
     }
 
@@ -57,6 +83,8 @@ export const JudgeManagement = () => {
         console.log(editJudge)
         fetchEvents();
         fetchJudge();
+
+        
     }, [editJudge]);
 
     const onAddedJudge = async () => {
@@ -101,7 +129,7 @@ export const JudgeManagement = () => {
                             </Card>
                         </Col>
                         <Col xs={4} className='h-100'>
-                            { !!editJudge ? <EditJudgeForm editJudge={editJudge} setEditJudge={setEditJudge} currentJudges={judgeInfos} setCurrentJudges={setJudgeInfos} events={events}/> : <NewJudgeForm setCurrentJudges={setJudgeInfos} currentJudges={judgeInfos} judgeGenerateCountRef={generatedJudgeCountRef} onAdded={onAddedJudge}/>}
+                            { !!editJudge ? <EditJudgeForm editJudge={editJudge} setEditJudge={setEditJudge} currentJudges={judgeInfos} setCurrentJudges={setJudgeInfos} events={events} judgedEvents={judgedEvents}/> : <NewJudgeForm setCurrentJudges={setJudgeInfos} currentJudges={judgeInfos} judgeGenerateCountRef={generatedJudgeCountRef} onAdded={onAddedJudge}/>}
                         </Col>
                     </Row>
                 </Container>
