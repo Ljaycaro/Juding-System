@@ -38,7 +38,7 @@ export const UserServiceProvider = {
         const loginStatus = await axios.post(Api.getUriFor('/api/tabulator/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
 
         if(loginStatus.status == 200){
-            //save token to local storage
+            //save token to session storage
             Api.setToken(loginStatus.data.token);
             UserServiceProvider.setUser(loginStatus.data.user);
             return true;
@@ -76,7 +76,24 @@ export const UserServiceProvider = {
         window.location.href = '/'
     },
 
-    createUserAccount : async () => {
-        
+    createUserAccount : async (userType : string, firstName : string, lastName : string, username : string, email : string, password : string) => {
+        const response = await axios.post(Api.getUriFor('/api/register'), 
+        {
+            role : userType,
+            first_name : firstName,
+            last_name : lastName,
+            username : username,
+            email : email,
+            password : password
+        }, {headers : Api.defaultHeader()})
+
+        if(response.status == 200){
+
+            //save token to session storage
+            Api.setToken(response.data.token);
+            UserServiceProvider.setUser(response.data.user);
+        }
+
+        return response.data;
     }
 }

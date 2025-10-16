@@ -29,7 +29,9 @@ class AuthController extends Controller
             'last_name' => $request->last_name                                                                                                                                                                                    
         ]);
 
-        return response()->json(['message' => 'User registered successfully', 'user' => $user]);
+        $token = $user->createToken('authToken')->plainTextToken;
+
+        return response()->json(['message' => 'User registered successfully', 'user' => $user, 'token' => $token]);
     }
 
     public function login(Request $request)
