@@ -1,6 +1,6 @@
 export const Api = {
-    serverURL  : window.location.origin,
-    //serverURL : 'http://localhost:8000',
+    //serverURL  : window.location.origin,
+    serverURL : 'http://localhost:8000',
 
     getUriFor : (endpoint : string) => {
         return Api.serverURL + endpoint;

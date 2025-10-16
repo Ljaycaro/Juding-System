@@ -74,5 +74,9 @@ export const UserServiceProvider = {
     },
     redirectToLogin : () => {
         window.location.href = '/'
+    },
+
+    createUserAccount : async () => {
+        
     }
 }

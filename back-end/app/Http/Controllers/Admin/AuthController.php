@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Enums\UserRoleEnum;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -15,12 +16,17 @@ class AuthController extends Controller
         $request->validate([
             'username' => 'required|string|unique:users,username',
             'password' => 'required|string|min:4',
+            'first_name' => 'required|string|min:2',
+            'last_name' => 'required|string|min:2',
+            'role' => ['required', 'string', Rule::enum(UserRoleEnum::class)]
         ]);
 
         $user = User::create([
             'username' => $request->username,
             'password' => Hash::make($request->password),
-            'role'     => UserRoleEnum::ADMIN->value,
+            'role'     => $request->role,
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name                                                                                                                                                                                    
         ]);
 
         return response()->json(['message' => 'User registered successfully', 'user' => $user]);
