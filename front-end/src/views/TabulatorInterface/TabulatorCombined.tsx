@@ -23,18 +23,18 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
   const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<OverallTeamRank[]>([]);
-
+  const [isAcademicEvent, setIsAcademicEvent] = useState(false);
   const {_rankTeams, _overallTeamRank} = useRankTeam();
 
   useEffect( () => {
     const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores?.find(score=> parseFloat(score.judge_id) == judge.id)?.team_scores));
-    
+    const isAcademicEvent = event.event_type == 'Academic Events';
     setJudgeTeamRanks(teamRanksPerJudge);
-
-    const overallTeamRanks = _overallTeamRank(teamRanksPerJudge);
+    setIsAcademicEvent(isAcademicEvent)
+    const overallTeamRanks = _overallTeamRank(teamRanksPerJudge, isAcademicEvent);
 
     setOverallTeamRanksInitial(overallTeamRanks);
-
+    
   }, [judges, teams, eventCriteria, judgeEventScores]);
 
   const handleAddViolation = (index: number, violations: string[]) => {
@@ -92,10 +92,15 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                     return (<th>{judge.name}</th>);
                   })
                 }
-                <th>Total</th>
-                <th>Initial Rank</th>
-                <th>Violation</th>
-                <th>Final Total (PTS)</th>
+                <th>{isAcademicEvent ? 'Total' : 'Average Scores'}</th>
+                {isAcademicEvent ? 
+                  <>
+                    <th>Initial Rank</th>
+                    <th>Violation</th>
+                    <th>Final Total (PTS)</th>
+                  </>
+                  : ''
+                }
                 <th className="text-danger">Final Rank</th>
               </tr>
             </thead>
@@ -129,26 +134,30 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                           
                           judges?.map( (judge) => {
                             const teamRank = judgeTeamRanks?.find(rank => rank.judge_id == judge.id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
-                            return (<td>{(!!teamRank) ? teamRank?.rank : '-'}</td>);
+                            return (<td>{(!!teamRank) ? (isAcademicEvent ? teamRank?.rank : `${teamRank?.totalScore}%`) : '-'}</td>); //if socio, display percent_score
                           })
                           
                           }
 
-                          <td><b>{initialTeamRank.sum_of_ranks}</b></td>
-                          <td>{initialRank}</td>
+                          <td><b>{isAcademicEvent ? initialTeamRank.sum_of_ranks : `${(initialTeamRank.total_score_all_judge / judges.length).toFixed(2)}%`}</b></td>
+                          {
+                            isAcademicEvent ? 
+                            <>
+                              <td>{initialRank}</td>
+                              <td className="text-center">
+                                <button
+                                  onClick={() => setOpenModalIndex(idx)}
+                                  className="btn p-2 border-0 bg-transparent"
+                                >
+                                  <AddCircle size="22" />
+                                </button>
 
-                          {/* Add Violation Button */}
-                          <td className="text-center">
-                            <button
-                              onClick={() => setOpenModalIndex(idx)}
-                              className="btn p-2 border-0 bg-transparent"
-                            >
-                              <AddCircle size="22" />
-                            </button>
+                              </td>
 
-                          </td>
-
-                          <td>{finalTotal} pts</td>
+                              <td>{finalTotal} pts</td>
+                          </>
+                           : ''
+                          }
                           <td className="fw-bold text-danger">{finalRank}</td>
                         </>
                       
