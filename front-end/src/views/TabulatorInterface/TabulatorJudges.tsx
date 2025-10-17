@@ -37,12 +37,16 @@ export const TabulatorJudges = ({
   if (judges != null && judges.length <= 0)
     return <h4>No judges assigned...</h4>;
 
-  // 📄 Export PDF for a single judge (with event header)
+  // 📄 Export PDF for a single judge (with event header & signature)
   const handleExportPDF = async (judgeName: string) => {
     const element = document.getElementById(
       `judge-${judgeName.replace(/\s+/g, "-")}`
     );
     if (!element) return;
+
+    // Hide the export button temporarily
+    const exportBtn = element.querySelector(".export-btn") as HTMLElement;
+    if (exportBtn) exportBtn.style.display = "none";
 
     const canvas = await html2canvas(element, { scale: 2 });
     const imgData = canvas.toDataURL("image/png");
@@ -56,26 +60,41 @@ export const TabulatorJudges = ({
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
 
-    // 🏷️ Event Header (only visible in PDF)
+    // 🏷️ Event Header (visible only in PDF)
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
-    pdf.text(event.event_name, pageWidth / 2, 40, { align: "center" });
-    pdf.setFontSize(12);
-    pdf.setFont("helvetica", "normal");
-    pdf.text(event.event_type || "", pageWidth / 2, 60, { align: "center" });
-    pdf.text(`Judge: ${judgeName}`, pageWidth / 2, 80, { align: "center" });
+    pdf.text(event.event_name || "Unnamed Event", pageWidth / 2, 40, {
+      align: "center",
+    });
 
-    // Add table image
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(12);
+    pdf.text(event.event_type || "", pageWidth / 2, 60, { align: "center" });
+    pdf.text(event.event_level || "", pageWidth / 2, 75, { align: "center" });
+    pdf.text(`Judge: ${judgeName}`, pageWidth / 2, 95, { align: "center" });
+
+    // 🧾 Add table image
     const imgWidth = pageWidth - 40;
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    pdf.addImage(imgData, "PNG", 20, 100, imgWidth, imgHeight);
+    pdf.addImage(imgData, "PNG", 20, 110, imgWidth, imgHeight);
 
-    // Footer
+    // ✍️ Add signature line at the bottom
+    pdf.setFontSize(12);
+    const lineY = pageHeight - 60;
+    pdf.line(pageWidth / 2 - 100, lineY, pageWidth / 2 + 100, lineY);
+    pdf.text("Judge Signature", pageWidth / 2, lineY + 20, {
+      align: "center",
+    });
+
+    // 📅 Footer
     const currentDate = new Date().toLocaleString();
     pdf.setFontSize(10);
     pdf.text(`Printed on: ${currentDate}`, pageWidth - 180, pageHeight - 20);
 
     pdf.save(`${judgeName.replace(/\s+/g, "_")}_Report_${event.id}.pdf`);
+
+    // Show button again after export
+    if (exportBtn) exportBtn.style.display = "inline-block";
   };
 
   return (
@@ -115,6 +134,7 @@ export const TabulatorJudges = ({
               </div>
 
               <button
+                className="export-btn"
                 onClick={() => handleExportPDF(judgeName || "Unknown")}
                 style={{
                   backgroundColor: "#A7080A",
@@ -212,7 +232,7 @@ export const TabulatorJudges = ({
   );
 };
 
-// 👇 TeamRow (unchanged except type safety)
+// 👇 TeamRow remains unchanged
 interface TeamRowProp {
   team_name: string;
   criteria_count: number;
