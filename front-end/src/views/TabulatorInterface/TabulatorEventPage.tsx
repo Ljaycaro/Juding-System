@@ -9,8 +9,7 @@ import { useTabulateJudgesScores } from "../../hooks/useTabulateJudgesScores";
 export const TabulatorEventPage = () => {
   const { id } = useParams<{ id: string }>();
   const [selectedTab, setSelectedTab] = useState<"judges" | "combined">("judges");
-  const { event, teams, judges, eventCriteria, judgeEventScores, loading, error } =
-    useTabulateJudgesScores(id);
+  const { event, teams, judges, eventCriteria, judgeEventScores, loading, error } = useTabulateJudgesScores(id);
   const navigator = useNavigate();
 
   useEffect(() => {

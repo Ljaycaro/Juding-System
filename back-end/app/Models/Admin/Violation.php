@@ -12,7 +12,6 @@ class Violation extends Model
     protected $table = 'violations';
 
     protected $fillable = [
-        'team_id',
         'event_id',
         'name',
         'description',
@@ -22,11 +21,6 @@ class Violation extends Model
     protected $casts = [
         'deduction' => 'integer',
     ];
-
-    public function team()
-    {
-        return $this->belongsTo(\App\Models\Admin\Team::class, 'team_id');
-    }
 
     public function event()
     {

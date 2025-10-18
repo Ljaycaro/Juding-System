@@ -5,7 +5,7 @@ import type { ViolationModel } from "../../models/ViolationModels"; // type-only
 
 type AddViolationOverlayProps = {
   onClose: () => void;
-  onSave: (violations: string[]) => void;
+  onSave: (violations_id: number[]) => void;
 };
 
 export const AddViolationOverlay = ({ onClose, onSave }: AddViolationOverlayProps) => {
@@ -36,10 +36,7 @@ export const AddViolationOverlay = ({ onClose, onSave }: AddViolationOverlayProp
   };
 
   const handleAddViolation = () => {
-    const selectedLabels = selectedViolations.map(
-      (id) => violations.find((v) => v.id === id)?.violationName || ""
-    );
-    onSave(selectedLabels);
+    onSave(selectedViolations);
     onClose();
   };
 

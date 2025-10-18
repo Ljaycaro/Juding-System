@@ -9,3 +9,9 @@ export interface ViolationModel {
   created_at?: string;
   updated_at?: string;
 }
+
+export interface AppliedViolation{
+  team_id? : number,
+  event_id? : number,
+  violation_id? : number
+}

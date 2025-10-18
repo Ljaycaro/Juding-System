@@ -1,17 +1,11 @@
 import axios from "axios";
 import { Api } from "./api";
-import type { ViolationModel } from "../models/ViolationModels";
-
-export interface TeamViolationPayload {
-  event_id: number;
-  team_id: number;
-  violations: string[];
-}
+import type { AppliedViolation, ViolationModel } from "../models/ViolationModels";
 
 export const ViolationServiceProvider = {
   async getViolations(): Promise<ViolationModel[]> {
     try {
-      const res = await axios.get(Api.getUriFor("/api/violations"), {
+      const res = await axios.get(Api.getUriFor(`/api/violations`), {
         headers: Api.authedHeader(),
       });
 
@@ -97,21 +91,33 @@ export const ViolationServiceProvider = {
     }
   },
 
-  async getTeamViolations(eventId: number): Promise<{ team_id: number; violations: string[] }[]> {
+
+  //** THIS PART IS FOR APPLIED VIOLATIONS FOR TEAMS **//
+  async getEventTeamViolation(eventId: number): Promise<AppliedViolation[]> {
     try {
-      const res = await axios.get(Api.getUriFor(`/api/events/${eventId}/team-violations`), {
+      
+      const res = await axios.get(Api.getUriFor(`/api/violations/applied/${eventId}`), {
         headers: Api.authedHeader(),
       });
+
       return res.data; 
+
     } catch (error) {
-      console.error("Error fetching team violations:", error);
+      console.error("Error fetching event team violations:", error);
       throw error;
     }
   },
 
-  async saveTeamViolations(payload: TeamViolationPayload) {
+  async saveTeamViolations(violations: AppliedViolation[]) {
     try {
-      const res = await axios.post(Api.getUriFor(`/api/events/${payload.event_id}/team-violations`), payload, {
+
+      const payload = {
+        team_id : violations[0].team_id,
+        event_id : violations[0].event_id,
+        violations : violations.map((violation) => ({violation_id : violation.violation_id}))
+      };
+
+      const res = await axios.post(Api.getUriFor(`/api/violations/apply`), payload, {
         headers: Api.authedHeader(),
       });
       return res.data;
@@ -121,22 +127,17 @@ export const ViolationServiceProvider = {
     }
   },
 
-  async saveFinalResults(eventId: number, finalData: {
-    team_id: number;
-    final_total: number;
-    final_rank: number;
-    violations: string[];
-  }[]) {
-    try {
-      const res = await axios.post(
-        Api.getUriFor(`/api/events/${eventId}/final-results`),
-        { results: finalData },
-        { headers: Api.authedHeader() }
-      );
-      return res.data;
-    } catch (error) {
-      console.error("Error saving final results:", error);
-      throw error;
-    }
+  async saveFinalResults(eventId: number, finalData: { team_id: number; final_total: number; final_rank: number; violations: string[]; }[]) {
+    // try {
+    //   const res = await axios.post(
+    //     Api.getUriFor(`/api/events/${eventId}/final-results`),
+    //     { results: finalData },
+    //     { headers: Api.authedHeader() }
+    //   );
+    //   return res.data;
+    // } catch (error) {
+    //   console.error("Error saving final results:", error);
+    //   throw error;
+    // }
   }
 };

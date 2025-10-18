@@ -5,24 +5,24 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\Violation;
 use App\Models\Admin\Event;
+use App\Models\AppliedViolation;
 use Illuminate\Http\Request;
 
 class ViolationController extends Controller
 {
     public function index()
     {
-        $violations = Violation::with(['event', 'team'])->get()->map(function ($v) {
+        $violations = Violation::get()->map(function ($v) {
             return [
                 'id' => $v->id,
                 'violationName' => $v->name,
                 'description' => $v->description,
-                'deduction' => $v->deduction,
+                'deduction' => $v->deduction,  
                 'category' => $v->category,
                 'event_id' => $v->event_id,
                 'eventName' => $v->event ? $v->event->event_name : null,
-                'team_id' => $v->team_id,
-                'team_name' => $v->team ? ($v->team->name ?? null) : null,
                 'created_at' => $v->created_at,
+                'updated_at' => $v->updated_at
             ];
         });
 
@@ -38,7 +38,6 @@ class ViolationController extends Controller
             'category' => 'nullable|string|max:255',
             'event_id' => 'nullable|integer|exists:events,id',
             'eventName' => 'nullable|string',
-            'team_id' => 'nullable|integer|exists:teams,id',
         ]);
 
         $eventId = $request->input('event_id');
@@ -53,7 +52,6 @@ class ViolationController extends Controller
         }
 
         $violation = Violation::create([
-            'team_id' => $request->input('team_id'),
             'event_id' => $eventId,
             'name' => $request->input('violationName'),
             'description' => $request->input('description'),
@@ -69,7 +67,6 @@ class ViolationController extends Controller
             'category' => $violation->category,
             'event_id' => $violation->event_id,
             'eventName' => $violation->event ? $violation->event->event_name : ($eventName ?? null),
-            'team_id' => $violation->team_id,
         ], 201);
     }
 
@@ -83,7 +80,6 @@ class ViolationController extends Controller
             'category' => $violation->category,
             'event_id' => $violation->event_id,
             'eventName' => $violation->event ? $violation->event->event_name : null,
-            'team_id' => $violation->team_id,
         ]);
     }
 
@@ -96,7 +92,6 @@ class ViolationController extends Controller
             'category' => 'nullable|string|max:255',
             'event_id' => 'nullable|integer|exists:events,id',
             'eventName' => 'nullable|string',
-            'team_id' => 'nullable|integer|exists:teams,id',
         ]);
 
         $eventId = $request->input('event_id');
@@ -111,7 +106,6 @@ class ViolationController extends Controller
         }
 
         $violation->update([
-            'team_id' => $request->input('team_id'),
             'event_id' => $eventId,
             'name' => $request->input('violationName'),
             'description' => $request->input('description'),
@@ -127,7 +121,6 @@ class ViolationController extends Controller
             'category' => $violation->category,
             'event_id' => $violation->event_id,
             'eventName' => $violation->event ? $violation->event->event_name : ($eventName ?? null),
-            'team_id' => $violation->team_id,
         ]);
     }
 
@@ -141,4 +134,66 @@ class ViolationController extends Controller
     {
         return response()->json(['count' => Violation::count()]);
     }
+
+    public function getViolationsOfEvent(Event $event){
+
+        $team_violation = AppliedViolation::with('violation')->where('event_id', $event->id)->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $team_violation
+        ]);
+
+    }
+
+    public function assignViolationToTeam(Request $request)
+    {
+        $request->validate([
+            'team_id' => 'required|integer|exists:teams,id',
+            'event_id' => 'required|integer|exists:events,id',
+            'violations' => 'required|array|min:1',
+            'violations.*.violation_id' => 'required|integer|exists:violations,id',
+        ],[  //Courtesy of my Best Friend, ChatGPT
+            'team_id.required' => 'Team ID is required.',
+            'team_id.exists' => 'The specified team does not exist.',
+            'event_id.required' => 'Event ID is required.',
+            'event_id.exists' => 'The specified event does not exist.',
+            'violations.required' => 'At least one violation must be provided.',
+            'violations.array' => 'Violations must be sent as an array.',
+            'violations.min' => 'You must provide at least one violation.',
+            'violations.*.violation_id.required' => 'Each violation entry must include a violation_id.',
+            'violations.*.violation_id.exists' => 'One or more specified violations do not exist.',
+        ]);
+
+        $teamId = $request->team_id;
+        $eventId = $request->event_id;
+        $violations = $request->violations;
+
+        $created = [];
+        $skipped = [];
+
+        foreach ($violations as $violation) {
+            $exists = AppliedViolation::where('team_id', $teamId)
+                ->where('event_id', $eventId)
+                ->where('violation_id', $violation['violation_id'])
+                ->exists();
+
+            if ($exists) {
+                $skipped[] = $violation['violation_id'];
+                continue;
+            }
+
+            $created[] = AppliedViolation::create([
+                'team_id' => $teamId,
+                'event_id' => $eventId,
+                'violation_id' => $violation['violation_id'],
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $created,
+        ], 201);
+    }
+
 }

@@ -55,10 +55,17 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get('/violations/applied/{event}', [ViolationController::class, 'getViolationsOfEvent']);
+    Route::post('/violations/apply', [ViolationController::class, 'assignViolationToTeam']);
+
     Route::get('/violations', [ViolationController::class, 'index']);
     Route::post('/violations', [ViolationController::class, 'store']);
     Route::get('/violations/count', [ViolationController::class, 'count']);   
     Route::get('/violations/{violation}', [ViolationController::class, 'show']);
     Route::put('/violations/{violation}', [ViolationController::class, 'update']);
     Route::delete('/violations/{violation}', [ViolationController::class, 'destroy']);
+
+
+    
 });

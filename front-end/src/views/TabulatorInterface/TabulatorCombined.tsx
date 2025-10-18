@@ -174,6 +174,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
    {openModalIndex !== null && (
     <AddViolationOverlay
      onClose={() => setOpenModalIndex(null)}
+     
      onSave={(violations) => handleAddViolation(openModalIndex, violations, teams, event)}
     />
    )}
