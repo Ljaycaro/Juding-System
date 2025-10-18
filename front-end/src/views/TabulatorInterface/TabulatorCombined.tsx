@@ -20,6 +20,8 @@ import type { ViolationModel } from "../../models/ViolationModels";
 import { ViolationServiceProvider } from "../../api/ViolationServiceProvider";
 import { ConfirmPopupModal } from "../../components/PopupModal";
 import { useNavigate } from "react-router-dom";
+import { useViolationFunctions } from "../../hooks/useViolationFunctions";
+import { useConsolidatedReportExport } from "../../hooks/useConsolidatedReportExport";
 
 type Props = {
  event: IEventModel;
@@ -31,15 +33,13 @@ type Props = {
 
 export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEventScores }: Props) => {
 
-
-  const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
   const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
   const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<OverallTeamRank[]>([]);
   const [isAcademicEvent, setIsAcademicEvent] = useState(false);
-  const [violationsList, setViolationsList] = useState<ViolationModel[]>([]);
-  const [teamViolations, setTeamViolations] = useState<{[teamId: number]: { violations: string[]; totalDeduction: number }}>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const {_rankTeams, _overallTeamRank} = useRankTeam();
+  const {teamViolations, violationsList, openModalIndex, setOpenModalIndex, fetchViolations, handleAddViolation} = useViolationFunctions();
+  const { handleSaveRedirect, handleExportPDF } = useConsolidatedReportExport();
   const navigate = useNavigate();
 
   useEffect( () => {
@@ -51,125 +51,11 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
     setIsAcademicEvent(isAcademicEvent);
     setOverallTeamRanksInitial(overallTeamRanks);
 
-    const fetchViolations = async () => {
-   try {
-      const allViolations = await ViolationServiceProvider.getViolations();
-      setViolationsList(allViolations);
-
-      const savedTeamViolations =
-      (await ViolationServiceProvider.getTeamViolations(event.id)) || [];
-      const mapped = savedTeamViolations.reduce((acc, t) => {
-      const totalDeduction = t.violations.reduce((sum, vName) => {
-        const violation = allViolations.find((v) => v.violationName === vName);
-        return sum + (violation?.deduction ?? 0);
-      }, 0);
-      acc[t.team_id] = { violations: t.violations, totalDeduction };
-      return acc;
-      }, {} as { [teamId: number]: { violations: string[]; totalDeduction: number } });
-
-      setTeamViolations(mapped);
-    } catch (err) {
-      console.error("Failed to fetch violations or team violations", err);
-    }
-    };
-    fetchViolations();
+    fetchViolations(event);
 
   }, [judges, teams, eventCriteria, judgeEventScores]);
 
- const handleAddViolation = async (
-  index: number,
-  selectedViolations: string[]
- ) => {
-  const team = teams[index];
-  if (!team) return;
 
-  const totalDeduction = selectedViolations.reduce((sum, vName) => {
-   const violation = violationsList.find((v) => v.violationName === vName);
-   return sum + (violation?.deduction ?? 0);
-  }, 0);
-
-  setTeamViolations((prev) => ({
-   ...prev,
-   [team.id]: { violations: selectedViolations, totalDeduction },
-  }));
-
-  setOpenModalIndex(null);
-
-  try {
-   await ViolationServiceProvider.saveTeamViolations({
-    event_id: event.id,
-    team_id: team.id,
-    violations: selectedViolations,
-   });
-  } catch (err) {
-   console.error("Failed to save team violations", err);
-  }
- };
-
- const handleExportPDF = () => {
-  const eventTitle =
-   document.querySelector("h2")?.textContent || "Event Report";
-  const element = document.getElementById("pdf-content");
-
-  const header = document.getElementById("pdf-header");
-  if (header) header.style.display = "block";
-
-  const options = {
-   margin: 0.5,
-   filename: `${eventTitle}_Results.pdf`,
-   image: { type: "jpeg", quality: 0.98 },
-   html2canvas: { scale: 2 },
-   jsPDF: { unit: "in", format: "a4", orientation: "landscape" },
-  };
-
-  if (element) {
-   (html2pdf() as any)
-    .set(options)
-    .from(element)
-    .save()
-    .then(() => {
-     if (header) header.style.display = "none";
-    });
-  }
- };
-
- const finalTotalsWithTeams = teams.map((team) => {
-  const initialTeamRank = overallTeamRanksInitial?.find(
-   (rank) => rank.team_id === team.id
-  );
-  const basePoints =
-   (event.event_type === "Major"
-    ? MajorEventScore[initialTeamRank?.team_rank]
-    : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
-  const totalDeduction = teamViolations[team.id]?.totalDeduction ?? 0;
-  const finalTotal = basePoints - totalDeduction;
-  return { teamId: team.id, finalTotal };
- });
-
- const sortedByPoints = finalTotalsWithTeams.sort(
-  (a, b) => b.finalTotal - a.finalTotal
- );
- const finalRanks: { [teamId: number]: number } = {};
- sortedByPoints.forEach((t, idx) => (finalRanks[t.teamId] = idx + 1));
-
- const handleSaveRedirect = async () => {
-  try {
-   const finalData = teams.map((team) => ({
-    team_id: team.id,
-    final_total: finalTotalsWithTeams.find((t) => t.teamId === team.id)
-     ?.finalTotal,
-    final_rank: finalRanks[team.id],
-    violations: teamViolations[team.id]?.violations || [],
-   }));
-
-   await ViolationServiceProvider.saveFinalResults(event.id, finalData);
-
-   setShowConfirmModal(false);
-   navigate("/tabulator/dashboard");
-  } catch (err) {
-   console.error("Failed to save final results", err);
-  }
- };
 
  return (
   <div>
@@ -209,13 +95,8 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
               {teams?.map((team, idx) => {
                 const initialTeamRank = overallTeamRanksInitial?.find((rank) => rank.team_id == team.id);
 
-                //const totalJudgesScoreInitial = (event.event_type == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank];
                 const initialRank = initialTeamRank?.team_rank;
 
-
-                //Subtract violations!
-                //initial teamRank for now...
-                //console.info("EVENT Level: " + event.event_level);
                 const teamViolationData = teamViolations[team.id];
                 const totalDeduction = teamViolationData?.totalDeduction ?? 0;
                 const initialPoints = (event.event_level == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank] ?? 0;
@@ -293,7 +174,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
    {openModalIndex !== null && (
     <AddViolationOverlay
      onClose={() => setOpenModalIndex(null)}
-     onSave={(violations) => handleAddViolation(openModalIndex, violations)}
+     onSave={(violations) => handleAddViolation(openModalIndex, violations, teams, event)}
     />
    )}
 
