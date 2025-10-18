@@ -46,9 +46,9 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
     const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores?.find(score=> parseFloat(score.judge_id) == judge.id)?.team_scores));
     
     setJudgeTeamRanks(teamRanksPerJudge);
-
+    const isAcademicEvent = event.event_type == 'Academic Events';
     const overallTeamRanks = _overallTeamRank(teamRanksPerJudge, isAcademicEvent);
-
+    setIsAcademicEvent(isAcademicEvent);
     setOverallTeamRanksInitial(overallTeamRanks);
 
     const fetchViolations = async () => {
