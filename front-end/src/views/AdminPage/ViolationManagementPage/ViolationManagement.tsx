@@ -6,58 +6,34 @@ import { Edit, Trash, ShieldCross } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import { useEffect, useState } from "react";
 import EditViolationOverlay from "./EditViolationOverlay";
-import { ViolationServiceProvider } from "../../../api/ViolationServiceProvider";
 import NewViolationOverlay from "./NewVIolationOverlay";
+import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
+import type { IEventModel } from "../../../models/EventModels";
+import  { ViolationServiceProvider } from "../../../api/ViolationServiceProvider";
+import  { type ViolationModel } from "../../../models/ViolationModels";
 
-export type Violation = {
-  id?: number;
-  violationName: string;
-  description: string;
-  deduction: number;
-  category?: string;
-  eventName: string;
-  event_id?: number;
-};
 
-type EventItem = {
-  id: number;
-  event_name: string;
-};
 
 export const ViolationManagement = () => {
-  const [violations, setViolations] = useState<Violation[]>([]);
-  const [events, setEvents] = useState<EventItem[]>([]);
+  const [violations, setViolations] = useState<ViolationModel[]>([]);
+  const [events, setEvents] = useState<IEventModel[]>([]);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingViolationIndex, setEditingViolationIndex] = useState<number | null>(null);
-  const [violationToEdit, setViolationToEdit] = useState<Violation | null>(null);
+  const [violationToEdit, setViolationToEdit] = useState<ViolationModel | null>(null);
 
   const loadViolations = async () => {
     const data = await ViolationServiceProvider.getViolations();
-    setViolations(
-      data.map((v) => ({
-        id: v.id,
-        violationName: v.violationName, 
-        description: v.description,
-        deduction: v.deduction,
-        category: v.category,
-        eventName: v.eventName ?? "",
-        event_id: (v as any).event_id,
-      }))
-    );
+    setViolations(data);
   };
 
   const loadEvents = async () => {
-    try {
-      const res = await fetch("/api/events", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      const data = await res.json();
-      const eventsArray = Array.isArray(data) ? data : data.data ?? [];
-      setEvents(eventsArray);
-    } catch (e) {
-      console.error("Failed to fetch events", e);
+    try{
+      const events = await EventsServiceProvider.getEvents();
+      setEvents(events);
+    }catch(e : any){
+      console.error(e);5
     }
   };
 
@@ -66,7 +42,7 @@ export const ViolationManagement = () => {
     loadEvents();
   }, []);
 
-  const handleAddViolation = async (newViolation: Violation) => {
+  const handleAddViolation = async (newViolation: ViolationModel) => {
     const eventObj = events.find((e) => e.event_name === newViolation.eventName);
     const created = await ViolationServiceProvider.createViolation({
       violationName: newViolation.violationName,
@@ -96,13 +72,13 @@ export const ViolationManagement = () => {
     setViolations(violations.filter((_, i) => i !== index));
   };
 
-  const handleEditClick = (violation: Violation, idx: number) => {
+  const handleEditClick = (violation: ViolationModel, idx: number) => {
     setEditingViolationIndex(idx);
     setViolationToEdit({ ...violation }); 
     setShowEditModal(true);
   };
 
-  const handleUpdateViolation = async (updatedViolation: Violation, index: number) => {
+  const handleUpdateViolation = async (updatedViolation: ViolationModel, index: number) => {
     const eventObj = events.find((e) => e.event_name === updatedViolation.eventName);
     if (!updatedViolation.id) return;
 
@@ -139,7 +115,7 @@ export const ViolationManagement = () => {
 
       <div className="d-flex w-100 flex-column align-items-center">
         <div className="w-100 d-flex justify-content-center">
-          <h1 className="my-5 bold">Violation Management</h1>
+          <h1 className="my-87(UI7/*) bold">Violation Management</h1>
         </div>
         <Container>
           <Row>
@@ -237,7 +213,6 @@ export const ViolationManagement = () => {
         show={showAddModal}
         handleClose={() => setShowAddModal(false)}
         onSave={handleAddViolation}
-
       />
 
       <EditViolationOverlay

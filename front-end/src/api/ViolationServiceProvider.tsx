@@ -1,17 +1,6 @@
 import axios from "axios";
 import { Api } from "./api";
-
-export interface ViolationModel {
-  id: number;
-  violationName: string;
-  description: string;
-  deduction: number;
-  category?: string;
-  event_id?: number | null;
-  eventName?: string;
-  created_at?: string;
-  updated_at?: string;
-}
+import type { ViolationModel } from "../models/ViolationModels";
 
 export interface TeamViolationPayload {
   event_id: number;
@@ -26,21 +15,8 @@ export const ViolationServiceProvider = {
         headers: Api.authedHeader(),
       });
 
-      const data: any[] = Array.isArray(res.data)
-        ? res.data
-        : res.data?.data ?? [];
+      return res.data;
 
-      return data.map((v) => ({
-        id: v.id,
-        violationName: v.violationName ?? v.name,
-        description: v.description ?? "",
-        deduction: Number(v.deduction ?? 0),
-        category: v.category ?? "",
-        event_id: v.event_id ?? null,
-        eventName: v.eventName ?? v.event?.event_name ?? "",
-        created_at: v.created_at,
-        updated_at: v.updated_at,
-      }));
     } catch (error) {
       console.error("Error fetching violations:", error);
       throw error;

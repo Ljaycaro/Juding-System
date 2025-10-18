@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Add } from "iconsax-reactjs";
 import styles from "./ViolationsManagement.module.css";
-import type { Violation } from "./ViolationManagement";
 import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 import type { IEventModel } from "../../../models/EventModels";
+import type { ViolationModel } from "../../../models/ViolationModels";
 
 type MultiSelectOption = {
   value: string;
@@ -15,7 +15,7 @@ type MultiSelectOption = {
 type NewViolationOverlayProps = {
   show: boolean;
   handleClose: () => void;
-  onSave: (violation: Violation) => void;
+  onSave: (violation: ViolationModel) => void;
 };
 
 function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayProps) {
@@ -60,12 +60,20 @@ function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayP
 
     const selectedEvent = events.find((e) => String(e.id) === selectedEventId);
 
+    // onSave({
+    //   violationName: violationName.trim(),
+    //   description: description.trim(),
+    //   deduction: Number(deduction),
+    //   eventName: selectedEvent?.event_name ?? "",
+    //   event_id: selectedEvent?.id,
+    // });
+
     onSave({
       violationName: violationName.trim(),
       description: description.trim(),
       deduction: Number(deduction),
-      eventName: selectedEvent?.event_name ?? "",
       event_id: selectedEvent?.id,
+      eventName: selectedEvent?.event_name ?? "",
     });
 
     setViolationName("");
@@ -100,7 +108,7 @@ function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayP
               placeholder="Enter Deduction"
               value={deduction}
               onChange={(e) =>
-                setDeduction(e.target.value === "" ? "" : Number(e.target.value))
+                {setDeduction(Math.abs(parseFloat(e.target.value))); console.log('set: ' + Math.abs(parseFloat(e.target.value)))}
               }
             />
           </Col>
