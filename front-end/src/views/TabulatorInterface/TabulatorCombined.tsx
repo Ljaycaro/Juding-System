@@ -3,19 +3,31 @@ import { AddCircle } from "iconsax-reactjs";
 import html2pdf from "html2pdf.js";
 import styles from "./TabulatorDashboard.module.css";
 import { AddViolationOverlay } from "./AddViolationOverlay";
-import { type IEventModel, type IEventCriteriaModel, MajorEventScore, MinorEventScore } from "../../models/EventModels";
+import {
+ type IEventModel,
+ type IEventCriteriaModel,
+ MajorEventScore,
+ MinorEventScore,
+} from "../../models/EventModels";
 import type { JudgeModel, JudgeEventModel } from "../../models/JudgeModels";
 import type { ITeamModel } from "../../models/TeamModels";
-import { useRankTeam, type JudgeTeamRank, type OverallTeamRank } from "../../hooks/useRankTeam";
+import {
+ useRankTeam,
+ type JudgeTeamRank,
+ type OverallTeamRank,
+} from "../../hooks/useRankTeam";
+import type { ViolationModel } from "../../models/ViolationModels";
+import { ViolationServiceProvider } from "../../api/ViolationServiceProvider";
+import { ConfirmPopupModal } from "../../components/PopupModal";
+import { useNavigate } from "react-router-dom";
 
 type Props = {
-  event : IEventModel
-  judges : JudgeModel[]
-  teams : ITeamModel[]
-  eventCriteria : IEventCriteriaModel[]
-  judgeEventScores : JudgeEventModel[]
+ event: IEventModel;
+ judges: JudgeModel[];
+ teams: ITeamModel[];
+ eventCriteria: IEventCriteriaModel[];
+ judgeEventScores: JudgeEventModel[];
 };
-
 
 export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEventScores }: Props) => {
 
@@ -24,62 +36,151 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
   const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
   const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<OverallTeamRank[]>([]);
   const [isAcademicEvent, setIsAcademicEvent] = useState(false);
+  const [violationsList, setViolationsList] = useState<ViolationModel[]>([]);
+  const [teamViolations, setTeamViolations] = useState<{[teamId: number]: { violations: string[]; totalDeduction: number }}>({});
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const {_rankTeams, _overallTeamRank} = useRankTeam();
+  const navigate = useNavigate();
 
   useEffect( () => {
     const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores?.find(score=> parseFloat(score.judge_id) == judge.id)?.team_scores));
-    const isAcademicEvent = event.event_type == 'Academic Events';
+    
     setJudgeTeamRanks(teamRanksPerJudge);
-    setIsAcademicEvent(isAcademicEvent)
+
     const overallTeamRanks = _overallTeamRank(teamRanksPerJudge, isAcademicEvent);
 
     setOverallTeamRanksInitial(overallTeamRanks);
-    
+
+    const fetchViolations = async () => {
+   try {
+      const allViolations = await ViolationServiceProvider.getViolations();
+      setViolationsList(allViolations);
+
+      const savedTeamViolations =
+      (await ViolationServiceProvider.getTeamViolations(event.id)) || [];
+      const mapped = savedTeamViolations.reduce((acc, t) => {
+      const totalDeduction = t.violations.reduce((sum, vName) => {
+        const violation = allViolations.find((v) => v.violationName === vName);
+        return sum + (violation?.deduction ?? 0);
+      }, 0);
+      acc[t.team_id] = { violations: t.violations, totalDeduction };
+      return acc;
+      }, {} as { [teamId: number]: { violations: string[]; totalDeduction: number } });
+
+      setTeamViolations(mapped);
+    } catch (err) {
+      console.error("Failed to fetch violations or team violations", err);
+    }
+    };
+    fetchViolations();
+
   }, [judges, teams, eventCriteria, judgeEventScores]);
 
-  const handleAddViolation = (index: number, violations: string[]) => {
-    // const updated = [...combinedData];
-    // updated[index].violation = violations;
-    // setCombinedData(updated);
-    // setOpenModalIndex(null);
+ const handleAddViolation = async (
+  index: number,
+  selectedViolations: string[]
+ ) => {
+  const team = teams[index];
+  if (!team) return;
+
+  const totalDeduction = selectedViolations.reduce((sum, vName) => {
+   const violation = violationsList.find((v) => v.violationName === vName);
+   return sum + (violation?.deduction ?? 0);
+  }, 0);
+
+  setTeamViolations((prev) => ({
+   ...prev,
+   [team.id]: { violations: selectedViolations, totalDeduction },
+  }));
+
+  setOpenModalIndex(null);
+
+  try {
+   await ViolationServiceProvider.saveTeamViolations({
+    event_id: event.id,
+    team_id: team.id,
+    violations: selectedViolations,
+   });
+  } catch (err) {
+   console.error("Failed to save team violations", err);
+  }
+ };
+
+ const handleExportPDF = () => {
+  const eventTitle =
+   document.querySelector("h2")?.textContent || "Event Report";
+  const element = document.getElementById("pdf-content");
+
+  const header = document.getElementById("pdf-header");
+  if (header) header.style.display = "block";
+
+  const options = {
+   margin: 0.5,
+   filename: `${eventTitle}_Results.pdf`,
+   image: { type: "jpeg", quality: 0.98 },
+   html2canvas: { scale: 2 },
+   jsPDF: { unit: "in", format: "a4", orientation: "landscape" },
   };
 
-  // PDF Export Function
-  const handleExportPDF = () => {
-    const eventTitle = document.querySelector("h2")?.textContent || "Event Report";
-    const element = document.getElementById("pdf-content");
+  if (element) {
+   (html2pdf() as any)
+    .set(options)
+    .from(element)
+    .save()
+    .then(() => {
+     if (header) header.style.display = "none";
+    });
+  }
+ };
 
-    const header = document.getElementById("pdf-header");
-    if (header) header.style.display = "block"; // show only during export
+ const finalTotalsWithTeams = teams.map((team) => {
+  const initialTeamRank = overallTeamRanksInitial?.find(
+   (rank) => rank.team_id === team.id
+  );
+  const basePoints =
+   (event.event_type === "Major"
+    ? MajorEventScore[initialTeamRank?.team_rank]
+    : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
+  const totalDeduction = teamViolations[team.id]?.totalDeduction ?? 0;
+  const finalTotal = basePoints - totalDeduction;
+  return { teamId: team.id, finalTotal };
+ });
 
-    const options = {
-      margin: 0.5,
-      filename: `${eventTitle}_Results.pdf`,
-      image: { type:"jpeg", quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: "in", format: "a4", orientation: "landscape" },
-    };
+ const sortedByPoints = finalTotalsWithTeams.sort(
+  (a, b) => b.finalTotal - a.finalTotal
+ );
+ const finalRanks: { [teamId: number]: number } = {};
+ sortedByPoints.forEach((t, idx) => (finalRanks[t.teamId] = idx + 1));
 
-    if (element) {
-      (html2pdf() as any)
-        .set(options)
-        .from(element)
-        .save()
-        .then(() => {
-          if (header) header.style.display = "none"; // hide again after export
-        });
-    }
-  };
+ const handleSaveRedirect = async () => {
+  try {
+   const finalData = teams.map((team) => ({
+    team_id: team.id,
+    final_total: finalTotalsWithTeams.find((t) => t.teamId === team.id)
+     ?.finalTotal,
+    final_rank: finalRanks[team.id],
+    violations: teamViolations[team.id]?.violations || [],
+   }));
 
-  return (
-    <div>
-      <div id="pdf-content">
-        {/* Hidden header for PDF only */}
-        <div id="pdf-header" className={styles["pdf-header"]}>
-          <h3 style={{ color: "#A7080A", fontWeight: "bold" }}>
-            {document.querySelector("h2")?.textContent || "Event Title"}
-          </h3>
-        </div>
+   await ViolationServiceProvider.saveFinalResults(event.id, finalData);
+
+   setShowConfirmModal(false);
+   navigate("/tabulator/dashboard");
+  } catch (err) {
+   console.error("Failed to save final results", err);
+  }
+ };
+
+ return (
+  <div>
+   <div id="pdf-content">
+    <div
+     id="pdf-header"
+     className={styles["pdf-header"]}>
+     <h3 style={{ color: "#A7080A", fontWeight: "bold" }}>
+      {document.querySelector("h2")?.textContent || "Event Title"}
+     </h3>
+    </div>
 
         {/* Table */}
         <div className={`${styles["table-container"]}`}>
@@ -115,7 +216,10 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                 //Subtract violations!
                 //initial teamRank for now...
                 //console.info("EVENT Level: " + event.event_level);
-                const finalTotal = ((event.event_level == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
+                const teamViolationData = teamViolations[team.id];
+                const totalDeduction = teamViolationData?.totalDeduction ?? 0;
+                const initialPoints = (event.event_level == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank] ?? 0;
+                const finalTotal = (initialPoints - totalDeduction);
                 const finalRank = initialTeamRank?.team_rank;
 
                 let hasScores = !!judgeTeamRanks?.find(rank => rank.judge_id == judges[0].id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
@@ -172,21 +276,35 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
         </div>
       </div>
 
-      {/* Action Buttons (right side) */}
-      <div className={styles.actionButtons}>
-        <button onClick={handleExportPDF} className={styles.exportBtn}>
-          Export PDF
-        </button>
-        <button className={styles["open-button"]}>Save</button>
-      </div>
+   {/* Action Buttons */}
+   <div className={styles.actionButtons}>
+    <button
+     onClick={handleExportPDF}
+     className={styles.exportBtn}>
+     Export PDF
+    </button>
+    <button
+     className={styles["open-button"]}
+     onClick={() => setShowConfirmModal(true)}>
+     Save
+    </button>
+   </div>
 
-      {/* Overlay Modal */}
-      {openModalIndex !== null && (
-        <AddViolationOverlay
-          onClose={() => setOpenModalIndex(null)}
-          onSave={(violations) => handleAddViolation(openModalIndex, violations)}
-        />
-      )}
-    </div>
-  );
+   {openModalIndex !== null && (
+    <AddViolationOverlay
+     onClose={() => setOpenModalIndex(null)}
+     onSave={(violations) => handleAddViolation(openModalIndex, violations)}
+    />
+   )}
+
+   {showConfirmModal && (
+    <ConfirmPopupModal
+     title="Confirmation"
+     description="Are you sure you want to go back to the dashboard? Violations are already saved."
+     onConfirm={handleSaveRedirect}
+     onCancel={() => setShowConfirmModal(false)}
+    />
+   )}
+  </div>
+ );
 };
