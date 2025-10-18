@@ -1,5 +1,5 @@
 export interface ViolationModel {
-  id: number;
+  id?: number;
   violationName: string;
   description?: string;
   deduction: number;
