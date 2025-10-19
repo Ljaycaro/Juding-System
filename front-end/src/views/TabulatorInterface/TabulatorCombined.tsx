@@ -21,7 +21,7 @@ import type { ViolationModel } from "../../models/ViolationModels";
 import { ViolationServiceProvider } from "../../api/ViolationServiceProvider";
 import { ConfirmPopupModal } from "../../components/PopupModal";
 import { useNavigate } from "react-router-dom";
-import { useViolationFunctions } from "../../hooks/useViolationFunctions";
+import { type TeamViolationDeduction, useViolationFunctions } from "../../hooks/useViolationFunctions";
 import { useConsolidatedReportExport } from "../../hooks/useConsolidatedReportExport";
 
 type Props = {
@@ -31,13 +31,15 @@ type Props = {
  eventCriteria: IEventCriteriaModel[];
  judgeEventScores: JudgeEventModel[];
  teamViolations,
+ violationList,
   handleAddViolation,
-   openModalIndex,
-    setOpenModalIndex
+  openModalIndex,
+  setOpenModalIndex
 };
 
-export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEventScores, teamViolations, handleAddViolation, openModalIndex, setOpenModalIndex}: Props) => {
+export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEventScores, teamViolations, violationList, handleAddViolation, openModalIndex, setOpenModalIndex}: Props) => {
 
+  const [selectedTeamIdViolationModal, setSelectedTeamIdViolationModal] = useState<number>();
   const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
   const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<ConsolidatedRow[]>([]);
   //const [overallTeamRanksFinal, setOverallTeamRanksFinal] = useState<ConsolidatedRow[]>([]);
@@ -146,7 +148,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                               <td>{initialRank}</td>
                               <td className="text-center">
                                 <button
-                                  onClick={() => setOpenModalIndex(idx)}
+                                  onClick={() => {setOpenModalIndex(idx); setSelectedTeamIdViolationModal(team.id)}}
                                   className="btn p-2 border-0 bg-transparent"
                                 >
                                   <AddCircle size="22" />
@@ -189,7 +191,9 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
    {openModalIndex !== null && (
     <AddViolationOverlay
      onClose={() => setOpenModalIndex(null)}
-     
+     team_id={selectedTeamIdViolationModal}
+     team_violation={teamViolations}
+     violations={violationList ?? []}
      onSave={(violations) => handleAddViolation(openModalIndex, violations, teams, event)}
     />
    )}

@@ -2,32 +2,45 @@ import { useEffect, useState } from "react";
 import styles from "./TabulatorDashboard.module.css";
 import { ViolationServiceProvider } from "../../api/ViolationServiceProvider";
 import type { ViolationModel } from "../../models/ViolationModels"; // type-only import
+import type { TeamViolationDeduction } from "../../hooks/useViolationFunctions";
 
 type AddViolationOverlayProps = {
   onClose: () => void;
   onSave: (violations_id: number[]) => void;
+  team_id : number,
+  team_violation : TeamViolationDeduction
+  violations : ViolationModel[]
 };
 
-export const AddViolationOverlay = ({ onClose, onSave }: AddViolationOverlayProps) => {
-  const [violations, setViolations] = useState<ViolationModel[]>([]);
+export const AddViolationOverlay = ({ onClose, onSave , team_id, team_violation, violations}: AddViolationOverlayProps) => {
+  //const [violations, setViolations] = useState<ViolationModel[]>([]);
   const [selectedViolations, setSelectedViolations] = useState<number[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [disableViolations, setDisableViolations] = useState<number[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchViolations = async () => {
-      try {
-        const data = await ViolationServiceProvider.getViolations();
-        setViolations(data);
-      } catch (err) {
-        console.error(err);
-        setError("Failed to load violations.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchViolations();
-  }, []);
+    // const fetchViolations = async () => {
+    //   try {
+    //     const data = await ViolationServiceProvider.getViolations();
+    //     setViolations(data);
+    //   } catch (err) {
+    //     console.error(err);
+    //     setError("Failed to load violations.");
+    //   } finally {
+    //     setLoading(false);
+    //   }
+    // };
+    // fetchViolations();
+
+    if(!!team_violation[team_id]){
+      const violations = team_violation[team_id];
+      setDisableViolations(violations.violation_ids);
+      console.log(violations);
+    }
+
+
+  }, [team_id, team_id, violations]);
 
   const toggleViolation = (id: number) => {
     setSelectedViolations((prev) =>
@@ -72,14 +85,15 @@ export const AddViolationOverlay = ({ onClose, onSave }: AddViolationOverlayProp
         <div className={styles.checkboxContainer}>
           {violations.length > 0 ? (
             violations.map((v) => (
-              <label key={v.id} className={styles.checkboxLabel}>
+              <label key={v.id} className={`${styles.checkboxLabel} ${!!disableViolations.find((id) => id == v.id) ? 'text-muted' : ''}`}>
                 <input
                   type="checkbox"
                   checked={selectedViolations.includes(v.id)}
                   onChange={() => toggleViolation(v.id)}
                   className={styles.checkbox}
+                  disabled={!!disableViolations.find((id) => id == v.id)}
                 />
-                {v.violationName} — <span className="text-red-500">-{v.deduction}</span>
+                {v.violationName} — <span className={`text-red-500`}>-{v.deduction}</span>
               </label>
             ))
           ) : (

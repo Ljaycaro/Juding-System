@@ -25,7 +25,7 @@ export const useViolationFunctions = (event : IEventModel) => {
       try {
         const allViolations = await ViolationServiceProvider.getViolations();
         setViolationsList(allViolations);
-
+        console.log(allViolations);
         const savedTeamViolations = await ViolationServiceProvider.getEventTeamViolation(event.id);  
 
         let teamDeductions : TeamViolationDeduction = {};

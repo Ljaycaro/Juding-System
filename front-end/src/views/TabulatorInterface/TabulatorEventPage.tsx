@@ -78,6 +78,7 @@ export const TabulatorEventPage = () => {
               eventCriteria={eventCriteria}
               judgeEventScores={judgeEventScores} 
               teamViolations={teamViolations} 
+              violationList={violationsList}
               handleAddViolation={handleAddViolation} 
               openModalIndex={openModalIndex} 
               setOpenModalIndex={setOpenModalIndex}          />
