@@ -13,6 +13,7 @@ import type { JudgeModel, JudgeEventModel } from "../../models/JudgeModels";
 import type { ITeamModel } from "../../models/TeamModels";
 import {
  useRankTeam,
+ type ConsolidatedRow,
  type JudgeTeamRank,
  type OverallTeamRank,
 } from "../../hooks/useRankTeam";
@@ -29,16 +30,20 @@ type Props = {
  teams: ITeamModel[];
  eventCriteria: IEventCriteriaModel[];
  judgeEventScores: JudgeEventModel[];
+ teamViolations,
+  handleAddViolation,
+   openModalIndex,
+    setOpenModalIndex
 };
 
-export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEventScores }: Props) => {
+export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEventScores, teamViolations, handleAddViolation, openModalIndex, setOpenModalIndex}: Props) => {
 
   const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
-  const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<OverallTeamRank[]>([]);
+  const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<ConsolidatedRow[]>([]);
+  //const [overallTeamRanksFinal, setOverallTeamRanksFinal] = useState<ConsolidatedRow[]>([]);
   const [isAcademicEvent, setIsAcademicEvent] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const {_rankTeams, _overallTeamRank} = useRankTeam();
-  const {teamViolations, violationsList, openModalIndex, setOpenModalIndex, fetchViolations, handleAddViolation} = useViolationFunctions();
+  const {_rankTeams, _overallTeamRank, _calculateAcademicCombined} = useRankTeam();
   const { handleSaveRedirect, handleExportPDF } = useConsolidatedReportExport();
   const navigate = useNavigate();
 
@@ -47,12 +52,13 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
     
     setJudgeTeamRanks(teamRanksPerJudge);
     const isAcademicEvent = event.event_type == 'Academic Events';
-    const overallTeamRanks = _overallTeamRank(teamRanksPerJudge, isAcademicEvent);
     setIsAcademicEvent(isAcademicEvent);
-    setOverallTeamRanksInitial(overallTeamRanks);
 
-    fetchViolations(event);
+    const overallTeamRanksInitial = _calculateAcademicCombined(event, judges, teamRanksPerJudge, teamViolations);
+    setOverallTeamRanksInitial(overallTeamRanksInitial);
 
+    // const overallTeamRanksFinal = _calculateAcademicCombined(event, overallTeamRanksInitial, teamViolations);
+    // setOverallTeamRanksFinal(overallTeamRanksFinal);
   }, [judges, teams, eventCriteria, judgeEventScores]);
 
 
@@ -95,13 +101,19 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
               {teams?.map((team, idx) => {
                 const initialTeamRank = overallTeamRanksInitial?.find((rank) => rank.team_id == team.id);
 
-                const initialRank = initialTeamRank?.team_rank;
+                const initialRank = initialTeamRank?.initial_rank;
 
-                const teamViolationData = teamViolations[team.id];
-                const totalDeduction = teamViolationData?.totalDeduction ?? 0;
-                const initialPoints = (event.event_level == 'Major') ? MajorEventScore[initialTeamRank?.team_rank] : MinorEventScore[initialTeamRank?.team_rank] ?? 0;
-                const finalTotal = (initialPoints - totalDeduction);
-                const finalRank = initialTeamRank?.team_rank;
+                // const teamViolationData = teamViolations[team.id];
+                // const totalDeduction = teamViolationData?.totalDeduction ?? 0;
+
+
+                //const finalTeamRankingAndScore = overallTeamRanksFinal?.find( (rank) => rank.team_id == team.id);
+                
+                //const finalTotal = finalTeamRankingAndScore?.total_points;
+                //const finalRank = finalTeamRankingAndScore?.team_rank;
+
+                const finalTotal = initialTeamRank?.final_total_points;
+                const finalRank = initialTeamRank?.final_rank;
 
                 let hasScores = !!judgeTeamRanks?.find(rank => rank.judge_id == judges[0].id && team.id == parseFloat(rank.judgedEventTeamScore.team_id));
                 return (
@@ -124,7 +136,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                           
                           }
 
-                          <td><b>{isAcademicEvent ? initialTeamRank.sum_of_ranks : `${(initialTeamRank.total_score_all_judge / judges.length).toFixed(2)}%`}</b></td>
+                          <td><b>{isAcademicEvent ? initialTeamRank?.sum_of_ranks_judge : `${(initialTeamRank?.initial_total_points).toFixed(2)}%`}</b></td>
                           {
                             isAcademicEvent ? 
                             <>

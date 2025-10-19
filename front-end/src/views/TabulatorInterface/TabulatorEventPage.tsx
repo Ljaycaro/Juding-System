@@ -5,11 +5,14 @@ import { TabulatorCombined } from "./TabulatorCombined";
 import { BackButton } from "../../components/BackButton";
 import styles from "./TabulatorDashboard.module.css";
 import { useTabulateJudgesScores } from "../../hooks/useTabulateJudgesScores";
+import { useViolationFunctions } from "../../hooks/useViolationFunctions";
 
 export const TabulatorEventPage = () => {
   const { id } = useParams<{ id: string }>();
   const [selectedTab, setSelectedTab] = useState<"judges" | "combined">("judges");
   const { event, teams, judges, eventCriteria, judgeEventScores, loading, error } = useTabulateJudgesScores(id);
+  const {teamViolations, violationsList, openModalIndex, setOpenModalIndex, fetchViolations, handleAddViolation} = useViolationFunctions(event);
+  
   const navigator = useNavigate();
 
   useEffect(() => {
@@ -69,12 +72,15 @@ export const TabulatorEventPage = () => {
           />
         ) : (
           <TabulatorCombined
-            event={event}
-            judges={judges}
-            teams={teams}
-            eventCriteria={eventCriteria}
-            judgeEventScores={judgeEventScores}
-          />
+              event={event}
+              judges={judges}
+              teams={teams}
+              eventCriteria={eventCriteria}
+              judgeEventScores={judgeEventScores} 
+              teamViolations={teamViolations} 
+              handleAddViolation={handleAddViolation} 
+              openModalIndex={openModalIndex} 
+              setOpenModalIndex={setOpenModalIndex}          />
         )}
       </div>
     </div>

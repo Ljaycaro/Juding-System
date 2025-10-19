@@ -139,11 +139,13 @@ class ViolationController extends Controller
 
         $team_violation = AppliedViolation::with('violation')->where('event_id', $event->id)->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $team_violation
-        ]);
+        return response()->json($team_violation);
+    }
 
+    public function getTeamDeductions(Event $event){
+        $team_violation = AppliedViolation::with('violation')->where('event_id', $event->id)->get();
+        //work on this tomorrow
+        return response()->json($team_violation);
     }
 
     public function assignViolationToTeam(Request $request)
@@ -190,10 +192,7 @@ class ViolationController extends Controller
             ]);
         }
 
-        return response()->json([
-            'success' => true,
-            'data' => $created,
-        ], 201);
+        return response()->json($created);
     }
 
 }
