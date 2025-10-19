@@ -250,6 +250,9 @@ export const useRankTeam = () => {
         
         for(let i = 0; i < teams.length; i++){
             console.error(teams[i])
+
+            //average the initial score here
+            teams[i].initial_total_points = teams[i].initial_total_points / judges.length;
             if(teams[i].judge_count == judges.length) finalizedTeams.push(teams[i]);
         }
 
@@ -264,8 +267,6 @@ export const useRankTeam = () => {
         let currentRank = 1;
 
         for(let i = 0; i < teams.length; i++){
-            //average the total scores
-            teams[i].initial_total_points /= judgesTeamRank.length;
 
             
             if(i > 0 && teams[i].sum_of_ranks_judge > teams[i-1].sum_of_ranks_judge) currentRank++;
@@ -302,10 +303,97 @@ export const useRankTeam = () => {
 
     }
 
-    const _computeInitialAcademics = () => {
+    const _calculateSocioCombined = (event : IEventModel, judges : JudgeModel[], judgesTeamRank : JudgeTeamRank[]) => {
+        let teams : ConsolidatedRow[] = [];
+
+        //calculate totalScores
+        console.error('---start----');
+        judgesTeamRank?.forEach( (rank) => {
+            //console.error(rank);
+            const teamId = parseFloat(rank.judgedEventTeamScore.team_id);
+
+            //is team added to `teams`?
+            let targetTeam : ConsolidatedRow = teams.find( (team) => team.team_id == teamId);
+            if(!targetTeam){
+                targetTeam = {
+                    team_id : parseFloat(rank.judgedEventTeamScore.team_id),
+                    sum_of_ranks_judge : 0,
+                    initial_rank : 0,
+                    initial_total_points : 0,
+                    final_total_points : 0, //violations is deducted from Major[initial_rank] / Minor[initial_rank]
+                    final_rank : 0,
+                    judge_count : 0
+                }
+
+                teams.push(targetTeam);
+            }
+
+            targetTeam.initial_total_points += rank.totalScore;
+            targetTeam.sum_of_ranks_judge += rank.rank;
+            targetTeam.judge_count++;
+            
+        });
+
+        console.error('---end----');
+
+        let finalizedTeams : ConsolidatedRow[] = [];
+
+        
+        for(let i = 0; i < teams.length; i++){
+            console.error(teams[i])
+
+            //average it here
+            teams[i].initial_total_points = teams[i].initial_total_points / judges.length;
+            if(teams[i].judge_count == judges.length) finalizedTeams.push(teams[i]);
+        }
+
+        teams = finalizedTeams;
+
+
+
+        //sort smallest to biggest, in terms of initial_total_points (average)
+        teams.sort( (a, b) => (b.initial_total_points - a.initial_total_points))
+
+        //calculate initial ranks and average the total score
+        let currentRank = 1;
+
+        for(let i = 0; i < teams.length; i++){
+            
+            if(i > 0 && teams[i].initial_total_points < teams[i-1].initial_total_points) currentRank++;
+
+
+            teams[i].initial_rank = currentRank;
+
+            const points = (event?.event_level == 'Major') ? MajorEventScore : MinorEventScore;
+            teams[i].final_total_points = points[teams[i].initial_rank];
+
+            //has violation
+            // if(!!appliedViolations[teams[i].team_id]){
+            //     const violations = appliedViolations[teams[i].team_id];
+
+            //     teams[i].final_total_points -= violations.totalDeduction;
+            // }
+        }
+
+        // //sort smallest to biggest, in terms of final_total_points
+        // teams.sort( (a, b) => (b.final_total_points - a.final_total_points))
+
+        // //calculate final ranks
+        // currentRank = 1;
+        // for(let i = 0; i < teams.length; i++){
+ 
+        //     if(i > 0 && teams[i].final_total_points < teams[i-1].final_total_points) currentRank++;
+
+        //     teams[i].final_rank = currentRank;
+
+        // }
+
+        
+        return teams;
 
     }
+
     
-    return {_rankTeams, _overallTeamRank, _calculateAcademicCombined};
+    return {_rankTeams, _overallTeamRank, _calculateAcademicCombined, _calculateSocioCombined};
 
 }
