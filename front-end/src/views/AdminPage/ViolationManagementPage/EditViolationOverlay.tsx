@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Edit } from "iconsax-reactjs";
 import styles from "./ViolationsManagement.module.css";
-import type { Violation } from "./ViolationManagement";
+
 
 import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
 import type { IEventModel } from "../../../models/EventModels";
+import type { ViolationModel } from "../../../models/ViolationModels";
 
 type MultiSelectOption = {
   value: string;
@@ -16,8 +17,8 @@ type MultiSelectOption = {
 type EditViolationOverlayProps = {
   show: boolean;
   handleClose: () => void;
-  onUpdate: (violation: Violation) => void;
-  violationToEdit: Violation | null;
+  onUpdate: (violation: ViolationModel) => void;
+  violationToEdit: ViolationModel | null;
 };
 
 function EditViolationOverlay({
