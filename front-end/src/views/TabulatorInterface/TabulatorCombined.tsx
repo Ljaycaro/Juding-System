@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AddCircle } from "iconsax-reactjs";
 import html2pdf from "html2pdf.js";
 import styles from "./TabulatorDashboard.module.css";
@@ -30,8 +30,8 @@ type Props = {
  teams: ITeamModel[];
  eventCriteria: IEventCriteriaModel[];
  judgeEventScores: JudgeEventModel[];
- teamViolations,
- violationList,
+ teamViolations : TeamViolationDeduction,
+ violationList : ViolationModel[],
   handleAddViolation,
   openModalIndex,
   setOpenModalIndex
@@ -48,6 +48,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
   const {_rankTeams, _overallTeamRank, _calculateAcademicCombined, _calculateSocioCombined} = useRankTeam();
   const { handleSaveRedirect, handleExportPDF } = useConsolidatedReportExport();
   const navigate = useNavigate();
+  const [showViolationNames, setShowViolationNames] = useState<boolean>(false);
 
   useEffect( () => {
     const teamRanksPerJudge = judges?.flatMap(judge=>_rankTeams(judge.id, judgeEventScores?.find(score=> parseFloat(score.judge_id) == judge.id)?.team_scores));
@@ -64,6 +65,14 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
   }, [judges, teams, eventCriteria, judgeEventScores]);
 
 
+
+  function showViolation(): void {
+    setShowViolationNames(true);
+  }
+
+  function hideViolation(): void {
+    setShowViolationNames(false);
+  }
 
  return (
   <div>
@@ -151,7 +160,11 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
                                   onClick={() => {setOpenModalIndex(idx); setSelectedTeamIdViolationModal(team.id)}}
                                   className="btn p-2 border-0 bg-transparent"
                                 >
-                                  <AddCircle size="22" />
+                                  { !showViolationNames ? <AddCircle size="22" /> : 
+                                    <>
+                                      <p style={{fontSize : '12px', whiteSpace: "pre-line", color : 'red'}}>{!!teamViolations[team.id] ? `${teamViolations[team.id]?.violation_ids?.map( vId => violationList?.find(v => v.id == vId)?.violationName)?.join('\n')}` : ''}</p>
+                                    </>
+                                  }
                                 </button>
 
                               </td>
@@ -177,7 +190,7 @@ export const TabulatorCombined = ({ event, judges, teams, eventCriteria, judgeEv
    {/* Action Buttons */}
    <div className={styles.actionButtons}>
     <button
-     onClick={handleExportPDF}
+     onClick={() => handleExportPDF(judges, showViolation, hideViolation)}
      className={styles.exportBtn}>
      Export PDF
     </button>
