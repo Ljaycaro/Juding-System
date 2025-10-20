@@ -1,44 +1,45 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { TabulatorJudges } from "./TabulatorJudges";
 import { TabulatorCombined } from "./TabulatorCombined";
 import { BackButton } from "../../components/BackButton";
 import styles from "./TabulatorDashboard.module.css";
-
-type EventData = {
-  id: number;
-  name: string;
-  category: string;
-};
+import { useTabulateJudgesScores } from "../../hooks/useTabulateJudgesScores";
+import { useViolationFunctions } from "../../hooks/useViolationFunctions";
 
 export const TabulatorEventPage = () => {
   const { id } = useParams<{ id: string }>();
   const [selectedTab, setSelectedTab] = useState<"judges" | "combined">("judges");
-  const [eventData, setEventData] = useState<EventData | null>(null);
+  const { event, teams, judges, eventCriteria, judgeEventScores, loading, error } = useTabulateJudgesScores(id);
+  const {teamViolations, violationsList, openModalIndex, setOpenModalIndex, fetchViolations, handleAddViolation} = useViolationFunctions(event);
+  
+  const navigator = useNavigate();
 
   useEffect(() => {
-    // Mock events
-    const mockEvents: EventData[] = [
-      { id: 1, name: "Dramatic Skit", category: "Academic Events" },
-      { id: 4, name: "Vocal Solo", category: "Socio-Cultural Events" },
-    ];
-    const found = mockEvents.find((e) => e.id.toString() === id);
-    setEventData(found || { id: 999, name: "Unknown Event", category: "N/A" });
+    if (!id) navigator(-1);
   }, [id]);
 
-  if (!eventData) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
+  if (loading) return <p>Loading...</p>;
 
   return (
     <div className="p-4">
-      {/* Back button */}
+      {/* 🔙 Back button */}
       <BackButton />
 
-      {/* Event Title */}
-      <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>{eventData.name}</h2>
-      <p className="text-center text-muted">{eventData.category}</p>
+      {/* 🏷️ Event Title */}
+      <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>
+        {event.event_name}
+      </h2>
+      <p className="text-center text-muted">
+        <b>{event.event_level}</b>
+      </p>
+      <p className="text-center text-muted">{event.event_type}</p>
 
-      {/* Tabs (same style as category tabs) */}
-      <div className={`${styles["category-tab"]} d-flex w-100 align-items-center justify-content-center mt-4`}>
+      {/* 🗂️ Tabs */}
+      <div
+        className={`${styles["category-tab"]} d-flex w-100 align-items-center justify-content-center mt-4`}
+      >
         <div
           className={`${styles["event-category"]} d-flex flex-grow-1 align-items-center justify-content-center ${
             selectedTab === "judges" ? styles["event-category-selected"] : ""
@@ -59,12 +60,28 @@ export const TabulatorEventPage = () => {
         </div>
       </div>
 
-      {/* Tab Content */}
+      {/* 📄 Tab Content */}
       <div className="mt-4">
         {selectedTab === "judges" ? (
-          <TabulatorJudges eventId={id!} />
+          <TabulatorJudges
+            event={event}
+            judges={judges}
+            teams={teams}
+            eventCriteria={eventCriteria}
+            judgeEventScores={judgeEventScores}
+          />
         ) : (
-          <TabulatorCombined eventId={id!} />
+          <TabulatorCombined
+              event={event}
+              judges={judges}
+              teams={teams}
+              eventCriteria={eventCriteria}
+              judgeEventScores={judgeEventScores} 
+              teamViolations={teamViolations} 
+              violationList={violationsList}
+              handleAddViolation={handleAddViolation} 
+              openModalIndex={openModalIndex} 
+              setOpenModalIndex={setOpenModalIndex}          />
         )}
       </div>
     </div>
