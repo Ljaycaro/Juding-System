@@ -44,13 +44,16 @@ export const TabulatorJudges = ({
     );
     if (!element) return;
 
+    const exportBtn = document.getElementById(`judge-${judgeName?.replace(/\s+/g, "-")}-export`);
+    element.style.width = 'fit-content';
+    exportBtn.style.opacity = '0';
     const canvas = await html2canvas(element, { scale: 2 });
     const imgData = canvas.toDataURL("image/png");
 
     const pdf = new jsPDF({
       orientation: "landscape",
       unit: "px",
-      format: "a4",
+      format: "letter",
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
@@ -66,9 +69,16 @@ export const TabulatorJudges = ({
     pdf.text(`Judge: ${judgeName}`, pageWidth / 2, 80, { align: "center" });
 
     // Add table image
-    const imgWidth = pageWidth - 40;
+    const imgWidth = pageWidth * 0.7; //70% of pageWidth
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    pdf.addImage(imgData, "PNG", 20, 100, imgWidth, imgHeight);
+    pdf.addImage(imgData, "PNG", (pageWidth - imgWidth) * 0.5, 100, imgWidth, imgHeight);
+
+    pdf.setFontSize(12);
+    const lineY = pageHeight - 60;
+    pdf.line(pageWidth / 2 - 100, lineY, pageWidth / 2 + 100, lineY);
+    pdf.text("Judge Signature", pageWidth / 2, lineY + 20, {
+      align: "center",
+    });
 
     // Footer
     const currentDate = new Date().toLocaleString();
@@ -76,6 +86,8 @@ export const TabulatorJudges = ({
     pdf.text(`Printed on: ${currentDate}`, pageWidth - 180, pageHeight - 20);
 
     pdf.save(`${judgeName.replace(/\s+/g, "_")}_Report_${event.id}.pdf`);
+    element.style.width = '100%';
+    exportBtn.style.opacity = '1';
   };
 
   return (
@@ -115,6 +127,7 @@ export const TabulatorJudges = ({
               </div>
 
               <button
+                id={`judge-${judgeName?.replace(/\s+/g, "-")}-export`}
                 onClick={() => handleExportPDF(judgeName || "Unknown")}
                 style={{
                   backgroundColor: "#A7080A",
