@@ -5,14 +5,19 @@ import { TabulatorCombined } from "./TabulatorCombined";
 import { BackButton } from "../../components/BackButton";
 import styles from "./TabulatorDashboard.module.css";
 import { useTabulateJudgesScores } from "../../hooks/useTabulateJudgesScores";
-import { useViolationFunctions } from "../../hooks/useViolationFunctions";
 
 export const TabulatorEventPage = () => {
   const { id } = useParams<{ id: string }>();
   const [selectedTab, setSelectedTab] = useState<"judges" | "combined">("judges");
-  const { event, teams, judges, eventCriteria, judgeEventScores, loading, error } = useTabulateJudgesScores(id);
-  const {teamViolations, violationsList, openModalIndex, setOpenModalIndex, fetchViolations, handleAddViolation} = useViolationFunctions(event);
-  
+  const {
+    event,
+    teams,
+    judges,
+    eventCriteria,
+    judgeEventScores,
+    loading,
+    error,
+  } = useTabulateJudgesScores(id);
   const navigator = useNavigate();
 
   useEffect(() => {
@@ -27,16 +32,7 @@ export const TabulatorEventPage = () => {
       {/* 🔙 Back button */}
       <BackButton />
 
-      {/* 🏷️ Event Title */}
-      <h2 className="text-center mt-3" style={{ color: "#A7080A" }}>
-        {event.event_name}
-      </h2>
-      <p className="text-center text-muted">
-        <b>{event.event_level}</b>
-      </p>
-      <p className="text-center text-muted">{event.event_type}</p>
-
-      {/* 🗂️ Tabs */}
+      {/* 🗂️ Tabs for Judges & Combined */}
       <div
         className={`${styles["category-tab"]} d-flex w-100 align-items-center justify-content-center mt-4`}
       >
@@ -72,16 +68,12 @@ export const TabulatorEventPage = () => {
           />
         ) : (
           <TabulatorCombined
-              event={event}
-              judges={judges}
-              teams={teams}
-              eventCriteria={eventCriteria}
-              judgeEventScores={judgeEventScores} 
-              teamViolations={teamViolations} 
-              violationList={violationsList}
-              handleAddViolation={handleAddViolation} 
-              openModalIndex={openModalIndex} 
-              setOpenModalIndex={setOpenModalIndex}          />
+            event={event}
+            judges={judges}
+            teams={teams}
+            eventCriteria={eventCriteria}
+            judgeEventScores={judgeEventScores}
+          />
         )}
       </div>
     </div>
