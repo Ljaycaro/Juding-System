@@ -1,190 +1,306 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+import type {
+  IEventModel,
+  IEventCriteriaModel,
+} from "../../models/EventModels";
+import type {
+  JudgeEventCriteriaScore,
+  JudgeEventModel,
+  JudgeModel,
+} from "../../models/JudgeModels";
+import type { ITeamModel } from "../../models/TeamModels";
+import { useNavigate } from "react-router-dom";
+import { useRankTeam } from "../../hooks/useRankTeam";
 
 type Props = {
-  eventId: string;
+  event: IEventModel;
+  judges: JudgeModel[];
+  teams: ITeamModel[];
+  eventCriteria: IEventCriteriaModel[];
+  judgeEventScores: JudgeEventModel[];
 };
 
-type Criteria = {
-  name: string;
-  percentage: number;
-};
+export const TabulatorJudges = ({
+  event,
+  judges,
+  teams,
+  eventCriteria,
+  judgeEventScores,
+}: Props) => {
+  const navigator = useNavigate();
+  const { _rankTeams } = useRankTeam();
 
-type JudgeScore = {
-  team: string;
-  values: number[];
-  total: number;
-  rank: number;
-};
+  useEffect(() => {}, [eventCriteria, judgeEventScores]);
 
-type JudgeData = {
-  judge: string;
-  scores: JudgeScore[];
-};
+  if (judges != null && judges.length <= 0)
+    return <h4>No judges assigned...</h4>;
 
-export const TabulatorJudges = ({ eventId }: Props) => {
-  const [criteria] = useState<Criteria[]>([
-    { name: "Musicality", percentage: 40 },
-    { name: "Interpretation", percentage: 30 },
-    { name: "Stage Deportment", percentage: 20 },
-    { name: "Audience Impact", percentage: 10 },
-  ]);
+  // 📄 Export PDF for a single judge (with event header & signature)
+  const handleExportPDF = async (judgeName: string) => {
+    const element = document.getElementById(
+      `judge-${judgeName.replace(/\s+/g, "-")}`
+    );
+    if (!element) return;
 
-  const [judgesData] = useState<JudgeData[]>([
-    {
-      judge: "Ethan Gamotoy",
-      scores: [
-        { team: "CEAT", values: [40, 30, 20, 10], total: 100, rank: 1 },
-        { team: "CHS", values: [40, 30, 10, 10], total: 90, rank: 2 },
-        { team: "CEAS", values: [40, 20, 10, 10], total: 80, rank: 3 },
-        { team: "BC", values: [30, 20, 10, 10], total: 70, rank: 4 },
-      ],
-    },
-    {
-      judge: "Derick Ramsay",
-      scores: [
-        { team: "CEAT", values: [40, 30, 20, 10], total: 100, rank: 1 },
-        { team: "CHS", values: [40, 30, 10, 10], total: 90, rank: 2 },
-        { team: "CEAS", values: [40, 20, 10, 10], total: 80, rank: 3 },
-        { team: "BC", values: [30, 20, 10, 10], total: 70, rank: 4 },
-      ],
-    },
-  ]);
+    // Hide the export button temporarily
+    const exportBtn = element.querySelector(".export-btn") as HTMLElement;
+    if (exportBtn) exportBtn.style.display = "none";
+
+    const canvas = await html2canvas(element, { scale: 2 });
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "px",
+      format: "a4",
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    // 🏷️ Event Header (visible only in PDF)
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(16);
+    pdf.text(event.event_name || "Unnamed Event", pageWidth / 2, 40, {
+      align: "center",
+    });
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(12);
+    pdf.text(event.event_type || "", pageWidth / 2, 60, { align: "center" });
+    pdf.text(event.event_level || "", pageWidth / 2, 75, { align: "center" });
+    pdf.text(`Judge: ${judgeName}`, pageWidth / 2, 95, { align: "center" });
+
+    // 🧾 Add table image
+    const imgWidth = pageWidth - 40;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    pdf.addImage(imgData, "PNG", 20, 110, imgWidth, imgHeight);
+
+    // ✍️ Add signature line at the bottom
+    pdf.setFontSize(12);
+    const lineY = pageHeight - 60;
+    pdf.line(pageWidth / 2 - 100, lineY, pageWidth / 2 + 100, lineY);
+    pdf.text("Judge Signature", pageWidth / 2, lineY + 20, {
+      align: "center",
+    });
+
+    // 📅 Footer
+    const currentDate = new Date().toLocaleString();
+    pdf.setFontSize(10);
+    pdf.text(`Printed on: ${currentDate}`, pageWidth - 180, pageHeight - 20);
+
+    pdf.save(`${judgeName.replace(/\s+/g, "_")}_Report_${event.id}.pdf`);
+
+    // Show button again after export
+    if (exportBtn) exportBtn.style.display = "inline-block";
+  };
 
   return (
     <div>
-      {judgesData.map((judge, idx) => (
-        <div
-          key={idx}
-          className="mb-4 p-4 rounded bg-white"
-          style={{
-            border: "none",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-          }}
-        >
-          {/* Judge Header */}
-          <div
-            style={{
-              backgroundColor: "#FDEAEA",
-              display: "inline-block",
-              padding: "6px 14px",
-              borderRadius: "6px",
-              fontWeight: "600",
-              color: "#A7080A",
-              marginBottom: "16px",
-            }}
-          >
-            Judge: {judge.judge}
-          </div>
+      {judgeEventScores?.map((judgeEventScore, idx) => {
+        const judgeName = judges?.find(
+          (j) => j?.id == parseFloat(judgeEventScore?.judge_id)
+        )?.name;
 
-          {/* Table */}
-          <table
+        const judgeTeamRank = _rankTeams(
+          parseFloat(judgeEventScore.judge_id),
+          judgeEventScore.team_scores
+        );
+
+        return (
+          <div
+            key={idx}
+            id={`judge-${judgeName?.replace(/\s+/g, "-")}`}
+            className="mb-4 p-4 rounded bg-white position-relative"
             style={{
-              width: "100%",
-              borderCollapse: "collapse",
+              border: "none",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
             }}
           >
-            <thead>
-              <tr style={{ borderBottom: "1px solid #ddd" }}>
-                <th
-                  style={{
-                    border: "none",
-                    textAlign: "left",
-                    padding: "10px 16px",
-                    fontWeight: "600",
-                  }}
-                >
-                  Team
-                </th>
-                {criteria.map((c, i) => (
-                  <th
-                    key={i}
-                    style={{
-                      border: "none",
-                      textAlign: "center",
-                      padding: "10px 16px",
-                      fontWeight: "600",
-                    }}
-                  >
-                    {c.name} ({c.percentage}%)
-                  </th>
-                ))}
-                <th
-                  style={{
-                    border: "none",
-                    textAlign: "center",
-                    padding: "10px 16px",
-                    fontWeight: "600",
-                  }}
-                >
-                  Total
-                </th>
-                <th
-                  style={{
-                    border: "none",
-                    textAlign: "center",
-                    padding: "10px 16px",
-                    fontWeight: "600",
-                  }}
-                >
-                  Ranking
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {judge.scores.map((score, sIdx) => (
-                <tr
-                  key={sIdx}
-                  style={{
-                    borderBottom: "1px solid #eee",
-                  }}
-                >
-                  <td
-                    style={{
-                      border: "none",
-                      padding: "10px 16px",
-                      textAlign: "left",
-                      fontWeight: "500",
-                    }}
-                  >
-                    {score.team}
-                  </td>
-                  {score.values.map((val, vIdx) => (
-                    <td
-                      key={vIdx}
+            {/* Header Section */}
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <div
+                style={{
+                  backgroundColor: "#FDEAEA",
+                  padding: "6px 14px",
+                  borderRadius: "6px",
+                  fontWeight: "600",
+                  color: "#A7080A",
+                }}
+              >
+                Judge: {judgeName}
+              </div>
+
+              <button
+                className="export-btn"
+                onClick={() => handleExportPDF(judgeName || "Unknown")}
+                style={{
+                  backgroundColor: "#A7080A",
+                  color: "white",
+                  border: "none",
+                  padding: "8px 14px",
+                  borderRadius: "8px",
+                  fontWeight: "600",
+                  cursor: "pointer",
+                }}
+              >
+                Export PDF
+              </button>
+            </div>
+
+            {/* Table */}
+            {judgeEventScore?.submitted || !!judgeEventScore?.team_scores ? (
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ borderBottom: "1px solid #ddd" }}>
+                    <th
                       style={{
                         border: "none",
+                        textAlign: "left",
                         padding: "10px 16px",
-                        textAlign: "center",
+                        fontWeight: "600",
                       }}
                     >
-                      {val}
-                    </td>
+                      Team
+                    </th>
+                    {eventCriteria?.map((c, i) => (
+                      <th
+                        key={i}
+                        style={{
+                          border: "none",
+                          textAlign: "center",
+                          padding: "10px 16px",
+                          fontWeight: "600",
+                        }}
+                      >
+                        {c.name} ({c.percentage}%)
+                      </th>
+                    ))}
+                    <th
+                      style={{
+                        border: "none",
+                        textAlign: "center",
+                        padding: "10px 16px",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Total (%)
+                    </th>
+                    <th
+                      style={{
+                        border: "none",
+                        textAlign: "center",
+                        padding: "10px 16px",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Ranking
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {teams?.map((team) => (
+                    <TeamRow
+                      key={team.id}
+                      team_name={team.name}
+                      criteria={
+                        judgeEventScore.team_scores?.find(
+                          (ts) => parseFloat(ts.team_id) == team.id
+                        )?.criterias
+                      }
+                      criteria_count={eventCriteria.length}
+                      rank={
+                        judgeTeamRank?.find(
+                          (teamRank) =>
+                            parseFloat(teamRank.judgedEventTeamScore.team_id) ==
+                            team.id
+                        )?.rank
+                      }
+                    />
                   ))}
-                  <td
-                    style={{
-                      border: "none",
-                      padding: "10px 16px",
-                      textAlign: "center",
-                    }}
-                  >
-                    {score.total}
-                  </td>
-                  <td
-                    style={{
-                      border: "none",
-                      padding: "10px 16px",
-                      textAlign: "center",
-                      fontWeight: "600",
-                    }}
-                  >
-                    {score.rank}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ))}
+                </tbody>
+              </table>
+            ) : (
+              <h5>No Response Yet</h5>
+            )}
+          </div>
+        );
+      })}
     </div>
+  );
+};
+
+// 👇 TeamRow remains unchanged
+interface TeamRowProp {
+  team_name: string;
+  criteria_count: number;
+  criteria: JudgeEventCriteriaScore[] | undefined;
+  rank: number | undefined;
+}
+
+const TeamRow = ({ team_name, criteria, criteria_count, rank }: TeamRowProp) => {
+  const [totalScore, setTotalScore] = useState(0);
+
+  useEffect(() => {
+    let score = 0;
+    criteria?.forEach((c) => {
+      score += c.score;
+    });
+    setTotalScore(score);
+  }, [criteria]);
+
+  return (
+    <tr style={{ borderBottom: "1px solid #eee" }}>
+      <td
+        style={{
+          border: "none",
+          padding: "10px 16px",
+          textAlign: "left",
+          fontWeight: "500",
+        }}
+      >
+        {team_name}
+      </td>
+
+      {!criteria || !rank ? (
+        <td colSpan={criteria_count + 2}>No scores for this team</td>
+      ) : (
+        <>
+          {criteria?.map((c, i) => (
+            <td
+              key={i}
+              style={{
+                border: "none",
+                padding: "10px 16px",
+                textAlign: "center",
+              }}
+            >
+              {c.score}
+            </td>
+          ))}
+          <td
+            style={{
+              border: "none",
+              padding: "10px 16px",
+              textAlign: "center",
+            }}
+          >
+            {totalScore}%
+          </td>
+          <td
+            style={{
+              border: "none",
+              padding: "10px 16px",
+              textAlign: "center",
+              fontWeight: "600",
+            }}
+          >
+            {rank}
+          </td>
+        </>
+      )}
+    </tr>
   );
 };

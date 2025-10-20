@@ -13,32 +13,33 @@ import axios from 'axios';
 import { BackButton } from '../../../components/BackButton';
 import { Header } from '../../../components/Header';
 import { RedButton } from '../../../components/RedButton';
-import { NewTeamForm, type TeamInfo } from './NewTeamForm';
+import { NewTeamForm } from './NewTeamForm';
 import { EditTeamForm } from './EditTeamForm';
 import style from './TeamManagement.module.css';
+import type { ITeamModel } from '../../../models/TeamModels';
+import { TeamsServiceProvider } from '../../../api/TeamsServiceProvider';
 
 export const TeamManagement = () => {
   const generatedTeamCountRef = useRef<number>(0);
-  const [teamInfos, setTeamInfos] = useState<TeamInfo[]>([]);
-  const [editTeam, setEditTeam] = useState<TeamInfo>();
+  const [teamInfos, setTeamInfos] = useState<ITeamModel[]>([]);
+  const [editTeam, setEditTeam] = useState<ITeamModel>();
   const [isReorderMode, setIsReorderMode] = useState(false);
-  const itemRefs = useRef<Record<number, HTMLElement | null>>({});
+  const itemRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const [reload, setReload] = useState(0);
 
   // Fetch teams on load
   useEffect(() => {
     const fetchTeams = async () => {
       try {
-        const res = await axios.get("http://localhost:8000/api/teams", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-        });
-        setTeamInfos(res.data);
-        generatedTeamCountRef.current = res.data.length;
+        const teams = await TeamsServiceProvider.getAllTeams();
+        setTeamInfos(teams);
+        generatedTeamCountRef.current = teams.length;
       } catch (err) {
         console.error("Failed to fetch teams", err);
       }
     };
     fetchTeams();
-  }, []);
+  }, [reload]);
 
   // Drag and drop reorder (local only)
   useEffect(() => {
@@ -46,7 +47,7 @@ export const TeamManagement = () => {
 
     const cleanups: Array<() => void> = [];
     teamInfos.forEach(team => {
-      const el = itemRefs.current[team.id];
+      const el = itemRefs.current[team.id!];
       if (!el) return;
 
       cleanups.push(
@@ -76,14 +77,21 @@ export const TeamManagement = () => {
   }, [isReorderMode, teamInfos]);
 
   const handleDelete = async (id: number) => {
-    try {
-      await axios.delete(`http://localhost:8000/api/teams/${id}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-      });
-      setTeamInfos(prev => prev.filter(t => t.id !== id));
-    } catch (err) {
-      console.error("Failed to delete team", err);
+
+    let shouldDelete = confirm("Are you sure you want to delete this team?");
+    
+    if(shouldDelete){
+      try{
+        const response = await TeamsServiceProvider.deleteTeam(id);
+        if(response['status'] == 'success') alert("Deleted team succesfully");
+        //add prompt here
+      }catch(e : any){
+        console.log(e);
+      }
     }
+
+    setReload(prev=>prev+1);
+
   };
 
   return (
@@ -106,7 +114,7 @@ export const TeamManagement = () => {
                   <RedButton
                     className="my-3 ms-auto"
                     onClick={() => setIsReorderMode(prev => !prev)}
-                    style={{ height: '35px', display: 'inline-flex', padding: '6px 10px', maxWidth: '120px' }}
+                    style={{ height: '35px', padding: '6px 10px', maxWidth: '200px', minWidth:'200px'}}
                   >
                     {isReorderMode ? 'Done Reordering' : 'Reorder'}
                   </RedButton>
@@ -116,10 +124,10 @@ export const TeamManagement = () => {
                   {teamInfos.map(teamInfo => (
                     <TeamItem
                       key={teamInfo.id}
-                      ref={el => (itemRefs.current[teamInfo.id] = el)}
+                      ref={el => { itemRefs.current[teamInfo.id!] = el; }}
                       name={teamInfo.name}
                       onEdit={() => setEditTeam(teamInfo)}
-                      onDelete={() => handleDelete(teamInfo.id)}
+                      onDelete={() => handleDelete(teamInfo.id!)}
                       isReorderMode={isReorderMode}
                     />
                   ))}

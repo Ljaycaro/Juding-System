@@ -1,60 +1,77 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Add } from "iconsax-reactjs";
 import styles from "./ViolationsManagement.module.css";
 import type { Violation } from "./ViolationManagement";
 import { RedButton } from "../../../components/RedButton";
+import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
+import type { IEventModel } from "../../../models/EventModels";
 
-// Event type (from your placeholderEvents or backend)
-type EventItem = {
-  eventName: string;
-  eventType: string;
-  eventLevel: string;
+type MultiSelectOption = {
+  value: string;
+  label: string;
+  checked?: boolean;
 };
 
 type NewViolationOverlayProps = {
   show: boolean;
   handleClose: () => void;
   onSave: (violation: Violation) => void;
-  events: EventItem[];
 };
 
-function NewViolationOverlay({
-  show,
-  handleClose,
-  onSave,
-  events,
-}: NewViolationOverlayProps) {
+function NewViolationOverlay({ show, handleClose, onSave }: NewViolationOverlayProps) {
   const [violationName, setViolationName] = useState("");
   const [description, setDescription] = useState("");
   const [deduction, setDeduction] = useState<number | "">("");
-  const [category, setCategory] = useState("");
-  const [eventName, setEventName] = useState("");
+  const [selectedEventId, setSelectedEventId] = useState<string>("");
+  const [events, setEvents] = useState<IEventModel[]>([]);
+  const [options, setOptions] = useState<MultiSelectOption[]>([]);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const evs = await EventsServiceProvider.getEvents();
+        setEvents(evs || []);
+      } catch (e) {
+        console.error("Failed to load events", e);
+      }
+    };
+    if (show) fetchEvents();
+  }, [show]);
+
+  useEffect(() => {
+    setOptions(
+      events.map((ev) => ({
+        value: String(ev.id),
+        label: ev.event_name,
+        checked: selectedEventId === String(ev.id),
+      }))
+    );
+  }, [events, selectedEventId]);
 
   const isFormValid =
     violationName.trim() &&
     description.trim() &&
     deduction !== "" &&
-    category.trim() &&
-    eventName.trim();
+    selectedEventId.trim();
 
   const handleSave = () => {
     if (!isFormValid) return;
+
+    const selectedEvent = events.find((e) => String(e.id) === selectedEventId);
 
     onSave({
       violationName: violationName.trim(),
       description: description.trim(),
       deduction: Number(deduction),
-      category: category.trim(),
-      eventName: eventName.trim(),
+      eventName: selectedEvent?.event_name ?? "",
+      event_id: selectedEvent?.id,
     });
 
-    // reset form
     setViolationName("");
     setDescription("");
     setDeduction("");
-    setCategory("");
-    setEventName("");
+    setSelectedEventId("");
     handleClose();
   };
 
@@ -91,32 +108,17 @@ function NewViolationOverlay({
 
         <Row className="mb-3">
           <Col>
-            Type
-            <Form.Select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="" disabled hidden>
-                Select Type
-              </option>
-              <option value="Academic Events">Academic</option>
-              <option value="Socio-Cultural Events">Socio-Cultural</option>
-              <option value="Sports Events">Sports</option>
-              <option value="Hiyas ng NDDU">Hiyas ng NDDU</option>
-            </Form.Select>
-          </Col>
-          <Col>
             Event
             <Form.Select
-              value={eventName}
-              onChange={(e) => setEventName(e.target.value)}
+              value={selectedEventId}
+              onChange={(e) => setSelectedEventId(e.target.value)}
             >
               <option value="" disabled hidden>
                 Select Event
               </option>
-              {events.map((ev, idx) => (
-                <option key={idx} value={ev.eventName}>
-                  {ev.eventName} ({ev.eventLevel})
+              {options.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
                 </option>
               ))}
             </Form.Select>
@@ -137,7 +139,7 @@ function NewViolationOverlay({
         </Row>
       </Modal.Body>
 
-      <Modal.Footer  className="d-flex justify-content-end">
+      <Modal.Footer className="d-flex justify-content-end">
         <Button
           className={styles["white-btn"]}
           variant="secondary"

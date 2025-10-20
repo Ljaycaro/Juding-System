@@ -39,7 +39,7 @@ export const AdminLoginScreen = ({
   setSuccess(false);
 
   try{
-    let success = await UserServiceProvider.loginUser(username, password);
+    const success = await UserServiceProvider.loginUser(username, password);
     if(success) setSuccess(true);
     
 
