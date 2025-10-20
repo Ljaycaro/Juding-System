@@ -33,10 +33,5 @@ export const AdminServiceProvider =  {
         }catch(e : any){
             return {count : 0}
         }
-    },
-
-    addTeam : async (name : string) => {
-        const response = await axios.post(Api.getUriFor('/api/teams/create'), {name : name}, {headers : Api.authedHeader()});
-        return response;
     }
 }

@@ -1,17 +1,30 @@
-import { useState, useEffect, type ChangeEvent } from "react";
+import { useState, useEffect, ChangeEvent } from "react";
 import { Modal, Button, Form, Row, Col } from "react-bootstrap";
 import { Edit, Trash } from "iconsax-reactjs";
 import styles from "./EventManagement.module.css";
 import axios from "axios";
-import type { EventItem, Criteria } from "./EventManagementPage";
-import { EventsServiceProvider } from "../../../api/EventsServiceProvider";
+
+type Criteria = {
+  id?: number;
+  name: string;
+  percentage: number;
+  description?: string;
+};
+
+type EventItem = {
+  id?: number; // optional id for backend reference
+  eventName: string;
+  eventType: string;
+  eventLevel: string;
+  criteria: Criteria[];
+};
 
 type EditEventOverlayProps = {
   show: boolean;
   handleClose: () => void;
   eventToEdit: EventItem;
   editIndex: number;
-  onUpdatedSuccessfully: () => void;
+  onUpdate: (updatedEvent: EventItem, index: number) => void;
 };
 
 function EditEventOverlay({
@@ -19,7 +32,7 @@ function EditEventOverlay({
   handleClose,
   eventToEdit,
   editIndex,
-  onUpdatedSuccessfully,
+  onUpdate,
 }: EditEventOverlayProps) {
   const [eventName, setEventName] = useState("");
   const [eventType, setEventType] = useState("");
@@ -32,14 +45,14 @@ function EditEventOverlay({
 
   useEffect(() => {
     if (eventToEdit) {
-      setEventName(eventToEdit.event_name);
-      setEventType(eventToEdit.event_type);
-      setEventLevel(eventToEdit.event_level);
+      setEventName(eventToEdit.eventName);
+      setEventType(eventToEdit.eventType);
+      setEventLevel(eventToEdit.eventLevel);
       // convert percentages to numbers if needed
       setCriteriaList(
         eventToEdit.criteria.map((c) => ({
-          event_id: c.event_id,
-          name: c.name || c.name,
+          id: c.id,
+          name: c.name || c.criteria,
           percentage: typeof c.percentage === "string" ? parseFloat(c.percentage) : c.percentage,
           description: c.description,
         }))
@@ -58,9 +71,9 @@ function EditEventOverlay({
 
   const handleChange = (index: number, field: keyof Criteria, value: string | number) => {
     const updated = [...criteriaList];
-    if (field == "percentage") {
+    if (field === "percentage") {
       updated[index][field] = Number(value) || 0;
-    } else if(field != 'event_id'){
+    } else {
       updated[index][field] = value as string;
     }
     setCriteriaList(updated);
@@ -78,13 +91,14 @@ function EditEventOverlay({
   const handleUpdate = async () => {
     setTouched(true);
     if (!isFormValid) return;
-    setSaving(true);
 
+    setSaving(true);
+    const token = localStorage.getItem("token");
 
     try {
-      const status = await EventsServiceProvider.editEvent(
+      const response = await axios.put(
+        `http://localhost:8000/api/events/${eventToEdit.id}`,
         {
-          id: eventToEdit.id!,
           event_name: eventName,
           event_type: eventType,
           event_level: eventLevel,
@@ -92,10 +106,20 @@ function EditEventOverlay({
             ...c,
             percentage: Number(c.percentage),
           })),
-          event_datetime: ""
-        });
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-      onUpdatedSuccessfully();
+      onUpdate(
+        {
+          id: response.data.id,
+          eventName: response.data.event_name,
+          eventType: response.data.event_type,
+          eventLevel: response.data.event_level,
+          criteria: response.data.criteria,
+        },
+        editIndex
+      );
 
       handleClose();
     } catch (error: any) {

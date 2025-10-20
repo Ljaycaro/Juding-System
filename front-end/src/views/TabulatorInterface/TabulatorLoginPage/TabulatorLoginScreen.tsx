@@ -2,11 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import JPGLogo from "../../../assets/logoJPG.svg";
 import styles from "./TabulatorLogin.module.css";
-import axios from "axios";
 import { Form, Container, Row, Col, Alert, Spinner, Card } from "react-bootstrap";
 import { TabulatorLogin } from "./TabulatorLogin";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { UserServiceProvider } from "../../../api/UserServiceProvider";
 
 type LoginScreenProps = {
   logo?: string;
@@ -16,37 +14,63 @@ type LoginScreenProps = {
 export const TabulatorLoginScreen = ({
   logo = JPGLogo,
   title = "Digital Judging System",
-}: LoginScreenProps) => {
+} : LoginScreenProps) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async () => {
-    if (!username.trim() || !password.trim()) {
-      setError("Please enter username and password.");
-      return;
-    }
-
     setLoading(true);
     setError(null);
-
-    try {
-      const success = await UserServiceProvider.loginTabulator(username.trim(), password.trim());
-      if(success) navigate('/tabulator/dashboard');
-    } catch (err: any) {
-      console.error(err.response);
-      setError(err.response?.data?.message || "Something went wrong");
-    } finally {
+    setSuccess(false);
+    const cleanUsername = username.trim();
+    // ===========================
+    // Temporary login bypass
+    // ===========================
+    setTimeout(() => {
+      if (cleanUsername === "admin" && password === "admin") {
+        setSuccess(true);
+        navigate("/tabulator/dashboard");
+      } else {
+        setError("Invalid credentials. Try admin/admin.");
+      }
       setLoading(false);
+    }, 1000);
+
+    /* ===========================
+    // Uncomment when backend is ready
+    try {
+      const response = await fetch("http://your-laravel-api-url/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.token) {
+        setSuccess(true);
+        localStorage.setItem("token", data.token); // save token
+        navigate("/admin");
+      } else {
+        setError(data.message || "Invalid credentials");
+      }
+    } catch {
+      setError("Login failed. Please try again.");
     }
+    setLoading(false);
+    =========================== */
   };
 
   return (
     <Container fluid className="min-vh-100 d-flex align-items-center justify-content-center">
       <Row className="w-100 justify-content-center">
-        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center flex-column align-items-center">
+        <Col xs={12} sm={8} md={6} lg={4} className="d-flex justify-content-center">
           <Card
             className="p-4 border-0 align-items-center"
             style={{
@@ -64,12 +88,7 @@ export const TabulatorLoginScreen = ({
                   <div className={styles["text-wrapper"]}>{title}</div>
                 </div>
               </div>
-              <Form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleLogin();
-                }}
-              >
+              <Form>
                 <Form.Group className="mb-3" controlId="formUsername">
                   <Form.Label>Username</Form.Label>
                   <Form.Control
@@ -93,24 +112,29 @@ export const TabulatorLoginScreen = ({
                   />
                 </Form.Group>
                 <div className="d-grid gap-2">
-                  <button
-                    type="button"
-                    className={styles["btn-login"]}
-                    onClick={loading ? undefined : handleLogin}
-                    disabled={loading}
-                  >
-                    {loading ? <Spinner animation="border" size="sm" /> : "Login"}
-                  </button>
+                  <div onClick={loading ? undefined : handleLogin}>
+                    <TabulatorLogin className="btnlogin" />
+                  </div>
+                  {loading && (
+                    <div className="text-center mt-2">
+                      <Spinner animation="border" size="sm" />
+                    </div>
+                  )}
                 </div>
               </Form>
+              
             </Card.Body>
           </Card>
-
           {error && (
-            <Alert variant="danger" style={{ maxWidth: "360px" }} className="mt-3 text-center">
-              {error}
-            </Alert>
-          )}
+              <Alert variant="danger" className="mt-3 text-center">
+                {error}
+              </Alert>
+            )}
+            {success && (
+              <Alert variant="success" className="mt-3 text-center">
+                Login successful!
+              </Alert>
+            )}
         </Col>
       </Row>
     </Container>

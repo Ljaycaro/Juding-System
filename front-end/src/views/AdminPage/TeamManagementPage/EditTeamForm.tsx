@@ -4,8 +4,6 @@ import { useRef, useState, useEffect } from "react";
 import { Edit, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import axios from "axios";
-import type { ITeamModel } from "../../../models/TeamModels";
-import { TeamsServiceProvider } from "../../../api/TeamsServiceProvider";
 
 export interface TeamInfo {
  name: string;
@@ -13,9 +11,9 @@ export interface TeamInfo {
 }
 
 interface EditTeamProp {
- team: ITeamModel;
- currentTeams: ITeamModel[];
- setCurrentTeams: React.Dispatch<React.SetStateAction<ITeamModel[]>>;
+ team: TeamInfo;
+ currentTeams: TeamInfo[];
+ setCurrentTeams: React.Dispatch<React.SetStateAction<TeamInfo[]>>;
  onFinishEdit: () => void; // ✅ tells parent when editing ends (save or cancel)
 }
 
@@ -43,10 +41,16 @@ export const EditTeamForm = ({
   }
 
   try {
-    
-   const newTeamData = await TeamsServiceProvider.editTeamName(team.id, newTeamName);
+   const res = await axios.put(
+    `http://localhost:8000/api/teams/${team.id}`,
+    { name: newTeamName },
+    {
+     headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    }
+   );
+
    const updatedTeams = currentTeams.map((t) =>
-    t.id === team.id ? newTeamData : t
+    t.id === team.id ? res.data : t
    );
    setCurrentTeams(updatedTeams);
    onFinishEdit();

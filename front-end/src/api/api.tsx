@@ -1,17 +1,16 @@
 export const Api = {
-    //serverURL  : window.location.origin,
-    serverURL : 'http://localhost:8000',
+    serverURL  : 'http://127.0.0.1:8000',
 
     getUriFor : (endpoint : string) => {
         return Api.serverURL + endpoint;
     },
 
     setToken : (token : string) => {
-        sessionStorage.setItem('token', token);
+        localStorage.setItem('token', token);
     },
 
     getToken : () : string => {
-        return !!sessionStorage.getItem('token') ? sessionStorage.getItem('token') as string : '';
+        return !!localStorage.getItem('token') ? localStorage.getItem('token') as string : '';
     },
 
     hasToken : () => {

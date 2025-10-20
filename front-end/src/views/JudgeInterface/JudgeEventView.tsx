@@ -8,13 +8,10 @@ import { RedButton } from '../../components/RedButton';
 import { div } from 'framer-motion/client';
 import { Card, CardSubText } from '../../components/Card';
 import { ConfirmPopupModal } from '../../components/PopupModal';
-import { Spinner } from 'react-bootstrap';
-import { JudgeServiceProvider } from '../../api/JudgeServiceProvider';
-import type { JudgeEventTeamScores } from '../../models/JudgeModels';
 
 export const JudgeEventView = () => {
     const {event_id} = useParams();
-    const {event, teams, criterias, teamScores, _setScore, loaded} = useGetJudgedEvent(event_id!);
+    const {event, teams, criterias, teamScores, _setScore} = useGetJudgedEvent(event_id!);
     const [showCriteriaDetails, setShowCriteriaDetails] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
 
@@ -29,30 +26,12 @@ export const JudgeEventView = () => {
     const _submitFinalScore = () => {
         setShowConfirmModal(false);
         setEventScoreSubmitted(true);
-        const teamScores = sessionStorage.getItem(`${JudgeServiceProvider.getJudgeInfo().id}-${event_id}`);
-        if(!!teamScores){
-
-            JudgeServiceProvider.finalizeEventScore(event!.event.id!.toString(), JSON.parse(teamScores) as JudgeEventTeamScores[]);
-        }
-        
     }
 
 
     useEffect( () => {
         console.log(teamScores)
-
-        if(!!event){
-            //_submitFinalScore();
-            setEventScoreSubmitted(event.submitted)
-        }
-    }, [event])
-
-    if(!loaded) return 
-    (
-        <div className="d-flex justify-content-center align-items-center" style={{ position: 'absolute', zIndex: '1000', width : '100vw', height : '100vh'}}>
-            <Spinner></Spinner>
-        </div>
-    );
+    }, [])
 
     return (
         <>
@@ -61,7 +40,7 @@ export const JudgeEventView = () => {
             <div className="d-flex flex-column px-5">
                 {/** Title **/}
                 <div className="d-flex w-100 justify-content-center py-4">
-                    <h1 className={`${style.event_title} m-0`}>{event?.event.event_name}</h1>
+                    <h1 className={`${style.event_title} m-0`}>Vocal Solo</h1>
                 </div>
 
                 {/** Team Score table **/}
@@ -75,7 +54,7 @@ export const JudgeEventView = () => {
                                     criterias?.map( (criteria) => {
                                         return (
                                             <>
-                                                <th><h6  className={`${style.scoring_header}`}>{criteria.name}</h6><h6 className='m-0 text-center'>{criteria.percentage}%</h6></th>
+                                                <th><h6  className={`${style.scoring_header}`}>{criteria.criteria_name}</h6><h6 className='m-0 text-center'>{criteria.criteria_percent}%</h6></th>
                                             </>
                                         )
                                     })
@@ -91,40 +70,29 @@ export const JudgeEventView = () => {
 
                                     let totalPercent = 0;
 
-                                    // teamScores?.forEach( (teamScore) => {
-                                    //     if(teamScore.team_id == team.id?.toString()){
-                                    //         totalPercent += teamScore.percent_score;
-                                    //         console.log(teamScore.)
-                                    //     } ;
-                                    // })
-                                    //console.error([{'key' : 'val'}, {'key' : 'val'}]);
-                                    //console.error(teamScores)
-                                    const judgeEventTeamScore = teamScores.find((teamScore) => teamScore.team_id == team.id!.toString())
-
-                                    judgeEventTeamScore?.criterias.forEach( (teamScores) => {
-                                        totalPercent += teamScores.score
-                                    });
-
-                                    const criteriaScores = teamScores?.find((teamScore) => teamScore.team_id == team.id!.toString())?.criterias ?? null;
+                                    teamScores?.forEach( (teamScore) => {
+                                        if(teamScore.team_id == team.team_id){
+                                            totalPercent += teamScore.percent_score;
+                                            console.log(teamScore.percent_score)
+                                        } ;
+                                    })
 
                                     return (
                                         <>
                                             <tr className={style.team_row}>
-                                                <td ><h6 className={`${style.team_name}`}>{team.name}</h6></td> 
-
-                                                {(!criteriaScores && isEventScoreSubmitted) ? <td colSpan={criterias.length}>Scores are not available for this team...</td> : ''}
+                                                <td ><h6 className={`${style.team_name}`}>{team.team_name}</h6></td> 
                                                 
                                                 {
-                                                    //filter by team_id
-                                                    criteriaScores?.map( (criteria) => {
-                                                        const teamScore = criteria.score;
-                                                        let defValue = (!!teamScore) ?  teamScore.toString() : '0';
+                                                    //fill this up with JudgeEventTeamScore
+                                                    criterias?.map( (criteria) => {
+                                                        const teamScore = (teamScores?.find((score) => score.criteria_id == criteria.criteria_id && score.team_id == team.team_id));
+                                                        let defValue = (!!teamScore) ?  teamScore.percent_score.toString() : '0';
 
                                                         return (
                                                             <>
                                                                 { defValue == '0' ?
-                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field hide-input-caret'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}} readOnly={isEventScoreSubmitted}/></td> : 
-                                                                    <td style={{textAlign: 'center'}}><input type="number" name="" id="" className={style.score_input + ' ' + 'text-center number-field hide-input-caret'} placeholder={'0'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.id!.toString(), criteria.criteria_id)}}  readOnly={isEventScoreSubmitted}/></td> 
+                                                                    <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} placeholder={defValue} onChange={(e)=>{_setScore(e.target, team.team_id, criteria.criteria_id)}}/></td> : 
+                                                                    <td style={{textAlign: 'center'}}><input type="text" name="" id="" className={style.score_input + ' ' + 'text-center'} defaultValue={defValue} onChange={(e)=>{_setScore(e.target, team.team_id, criteria.criteria_id)}}/></td> 
                                                                     
                                                                 }
                                                             </>
@@ -145,7 +113,7 @@ export const JudgeEventView = () => {
                     </table>
                 </div>
                 {/** View Criteria and Submit btn **/}
-                <div className="d-flex justify-content-between align-items-center my-3">
+                <div className="d-flex justify-content-between align-items-center">
                     <h6 className='m-0 red-text user-select-none' onClick={()=>{setShowCriteriaDetails(!showCriteriaDetails)}}>View Criteria Details</h6>
                     <div>
                         {
@@ -167,11 +135,11 @@ export const JudgeEventView = () => {
                                     <>
                                         <div className='m-4 px-4'>
                                             <div>
-                                                <h6 className=''>{criteria.name}</h6>
+                                                <h6 className=''>{criteria.criteria_name}</h6>
                                             </div>
                                             <div>
                                                 <CardSubText>
-                                                    {criteria.description}
+                                                    {criteria.criteria_description}
                                                 </CardSubText>
                                             </div>
                                         </div>

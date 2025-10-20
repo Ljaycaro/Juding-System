@@ -1,240 +1,173 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AddCircle } from "iconsax-reactjs";
 import html2pdf from "html2pdf.js";
 import styles from "./TabulatorDashboard.module.css";
 import { AddViolationOverlay } from "./AddViolationOverlay";
-import {
-  type IEventModel,
-  type IEventCriteriaModel,
-  MajorEventScore,
-  MinorEventScore,
-} from "../../models/EventModels";
-import type { JudgeModel, JudgeEventModel } from "../../models/JudgeModels";
-import type { ITeamModel } from "../../models/TeamModels";
-import {
-  useRankTeam,
-  type JudgeTeamRank,
-  type OverallTeamRank,
-} from "../../hooks/useRankTeam";
 
 type Props = {
-  event: IEventModel;
-  judges: JudgeModel[];
-  teams: ITeamModel[];
-  eventCriteria: IEventCriteriaModel[];
-  judgeEventScores: JudgeEventModel[];
+  eventId: string;
 };
 
-export const TabulatorCombined = ({
-  event,
-  judges,
-  teams,
-  eventCriteria,
-  judgeEventScores,
-}: Props) => {
+type CombinedRow = {
+  team: string;
+  judge1: number;
+  judge2: number;
+  judge3: number;
+  total: number;
+  initialRank: number;
+  violation: string[];
+  finalTotal: number;
+  finalRank: number;
+};
+
+export const TabulatorCombined = ({ eventId }: Props) => {
+  const [combinedData, setCombinedData] = useState<CombinedRow[]>([
+    {
+      team: "CEAT",
+      judge1: 1,
+      judge2: 2,
+      judge3: 3,
+      total: 5,
+      initialRank: 2,
+      violation: [],
+      finalTotal: 875,
+      finalRank: 2,
+    },
+    {
+      team: "CHS",
+      judge1: 2,
+      judge2: 1,
+      judge3: 1,
+      total: 4,
+      initialRank: 1,
+      violation: [],
+      finalTotal: 1000,
+      finalRank: 1,
+    },
+    {
+      team: "CEAS",
+      judge1: 4,
+      judge2: 4,
+      judge3: 2,
+      total: 10,
+      initialRank: 3,
+      violation: [],
+      finalTotal: 750,
+      finalRank: 3,
+    },
+    {
+      team: "BC",
+      judge1: 3,
+      judge2: 3,
+      judge3: 4,
+      total: 10,
+      initialRank: 3,
+      violation: [],
+      finalTotal: 750,
+      finalRank: 3,
+    },
+  ]);
+
   const [openModalIndex, setOpenModalIndex] = useState<number | null>(null);
-  const [judgeTeamRanks, setJudgeTeamRanks] = useState<JudgeTeamRank[]>([]);
-  const [overallTeamRanksInitial, setOverallTeamRanksInitial] = useState<
-    OverallTeamRank[]
-  >([]);
-
-  const { _rankTeams, _overallTeamRank } = useRankTeam();
-
-  useEffect(() => {
-    const teamRanksPerJudge = judges?.flatMap((judge) =>
-      _rankTeams(
-        judge.id,
-        judgeEventScores?.find(
-          (score) => parseFloat(score.judge_id) == judge.id
-        )?.team_scores
-      )
-    );
-
-    setJudgeTeamRanks(teamRanksPerJudge);
-    const overallTeamRanks = _overallTeamRank(teamRanksPerJudge);
-    setOverallTeamRanksInitial(overallTeamRanks);
-  }, [judges, teams, eventCriteria, judgeEventScores]);
 
   const handleAddViolation = (index: number, violations: string[]) => {
-    // reserved for violation logic
+    const updated = [...combinedData];
+    updated[index].violation = violations;
+    setCombinedData(updated);
+    setOpenModalIndex(null);
   };
 
-  // 🧾 PDF Export Function
+  // PDF Export Function
   const handleExportPDF = () => {
-    const eventTitle = event?.event_name || "Event Report";
+    const eventTitle = document.querySelector("h2")?.textContent || "Event Report";
     const element = document.getElementById("pdf-content");
-    const header = document.getElementById("pdf-header");
-    const footer = document.getElementById("pdf-footer");
 
-    if (header) header.style.display = "block";
-    if (footer) footer.style.display = "block";
+    const header = document.getElementById("pdf-header");
+    if (header) header.style.display = "block"; // show only during export
 
     const options = {
       margin: 0.5,
       filename: `${eventTitle}_Results.pdf`,
       image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2 },
-      jsPDF: { unit: "in", format: "a4", orientation: "landscape" },
+      jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
     };
 
     if (element) {
-      (html2pdf() as any)
+      html2pdf()
         .set(options)
         .from(element)
         .save()
         .then(() => {
-          if (header) header.style.display = "none";
-          if (footer) footer.style.display = "none";
+          if (header) header.style.display = "none"; // hide again after export
         });
     }
   };
 
   return (
     <div>
-      <div id="pdf-content" style={{ position: "relative" }}>
-        {/* Hidden header (only visible in PDF export) */}
-        <div
-          id="pdf-header"
-          style={{
-            display: "none",
-            textAlign: "center",
-            marginBottom: "20px",
-            borderBottom: "2px solid #A7080A",
-            paddingBottom: "10px",
-          }}
-        >
-          <h2 style={{ color: "#A7080A", marginBottom: "5px" }}>
-            {event.event_name}
-          </h2>
-          <p style={{ margin: 0 }}>
-            <strong>Event Type:</strong> {event.event_type}
-          </p>
-          <p style={{ margin: 0 }}>
-            <strong>Event Category:</strong> {event.event_level}
-          </p>
+      <div id="pdf-content">
+        {/* Hidden header for PDF only */}
+        <div id="pdf-header" className={styles["pdf-header"]}>
+          <h3 style={{ color: "#A7080A", fontWeight: "bold" }}>
+            {document.querySelector("h2")?.textContent || "Event Title"}
+          </h3>
         </div>
 
-        {/* Table Section */}
+        {/* Table */}
         <div className={`${styles["table-container"]}`}>
           <table className="table table-borderless mb-0 align-middle">
             <thead>
               <tr>
                 <th>Team</th>
-                {judges?.map((judge) => (
-                  <th key={judge.id}>{judge.name}</th>
-                ))}
+                <th>Judge 1</th>
+                <th>Judge 2</th>
+                <th>Judge 3</th>
                 <th>Total</th>
                 <th>Initial Rank</th>
                 <th>Violation</th>
-                <th>Final Total (PTS)</th>
+                <th>Final Total</th>
                 <th className="text-danger">Final Rank</th>
               </tr>
             </thead>
             <tbody>
-              {teams?.map((team, idx) => {
-                const initialTeamRank = overallTeamRanksInitial?.find(
-                  (rank) => rank.team_id == team.id
-                );
-                const initialRank = initialTeamRank?.team_rank;
-                const finalTotal =
-                  (event.event_level == "Major"
-                    ? MajorEventScore[initialTeamRank?.team_rank]
-                    : MinorEventScore[initialTeamRank?.team_rank]) ?? 0;
-                const finalRank = initialTeamRank?.team_rank;
+              {combinedData.map((row, idx) => (
+                <tr key={idx}>
+                  <td>{row.team}</td>
+                  <td>{row.judge1}</td>
+                  <td>{row.judge2}</td>
+                  <td>{row.judge3}</td>
+                  <td>{row.total}</td>
+                  <td>{row.initialRank}</td>
 
-                let hasScores = !!judgeTeamRanks?.find(
-                  (rank) =>
-                    rank.judge_id == judges[0].id &&
-                    team.id ==
-                      parseFloat(rank.judgedEventTeamScore.team_id)
-                );
+                  {/* Add Violation Button */}
+                  <td className="text-center">
+                    <button
+                      onClick={() => setOpenModalIndex(idx)}
+                      className="btn p-2 border-0 bg-transparent"
+                    >
+                      <AddCircle size="22" />
+                    </button>
 
-                return (
-                  <tr key={idx}>
-                    <td>{team.name}</td>
-
-                    {!hasScores ? (
-                      <td colSpan={judges.length + 5}>No scores available</td>
-                    ) : (
-                      <>
-                        {judges?.map((judge) => {
-                          const teamRank = judgeTeamRanks?.find(
-                            (rank) =>
-                              rank.judge_id == judge.id &&
-                              team.id ==
-                                parseFloat(rank.judgedEventTeamScore.team_id)
-                          );
-                          return <td key={judge.id}>{teamRank?.rank ?? "-"}</td>;
-                        })}
-
-                        <td>
-                          <b>{initialTeamRank?.sum_of_ranks ?? "-"}</b>
-                        </td>
-                        <td>{initialRank}</td>
-
-                        {/* Add Violation Button */}
-                        <td className="text-center">
-                          <button
-                            onClick={() => setOpenModalIndex(idx)}
-                            className="btn p-2 border-0 bg-transparent"
-                          >
-                            <AddCircle size="22" />
-                          </button>
-                        </td>
-
-                        <td>{finalTotal} pts</td>
-                        <td className="fw-bold text-danger">{finalRank}</td>
-                      </>
+                    {row.violation.length > 0 && (
+                      <ul className="mt-2 mb-0 text-start small list-unstyled">
+                        {row.violation.map((v) => (
+                          <li key={v}>• {v}</li>
+                        ))}
+                      </ul>
                     )}
-                  </tr>
-                );
-              })}
+                  </td>
+
+                  <td>{row.finalTotal}</td>
+                  <td className="fw-bold text-danger">{row.finalRank}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-
-        {/* Footer for PDF signatures and date */}
-        <div
-          id="pdf-footer"
-          style={{
-            display: "none",
-            marginTop: "40px",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-around",
-              marginBottom: "40px",
-            }}
-          >
-            <div style={{ width: "25%", textAlign: "center" }}>
-              <hr style={{ borderTop: "1px solid #000" }} />
-              <p>Judge 1</p>
-            </div>
-            <div style={{ width: "25%", textAlign: "center" }}>
-              <hr style={{ borderTop: "1px solid #000" }} />
-              <p>Judge 2</p>
-            </div>
-            <div style={{ width: "25%", textAlign: "center" }}>
-              <hr style={{ borderTop: "1px solid #000" }} />
-              <p>Judge 3</p>
-            </div>
-          </div>
-
-          <div style={{ width: "40%", margin: "0 auto", textAlign: "center" }}>
-            <hr style={{ borderTop: "1px solid #000" }} />
-            <p>COA Representative</p>
-          </div>
-
-          <p style={{ marginTop: "20px", fontSize: "12px", color: "#555" }}>
-            Printed on: {new Date().toLocaleString()}
-          </p>
-        </div>
       </div>
 
-      {/* Action Buttons */}
+      {/* Action Buttons (right side) */}
       <div className={styles.actionButtons}>
         <button onClick={handleExportPDF} className={styles.exportBtn}>
           Export PDF

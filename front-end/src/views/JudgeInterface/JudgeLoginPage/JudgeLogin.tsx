@@ -1,3 +1,4 @@
+
 import styles from "./JudgeLogin.module.css";
 
 type LoginProps = {
@@ -5,12 +6,17 @@ type LoginProps = {
 };
 
 export const Login: React.FC<LoginProps> = ({ className }) => {
-  return (
+ return (
     <button
       type="button"
       className={`${styles["btn-login"]} ${className || ""}`}
+      style={{
+        
+        
+      }}
     >
       Login
     </button>
   );
 };
+

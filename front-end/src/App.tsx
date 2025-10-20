@@ -12,7 +12,6 @@ import { TabulatorDashboard } from "./views/TabulatorInterface/TabulatorDashboar
 import { TabulatorEventPage } from "./views/TabulatorInterface/TabulatorEventPage";
 import { ViolationManagement } from "./views/AdminPage/ViolationManagementPage/ViolationManagement";
 import { LandingPage } from "./views/LandingPage";
-import { RegistrationPage } from "./views/RegisterationPage";
 
 export const App = () => {
   return (
@@ -20,7 +19,6 @@ export const App = () => {
       <Routes>
         {/* Home */}
         <Route path="/" element={<LandingPage/>} />
-        <Route path="/register" element={<RegistrationPage/>} />
 
         {/* Admin routes */}
         <Route path="/admin/dashboard" element={<AdminPage />} />

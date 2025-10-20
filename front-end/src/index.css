@@ -37,13 +37,3 @@ input[type='checkbox']{
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-
-.number-field::-webkit-outer-spin-button,
-.number-field::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0; /* Optional: Removes any default margin */
-}
-
-.hide-input-caret[contenteditable="true"]{
-  caret-color: transparent;
-}

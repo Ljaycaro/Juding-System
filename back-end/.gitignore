@@ -13,8 +13,6 @@
 .zed
 auth.json
 node_modules
-public/assets
-public/index.html
 public/build
 public/hot
 public/storage

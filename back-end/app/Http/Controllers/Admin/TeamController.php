@@ -45,7 +45,7 @@ class TeamController extends Controller
         $team = Team::findOrFail($id);
         $team->delete();
 
-        return response()->json(['message' => 'Team deleted successfully', 'status' => 'success']);
+        return response()->json(['message' => 'Team deleted successfully']);
     }
 
     public function count()

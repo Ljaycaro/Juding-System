@@ -7,35 +7,22 @@ export interface User{
 }
 export const UserServiceProvider = {
     setUser : ({username} : User) => {
-        sessionStorage.setItem('user', JSON.stringify(
+        localStorage.setItem('user', JSON.stringify(
             {'username' : username}
         ))
     },
 
     getUser : () => {
-        if(!!sessionStorage.getItem('user')){
-            return JSON.parse(sessionStorage.getItem('user')!) as User;
+        if(!!localStorage.getItem('user')){
+            return JSON.parse(localStorage.getItem('user')!) as User;
         }
 
         //logout
         UserServiceProvider.logoutUser();
     },
 
-    loginUser : async (username : string, password : string) => { //admin
+    loginUser : async (username : string, password : string) => {
         const loginStatus = await axios.post(Api.getUriFor('/api/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
-
-        if(loginStatus.status == 200){
-            //save token to local storage
-            Api.setToken(loginStatus.data.token);
-            UserServiceProvider.setUser(loginStatus.data.user);
-            return true;
-        }
-
-        return false;
-    },
-
-    loginTabulator : async (username : string, password : string) => { //tabulator
-        const loginStatus = await axios.post(Api.getUriFor('/api/tabulator/login'), {username : username, password : password}, {headers : Api.defaultHeader()});
 
         if(loginStatus.status == 200){
             //save token to local storage
@@ -50,8 +37,7 @@ export const UserServiceProvider = {
     logoutUser : async () => {
         try {
             await axios.post("http://localhost:8000/api/logout", {}, {headers : Api.authedHeader()});
-            sessionStorage.clear();
-            localStorage.clear();   
+        
         } catch (error) {
             
         }

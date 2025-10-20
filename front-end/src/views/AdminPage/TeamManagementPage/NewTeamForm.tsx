@@ -4,13 +4,15 @@ import { useRef, useState, type RefObject } from "react";
 import { Add, CloseCircle } from "iconsax-reactjs";
 import { RedButton } from "../../../components/RedButton";
 import axios from "axios";
-import { AdminServiceProvider } from "../../../api/AdminServiceProvider";
-import type { ITeamModel } from "../../../models/TeamModels";
 
+export interface TeamInfo {
+ name: string;
+ id: number;
+}
 
 interface NewTeamProp {
- currentTeams: ITeamModel[];
- setCurrentTeams: React.Dispatch<React.SetStateAction<ITeamModel[]>>;
+ currentTeams: TeamInfo[];
+ setCurrentTeams: React.Dispatch<React.SetStateAction<TeamInfo[]>>;
  teamGenerateCountRef: RefObject<number>;
 }
 
@@ -31,9 +33,15 @@ export const NewTeamForm = ({
   }
 
   try {
-   const response = await AdminServiceProvider.addTeam(teamName);
+   const res = await axios.post(
+    "http://localhost:8000/api/teams",
+    { name: teamName },
+    {
+     headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    }
+   );
 
-   setCurrentTeams((prev) => [...prev, response.data]);
+   setCurrentTeams((prev) => [...prev, res.data]);
    teamNameRef.current!.value = "";
    setErrorMessage(null);
   } catch (err: any) {
