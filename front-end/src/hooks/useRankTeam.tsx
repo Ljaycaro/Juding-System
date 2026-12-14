@@ -159,66 +159,12 @@ export const useRankTeam = () => {
         return overallTeamRanks;
     }
 
-    const _finalPointAndRankAcademics = (event : IEventModel, initialRanks : OverallTeamRank[], appliedViolations : TeamViolationDeduction) => {
-        //apply violation deductions if isFinal == true
-
-        let finalRanks : OverallTeamRank[] = [];
-        const teamIds = Object.keys(appliedViolations); //convert teamIds to number
-
-        //deduct points from teams
-        initialRanks.forEach( (ranks) => {
-             const finalTeamRank : OverallTeamRank = {
-                team_id: ranks.team_id,
-                total_score_all_judge: 0,
-                team_rank: ranks.team_rank,
-                sum_of_ranks: 0,
-                total_points : ((event.event_level == 'Major') ? MajorEventScore[ranks.team_rank] : MinorEventScore[ranks.team_rank] ?? 0)
-            }
-            const id = teamIds.find(id => id == ranks.team_id.toString());
-            
-            if(!!id) {
-                console.warn(finalTeamRank.total_points);
-                finalTeamRank.total_points -= appliedViolations[id].totalDeduction
-                
-            }
-            
-            finalRanks.push(finalTeamRank);
-
-        }) //redo, but recompute in backend
-        
-
-
-        //sort by total_points
-        finalRanks.sort( (a, b) => b.total_points = a.total_points);
-
-        //finalRanks.forEach( e => console.warn(e.total_points))
-
-        //give rank
-        let currentRank = 1;
-        for(let i = 0; i < finalRanks.length; i++){
-            if(i == 0){
-                finalRanks[i].team_rank = currentRank;
-                continue;
-            }
-
-            if(finalRanks[i].total_points < finalRanks[i-1].total_points) currentRank++;
-
-            finalRanks[i].team_rank = currentRank;
-        }
-
-        return finalRanks;
-
-    }
-
-
     /** Refactored */
     const _calculateAcademicCombined = (event : IEventModel, judges : JudgeModel[], judgesTeamRank : JudgeTeamRank[], appliedViolations : TeamViolationDeduction) => {
         let teams : ConsolidatedRow[] = [];
 
         //calculate totalScores
-        console.error('---start----');
         judgesTeamRank?.forEach( (rank) => {
-            //console.error(rank);
             const teamId = parseFloat(rank.judgedEventTeamScore.team_id);
 
             //is team added to `teams`?
@@ -243,13 +189,11 @@ export const useRankTeam = () => {
             
         });
 
-        console.error('---end----');
 
         let finalizedTeams : ConsolidatedRow[] = [];
 
         
         for(let i = 0; i < teams.length; i++){
-            console.error(teams[i])
 
             //average the initial score here
             teams[i].initial_total_points = teams[i].initial_total_points / judges.length;
@@ -275,7 +219,8 @@ export const useRankTeam = () => {
             teams[i].initial_rank = currentRank;
 
             const points = (event?.event_level == 'Major') ? MajorEventScore : MinorEventScore;
-            teams[i].final_total_points = points[teams[i].initial_rank];
+            // Only ranks 1-5 earn points; lower ranks get 0 instead of undefined (NaN)
+            teams[i].final_total_points = points[teams[i].initial_rank as keyof typeof points] ?? 0;
 
             //has violation
             if(!!appliedViolations[teams[i].team_id]){
@@ -307,9 +252,7 @@ export const useRankTeam = () => {
         let teams : ConsolidatedRow[] = [];
 
         //calculate totalScores
-        console.error('---start----');
         judgesTeamRank?.forEach( (rank) => {
-            //console.error(rank);
             const teamId = parseFloat(rank.judgedEventTeamScore.team_id);
 
             //is team added to `teams`?
@@ -334,13 +277,11 @@ export const useRankTeam = () => {
             
         });
 
-        console.error('---end----');
 
         let finalizedTeams : ConsolidatedRow[] = [];
 
         
         for(let i = 0; i < teams.length; i++){
-            console.error(teams[i])
 
             //average it here
             teams[i].initial_total_points = teams[i].initial_total_points / judges.length;
@@ -365,7 +306,8 @@ export const useRankTeam = () => {
             teams[i].initial_rank = currentRank;
 
             const points = (event?.event_level == 'Major') ? MajorEventScore : MinorEventScore;
-            teams[i].final_total_points = points[teams[i].initial_rank];
+            // Only ranks 1-5 earn points; lower ranks get 0 instead of undefined (NaN)
+            teams[i].final_total_points = points[teams[i].initial_rank as keyof typeof points] ?? 0;
 
             //has violation
             // if(!!appliedViolations[teams[i].team_id]){

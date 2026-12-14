@@ -1,6 +1,7 @@
 export const Api = {
-    serverURL  : window.location.origin,
-    //serverURL : 'http://localhost:8000',
+    // In production the React build is served by Laravel, so the API lives on the same origin.
+    // For local development set VITE_API_URL (e.g. http://localhost:8000) in front-end/.env.local
+    serverURL  : (import.meta.env.VITE_API_URL as string | undefined) || window.location.origin,
 
     getUriFor : (endpoint : string) => {
         return Api.serverURL + endpoint;

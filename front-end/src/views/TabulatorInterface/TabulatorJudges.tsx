@@ -45,8 +45,10 @@ export const TabulatorJudges = ({
     if (!element) return;
 
     const exportBtn = document.getElementById(`judge-${judgeName?.replace(/\s+/g, "-")}-export`);
+    const judgeNameBar = document.getElementById(`judge-${judgeName?.replace(/\s+/g, "-")}-name`);
     element.style.width = 'fit-content';
     exportBtn.style.opacity = '0';
+    judgeNameBar.style.opacity = '0';
     const canvas = await html2canvas(element, { scale: 2 });
     const imgData = canvas.toDataURL("image/png");
 
@@ -59,19 +61,7 @@ export const TabulatorJudges = ({
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
 
-    // 🏷️ Event Header (only visible in PDF)
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(16);
-    pdf.text(event.event_name, pageWidth / 2, 40, { align: "center" });
-    pdf.setFontSize(12);
-    pdf.setFont("helvetica", "normal");
-    pdf.text(event.event_type || "", pageWidth / 2, 60, { align: "center" });
-    pdf.text(`Judge: ${judgeName}`, pageWidth / 2, 80, { align: "center" });
-
-    // Add table image
-    const imgWidth = pageWidth * 0.7; //70% of pageWidth
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    pdf.addImage(imgData, "PNG", (pageWidth - imgWidth) * 0.5, 100, imgWidth, imgHeight);
+    //draw line
 
     pdf.setFontSize(12);
     const lineY = pageHeight - 60;
@@ -79,6 +69,33 @@ export const TabulatorJudges = ({
     pdf.text("Judge Signature", pageWidth / 2, lineY + 20, {
       align: "center",
     });
+
+    // Add table image
+    let imgWidth = pageWidth; //100% of pageWidth
+    let imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let tableXPos = (pageWidth - imgWidth) * 0.5;
+    let tableYPos = 60;
+    let bottomEdgeY = tableYPos + imgHeight;
+
+
+    if(bottomEdgeY > lineY){
+      let diff = (bottomEdgeY - lineY) + 25;
+
+      imgHeight -= diff;
+      imgWidth = imgHeight * canvas.width / canvas.height;
+      tableXPos = (pageWidth - imgWidth) * 0.5;
+    }
+
+    pdf.addImage(imgData, "PNG", tableXPos, tableYPos, imgWidth, imgHeight);
+
+    // 🏷️ Event Header (only visible in PDF)
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(16);
+    pdf.text(event.event_name, pageWidth / 2, 30, { align: "center" });
+    pdf.setFontSize(12);
+    pdf.setFont("helvetica", "normal");
+    pdf.text(event.event_type || "", pageWidth / 2, 50, { align: "center" });
+    pdf.text(`Judge: ${judgeName}`, pageWidth / 2, 60, { align: "center" });
 
     // Footer
     const currentDate = new Date().toLocaleString();
@@ -88,6 +105,7 @@ export const TabulatorJudges = ({
     pdf.save(`${judgeName.replace(/\s+/g, "_")}_Report_${event.id}.pdf`);
     element.style.width = '100%';
     exportBtn.style.opacity = '1';
+    judgeNameBar.style.opacity = '1';
   };
 
   return (
@@ -122,6 +140,8 @@ export const TabulatorJudges = ({
                   fontWeight: "600",
                   color: "#A7080A",
                 }}
+
+                id={`judge-${judgeName?.replace(/\s+/g, "-")}-name`}
               >
                 Judge: {judgeName}
               </div>
@@ -145,7 +165,7 @@ export const TabulatorJudges = ({
 
             {/* Table */}
             {judgeEventScore?.submitted || !!judgeEventScore?.team_scores ? (
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse"}}>
                 <thead>
                   <tr style={{ borderBottom: "1px solid #ddd" }}>
                     <th

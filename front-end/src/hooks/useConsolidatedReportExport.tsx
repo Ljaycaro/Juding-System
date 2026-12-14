@@ -56,32 +56,70 @@ export const useConsolidatedReportExport = () => {
         signSection.id = "pdf-signatories";
         signSection.style.marginTop = "50px";
         signSection.style.textAlign = "center";
-        signSection.style.display = "grid";
+        signSection.style.display = "flex";
+        signSection.style.flexDirection = 'column';
+        signSection.style.justifyContent = 'center';
         signSection.style.gridTemplateColumns =
-            judges.length > 4 ? "repeat(4, 1fr)" : `repeat(${judges.length}, 1fr)`; // auto wrap if many judges
+            judges.length > 3 ? "repeat(3, 1fr)" : `repeat(3, 1fr)`; // auto wrap if many judges
         signSection.style.gap = "40px";
         signSection.style.pageBreakInside = "avoid";
 
-        judges.forEach((judge) => {
+        let judgeCounter = 0;
+        while(judgeCounter < judges.length){
+
             const sigDiv = document.createElement("div");
             sigDiv.style.display = "flex";
-            sigDiv.style.flexDirection = "column";
+            sigDiv.style.flexDirection = 'row';
             sigDiv.style.alignItems = "center";
             sigDiv.style.justifyContent = "center";
-            sigDiv.style.marginTop = "40px";
+            sigDiv.style.marginTop = "20px";
 
-            // Signature line
-            const line = document.createElement("div");
-            line.style.borderTop = "1px solid #000";
-            line.style.width = "300px";
-            line.style.marginBottom = "6px";
-            sigDiv.appendChild(line);
+            for(let i = 0; i < 3; i++){
+                if(judgeCounter >= judges.length) break;
+
+                // Signature line
+                const line = document.createElement("div");
+                line.style.borderTop = "1px solid #000";
+                line.style.maxWidth = "300px";
+                line.style.minWidth = "300px";
+                line.style.margin = '0px 10px 6px 10px';
+                sigDiv.appendChild(line);
+
+                const judgeNumber = document.createElement('p');
+                judgeNumber.innerText = `Judge ${judgeCounter + 1}`;
+                line.appendChild(judgeNumber);
+                
+                signSection.appendChild(sigDiv);
+
+                judgeCounter++;
+
+            }
+        }
+
+        // judges.forEach((judge, idx) => {
+        //     const sigDiv = document.createElement("div");
+        //     sigDiv.style.display = "flex";
+        //     sigDiv.style.flexDirection = 'row';
+        //     sigDiv.style.alignItems = "center";
+        //     sigDiv.style.justifyContent = "center";
+        //     sigDiv.style.marginTop = "20px";
+
+        //     // Signature line
+        //     const line = document.createElement("div");
+        //     line.style.borderTop = "1px solid #000";
+        //     line.style.maxWidth = "200px";
+        //     line.style.minWidth = "200px";
+        //     line.style.marginBottom = "6px";
+        //     sigDiv.appendChild(line);
+
+        //     const judgeNumber = document.createElement('p');
+        //     judgeNumber.innerText = `Judge ${idx + 1}`;
+        //     line.appendChild(judgeNumber);
 
 
             
-
-            signSection.appendChild(sigDiv);
-        });
+        //     signSection.appendChild(sigDiv);
+        // });
 
         // 🗓️ Add export date at the bottom
         const dateDiv = document.createElement("div");
